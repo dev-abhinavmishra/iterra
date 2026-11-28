@@ -580,9 +580,9 @@ const CSS = `
 :root{
   --bg:#faf9f5; --side:#f2f0e7; --sheet:#fffdf8;
   --line:#e4e0d1; --line2:#cfc9b4;
-  --ink:#1f241f; --mute:#5c665e; --faint:#8b8574;
+  --ink:#1f241f; --mute:#5c665e; --faint:#746d5a;
   --accent:#2b5440; --accent2:#223d30; --accentsoft:#2b544014;
-  --gold:#b98f3e; --gold2:#d9c897; --gold3:#e8c98a; --sage:#7fae7a; --sage2:#c9d4c4;
+  --gold:#8a6422; --gold2:#d9c897; --gold3:#e8c98a; --sage:#7fae7a; --sage2:#c9d4c4;
   --night:#102e24; --night2:#102f24; --night3:#183e2c;
   --cream:#f6efda; --parch:#f5edd7;
 }
