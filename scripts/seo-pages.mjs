@@ -1711,6 +1711,14 @@ function mistakeify(s, opts = {}) {
         good: 'Fix',
         items: b.items.map((d) => ({ bad: d.t, good: d.d })),
       };
+    /* three-term deflists read better as ruled triad columns — unless
+       they cite dated studies, which want the term→detail rows */
+    if (
+      b.k === 'deflist' &&
+      b.items?.length === 3 &&
+      !b.items.some((d) => /\b(?:19|20)\d{2}\b/.test(`${d.t || ''} ${d.d || ''}`))
+    )
+      return { k: 'cols', items: b.items };
     if (b.k === 'p' && /^here is the method applied/i.test(b.t || ''))
       return { k: 'example', t: b.t };
     return b;
