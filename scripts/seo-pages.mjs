@@ -1660,9 +1660,21 @@ ${footer()}
    layout. Sections about *sorting* or *logging* mistakes are excluded. */
 const MISTAKE_H2 = /\bmistakes?\b/i;
 const MISTAKE_EXCLUDE = /\b(?:sort|track|log|journal|analyz|review|categor)/i;
+const LOOP_H2 = /\bloops?\b/i;
 function mistakeify(s) {
   const isMistake = s.h2 && MISTAKE_H2.test(s.h2) && !MISTAKE_EXCLUDE.test(s.h2);
+  const isLoop = s.h2 && LOOP_H2.test(s.h2);
   return s.blocks.map((b) => {
+    if (isLoop && b.k === 'steps' && b.items?.length)
+      return {
+        k: 'flow',
+        cycle: true,
+        items: b.items.map((s) => {
+          const str = typeof s === 'string' ? s : s.t || '';
+          const m = str.split(/\s+—\s+/);
+          return m.length > 1 ? { t: m[0], d: m.slice(1).join(' — ') } : { t: str };
+        }),
+      };
     if (isMistake && b.k === 'deflist' && b.items?.length)
       return {
         k: 'mistakes',
