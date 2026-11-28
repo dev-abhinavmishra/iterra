@@ -792,9 +792,9 @@ details.faq .a{margin-top:.7rem;color:var(--mute);font-size:.97rem;line-height:1
 @media(max-width:719px){.toc ol{max-height:15rem;overflow-y:auto;scrollbar-width:thin;padding-right:.4rem}}
 .prose p{font-size:1.06rem;line-height:1.78;color:#333a34;margin-bottom:1.15rem;text-wrap:pretty}
 .prose mark{background:linear-gradient(transparent 55%,rgba(212,175,55,.38) 55%);color:inherit;padding:0 .08em;border-radius:2px}
-.prose ul{margin:0 0 1.3rem;padding-left:1.35rem}
-.prose ul>li::marker{color:var(--gold);font-size:.85em}
-.prose ol>li::marker{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:.8em;font-weight:500}
+.prose ul:not([class]),.prose ol:not([class]){margin:0 0 1.3rem;padding-left:1.35rem}
+.prose ul>li::marker,.prose ol>li::marker{color:var(--gold)}
+.prose ol>li::marker{font-family:'IBM Plex Mono',monospace;font-size:.8em;font-weight:500}
 .prose li{font-size:1.04rem;line-height:1.7;color:#333a34;margin-bottom:.5rem}
 .prose a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold2)}
 .prose a.ext::after{content:"↗";font-size:.72em;margin-left:.18em;opacity:.65;text-decoration:none;display:inline-block;transition:transform .15s}
