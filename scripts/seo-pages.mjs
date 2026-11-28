@@ -1102,6 +1102,7 @@ body.reader .guide-article{max-width:46rem}
 .vk{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
 .vside.b .vk{color:var(--accent)}
 .vt{font-family:Newsreader,Georgia,serif;font-size:1.15rem;font-weight:480;line-height:1.5;color:var(--ink)}
+.vd{display:block;margin-top:.55rem;font-size:.92rem;line-height:1.6;color:var(--mute)}
 .vmedal{align-self:center;display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;border:1px solid var(--gold);background:var(--cream);color:var(--accent);font-size:11px;letter-spacing:.12em;text-transform:uppercase;box-shadow:0 4px 14px rgba(20,40,30,.08);flex:none}
 @media(max-width:720px){.versus{grid-template-columns:1fr;gap:.4rem}.vmedal{margin:1rem auto}.vside.a,.vside.b{border:none;padding:0}.vside.a{border-bottom:1px dashed var(--line);padding-bottom:1.2rem}.vside.b{padding-top:1.2rem}}
 .mistakes{list-style:none;padding:0;margin:2rem 0;border-top:1px solid var(--line)}
@@ -1172,6 +1173,9 @@ body.reader .guide-article{max-width:46rem}
   .h-anchor,.nav-more-btn{display:none!important}
   .rv{opacity:1!important;transform:none!important}
   .table-wrap,.tscroll,.series .chips{overflow:visible!important;max-width:none}
+  .flip-in{transform:none!important;position:static}
+  .flip .face{position:static;transform:none!important;backface-visibility:visible;-webkit-backface-visibility:visible;border:none;padding:.15rem 0}
+  .flip .face.fr{margin-top:.2rem}
   .gsec,.pt-tool .block,.pt-vs .block{content-visibility:visible!important}
   a{color:inherit;text-decoration:none}
 }

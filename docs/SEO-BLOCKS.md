@@ -22,7 +22,7 @@ fields support inline markup via `inline()`: `**bold**`, `*italic*`,
 | `tool` | `{tool:'<id>'}` | inline card linking to a place (id must exist in `TOOLS`) |
 | `checklist` | `{id?, items:[...]}` | tickable checklist, persisted to localStorage |
 | `timeline` | `{items:[{when,what}]}` | vertical timeline with gold nodes |
-| `versus` | `{a:{k,t}, b:{k,t}}` | two-column contrast with VS medallion |
+| `versus` | `{a:{k,t,d?}, b:{k,t,d?}}` | two-column contrast with VS medallion; `d` adds a detail line under each side |
 | `mistakes` | `{bad?, good?, items:[{bad,good}]}` | Instead/Better (labels overridable) error→fix rows |
 | `example` | `{label?, t}` | "Worked example" card (sage gradient, gold tag) |
 | `figure` | `{tool:'<id>'}` or `{src, alt?, caption?}` | framed screenshot plate mid-article (click for lightbox); `tool` pulls `/shots/<id>.webp` |
