@@ -97,7 +97,7 @@ if(document.querySelector('.guide-article'))(function(){
 })();
 var onChip=document.querySelector('.series .chips a.on'),chipRow=onChip&&onChip.closest('.chips');
 if(chipRow){var cr=chipRow.getBoundingClientRect(),br=onChip.getBoundingClientRect();chipRow.scrollBy({left:br.left-cr.left-(cr.width-br.width)/2,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
-if(document.querySelector('.guide-article,.compare-table'))(function(){
+if(document.querySelector('.read-progress'))(function(){
   var KEY='itr-read:'+location.pathname.replace(/\/+$/,''),rpEl=document.querySelector('.read-progress'),art=document.querySelector(rpEl?rpEl.getAttribute('data-pg'):'.guide-article,.content>.wrap')||document.querySelector('.guide-article,.content>.wrap')||document.body;
   function frac(){var r=art.getBoundingClientRect(),total=r.height-innerHeight;return total>0?Math.min(1,Math.max(0,-r.top/total)):0}
   var saved=null;try{saved=parseFloat(localStorage.getItem(KEY))}catch(e){}
@@ -186,7 +186,7 @@ if(rv.length&&'IntersectionObserver' in window&&matchMedia('(prefers-reduced-mot
   [].slice.call(rv).forEach(function(el){io.observe(el)});
 }
 })();
-;(function(){var el=document.querySelector('[data-read-count]');if(!el)return;try{var n=0,total=+el.getAttribute('data-total')||0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('itr-read:')===0)n++}if(n>0){el.textContent="You've read "+n+" of "+total+" guides — pick up where you left off";el.hidden=false}}catch(e){}})();
+;(function(){var el=document.querySelector('[data-read-count]');if(!el)return;try{var n=0,total=+el.getAttribute('data-total')||0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('itr-read:/guides/')===0)n++}if(n>0){el.textContent="You've read "+n+" of "+total+" guides — pick up where you left off";el.hidden=false}}catch(e){}})();
 addEventListener('beforeprint',function(){
   [].slice.call(document.querySelectorAll('details.faq[name]')).forEach(function(d){d.setAttribute('data-faq-name',d.getAttribute('name'));d.removeAttribute('name')});
   [].slice.call(document.querySelectorAll('details:not([open])')).forEach(function(d){d.setAttribute('open','')});
