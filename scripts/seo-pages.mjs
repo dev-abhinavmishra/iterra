@@ -1016,7 +1016,7 @@ body.reader .guide-article{max-width:46rem}
 .hero-stats .stat{text-align:left;padding:1.1rem 1.3rem}
 .stat{background:var(--sheet);padding:1.3rem 1.2rem;text-align:center}
 .stat .v{display:block;font-family:Newsreader,Georgia,serif;font-size:clamp(1.7rem,3vw,2.3rem);font-weight:500;letter-spacing:-.03em;color:var(--accent);line-height:1.1}
-.stat .l{display:block;margin-top:.45rem;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);line-height:1.5}
+.stat .l{display:block;margin:.45rem 0 0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);line-height:1.5}
 .defs{margin:1.6rem 0;border-top:1px solid var(--line)}
 .def{display:grid;grid-template-columns:minmax(8rem,.34fr) 1fr;gap:1.2rem;padding:.95rem .25rem;border-bottom:1px solid var(--line)}
 .def dt{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);padding-top:.2rem}
@@ -1287,9 +1287,9 @@ function renderBlocks(blocks) {
           .map((s, i) => `<li><span class="n mono" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span>${inline(s)}</span></li>`)
           .join('')}</ol>`;
       if (b.k === 'stats')
-        return `<div class="stats">${b.items
-          .map((s) => `<div class="stat"><span class="v">${esc(s.v)}</span><span class="l">${esc(s.l)}</span></div>`)
-          .join('')}</div>`;
+        return `<dl class="stats">${b.items
+          .map((s) => `<div class="stat"><dt class="v">${esc(s.v)}</dt><dd class="l">${esc(s.l)}</dd></div>`)
+          .join('')}</dl>`;
       if (b.k === 'deflist')
         return `<dl class="defs">${b.items
           .map((d) => `<div class="def"><dt>${inline(d.t)}</dt><dd>${inline(d.d)}</dd></div>`)
