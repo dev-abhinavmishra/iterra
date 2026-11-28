@@ -1352,7 +1352,7 @@ function renderBlocks(blocks) {
         return `<div class="flips">${b.items
           .map(
             (c) =>
-              `<details class="flip"><summary aria-label="Flashcard: ${esc(c.f || c.t || '')} — activate to flip"><span class="flip-in"><span class="face ff"><span class="fh mono">tap to flip</span><span class="ft">${inline(c.f || c.t || '')}</span></span><span class="face fr"><span class="fh mono">definition</span><span class="ft">${inline(c.r || c.d || '')}</span></span></span></summary></details>`,
+              `<details class="flip"><summary><span class="flip-in"><span class="face ff"><span class="fh mono" aria-hidden="true">tap to flip</span><span class="ft">${inline(c.f || c.t || '')}</span></span><span class="face fr"><span class="fh mono" aria-hidden="true">definition</span><span class="ft">${inline(c.r || c.d || '')}</span></span></span></summary></details>`,
           )
           .join('')}</div>`;
       if (b.k === 'steps')
