@@ -1018,6 +1018,7 @@ body.reader .guide-article{max-width:46rem}
 .stat{background:var(--sheet);padding:1.3rem 1.2rem;text-align:center}
 .stat .v{display:block;font-family:Newsreader,Georgia,serif;font-size:clamp(1.7rem,3vw,2.3rem);font-weight:500;letter-spacing:-.03em;color:var(--accent);line-height:1.1}
 .stat .l{display:block;margin:.45rem 0 0;font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);line-height:1.5}
+@media(prefers-reduced-motion:no-preference){.stat{transition:background .2s}.stat:hover{background:#f2f6ec}}
 .defs{margin:1.6rem 0;border-top:1px solid var(--line)}
 .def{display:grid;grid-template-columns:minmax(8rem,.34fr) 1fr;gap:1.2rem;padding:.95rem .25rem;border-bottom:1px solid var(--line)}
 .def dt{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);padding-top:.2rem}
