@@ -12,6 +12,41 @@ import { COMPARE_PAGES } from './seo-compare-data.mjs';
 
 export const SITE = 'https://iterrapp.vercel.app';
 
+/* Real pixel dimensions for /shots/*.webp so width/height attributes reserve
+   the correct aspect ratio (they were hardcoded 1440x900 while most shots are
+   1120x852 — a guaranteed layout shift on every figure). */
+const _dimCache = new Map();
+function webpSize(file) {
+  try {
+    const b = readFileSync(file);
+    const tag = b.toString('ascii', 12, 16);
+    if (tag === 'VP8X') {
+      return { w: (b[24] | (b[25] << 8) | (b[26] << 16)) + 1, h: (b[27] | (b[28] << 8) | (b[29] << 16)) + 1 };
+    }
+    if (tag === 'VP8 ') {
+      return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+    }
+    if (tag === 'VP8L') {
+      const bits = b.readUInt32LE(21);
+      return { w: (bits & 0x3fff) + 1, h: ((bits >> 14) & 0x3fff) + 1 };
+    }
+  } catch { /* fall through */ }
+  return null;
+}
+function shotDims(src) {
+  if (!src.startsWith('/shots/')) return { w: 1440, h: 900 };
+  if (!_dimCache.has(src)) {
+    _dimCache.set(src, webpSize(join('shell/public', src)) || webpSize(join('dist', src)) || { w: 1440, h: 900 });
+  }
+  return _dimCache.get(src);
+}
+function shotImg(src, { alt = '', cls = '', eager = false, w = 0 } = {}) {
+  const d = shotDims(src);
+  const W = w || d.w;
+  const H = Math.round((W * d.h) / d.w);
+  return `<img src="${esc(src)}" alt="${esc(alt)}"${cls ? ` class="${cls}"` : ''} width="${W}" height="${H}" ${eager ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" />`;
+}
+
 export const TOOLS = [
   {
     id: 'boxed',
@@ -1268,7 +1303,7 @@ function renderBlocks(blocks) {
       if (b.k === 'tool') {
         const t = TOOLS.find((x) => x.id === b.tool);
         if (!t) return '';
-        return `<a class="tool-inline" href="${t.path}"><img class="ti-thumb" src="/shots/${t.id}.webp" alt="" width="120" height="75" loading="lazy" decoding="async" /><span class="ti-body"><span class="k mono">${esc(t.kicker)} · the ${esc(t.name)} place</span><span class="t">${esc(t.name)}</span><span class="d">${esc(t.lede.split('.')[0])}.</span></span><span class="ti-go" aria-hidden="true">→</span></a>`;
+        return `<a class="tool-inline" href="${t.path}">${shotImg(`/shots/${t.id}.webp`, { cls: 'ti-thumb', w: 120 })}<span class="ti-body"><span class="k mono">${esc(t.kicker)} · the ${esc(t.name)} place</span><span class="t">${esc(t.name)}</span><span class="d">${esc(t.lede.split('.')[0])}.</span></span><span class="ti-go" aria-hidden="true">→</span></a>`;
       }
       if (b.k === 'checklist')
         return `<ul class="checklist" data-cl="${esc(b.id || '')}">${b.items
@@ -1298,7 +1333,7 @@ function renderBlocks(blocks) {
         const src = b.src || (t ? `/shots/${t.id}.webp` : '');
         if (!src) return '';
         const alt = b.alt || (t ? `${t.name} inside the Iterra study workspace` : 'The Iterra study workspace');
-        return `<figure class="prose-fig"><div class="frame"><img src="${esc(src)}" alt="${esc(alt)}" width="1440" height="900" loading="lazy" decoding="async" /></div>${b.caption ? `<figcaption>${inline(b.caption)}</figcaption>` : ''}</figure>`;
+        return `<figure class="prose-fig"><div class="frame">${shotImg(src, { alt })}</div>${b.caption ? `<figcaption>${inline(b.caption)}</figcaption>` : ''}</figure>`;
       }
       if (b.k === 'mistakes')
         return `<ul class="mistakes">${b.items
@@ -1555,7 +1590,7 @@ ${factHtml}
 </div></section>
 <div class="wrap">
 <figure class="plate">
-<div class="frame"><img src="/shots/${tool.id}.webp" alt="${esc(tool.name)} inside the Iterra study workspace" width="1440" height="900" loading="eager" fetchpriority="high" decoding="async" /></div>
+<div class="frame">${shotImg(`/shots/${tool.id}.webp`, { alt: `${tool.name} inside the Iterra study workspace`, eager: true })}</div>
 
 </figure>
 <nav class="ctoc" aria-label="On this page"><a href="#what">What it does</a>${tour.length ? '<a href="#closer-look">A closer look</a>' : ''}${extra ? '<a href="#deep-dive">Go deeper</a>' : ''}${tool.workflow?.length ? '<a href="#study-day">A study day</a>' : ''}${tool.faqs?.length ? '<a href="#faq">Questions</a>' : ''}<a href="#explore">Keep exploring</a></nav>
@@ -1754,7 +1789,7 @@ ${nextGuide ? `<a class="next" href="/guides/${nextGuide.slug}"><span class="dir
 <h1>${h1html}</h1>
 <p class="lede">${inline(guide.lede)}</p>
 <div class="byline"><span class="av" aria-hidden="true">IT</span><span class="who">Iterra terrain team</span><span class="dot">·</span><time datetime="${guide.datePublished}">${dateFmt(guide.datePublished)}</time>${guide.dateModified && guide.dateModified !== guide.datePublished ? `<span class="dot">·</span><span>Updated <time datetime="${guide.dateModified}">${dateFmt(guide.dateModified)}</time></span>` : ''}<span class="dot">·</span><span>${guideReadMinutes(guide)} min read</span><span class="dot">·</span><a href="/guides">All guides</a></div>`;
-  const heroFig = `<div class="frame"><img src="/shots/${coverTool.id}.webp" alt="${esc(coverTool.name)} inside the Iterra study workspace" width="1440" height="900" ${variant === 1 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'} decoding="async" /></div>`;
+  const heroFig = `<div class="frame">${shotImg(`/shots/${coverTool.id}.webp`, { alt: `${coverTool.name} inside the Iterra study workspace`, eager: variant === 1 })}</div>`;
   const heroHtml =
     variant === 1
       ? `<section class="hero hero-split"><div class="wrap"><div class="hero-grid"><div class="hero-copy">${heroCopy}</div><figure class="hero-fig">${heroFig}</figure></div></div></section>`
@@ -2219,7 +2254,7 @@ ${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Guides' }])}
 </div></section>
 <div class="wrap">
 <figure class="plate">
-<div class="frame"><img src="/shots/ink.webp" alt="Iterra's Ink place — linked notes behind these study guides" width="1440" height="900" loading="eager" fetchpriority="high" decoding="async" /></div>
+<div class="frame">${shotImg('/shots/ink.webp', { alt: "Iterra's Ink place — linked notes behind these study guides", eager: true })}</div>
 </figure>
 <section class="block">
 <h2 class="sec mono">Start here</h2>
@@ -2429,7 +2464,7 @@ ${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Guides', href: '/guides' }, 
 </div></section>
 <div class="wrap">
 <figure class="plate">
-<div class="frame"><img src="/shots/margin.webp" alt="Iterra's Margin place — course materials behind the subject guides" width="1440" height="900" loading="eager" fetchpriority="high" decoding="async" /></div>
+<div class="frame">${shotImg('/shots/margin.webp', { alt: "Iterra's Margin place — course materials behind the subject guides", eager: true })}</div>
 </figure>
 <section class="block" style="border-bottom:none">
 <ul class="rows">
@@ -2509,7 +2544,7 @@ ${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Tools' }])}
 </div></section>
 <div class="wrap">
 <figure class="plate">
-<div class="frame"><img src="/shots/boxed.webp" alt="Iterra's time-blocking planner — the Boxed place" width="1440" height="900" loading="eager" fetchpriority="high" decoding="async" /></div>
+<div class="frame">${shotImg('/shots/boxed.webp', { alt: "Iterra's time-blocking planner — the Boxed place", eager: true })}</div>
 </figure>
 <section class="block">
 <h2 class="sec mono">How the pieces fit together</h2>
@@ -2727,7 +2762,7 @@ ${page.related.map((r) => `<a href="${r.href}">${esc(r.label)}</a>`).join('\n')}
 ${matchupHtml}
 ${factHtml}
 <div class="meta-row"><span>${dateFmt(page.datePublished)}</span>${page.dateModified && page.dateModified !== page.datePublished ? `<span>Updated ${dateFmt(page.dateModified)}</span>` : ''}<span>${cReadMin} min read</span><span><a href="/${base}">All ${base === 'compare' ? 'comparisons' : 'alternatives'}</a></span></div>`;
-  const cFig = `<div class="frame"><img src="${COMPARE_SHOT}" alt="The Iterra study workspace" width="1440" height="900" loading="eager" fetchpriority="high" decoding="async" /></div>`;
+  const cFig = `<div class="frame">${shotImg(COMPARE_SHOT, { alt: 'The Iterra study workspace', eager: true })}</div>`;
   const cHeroHtml =
     cVariant === 1
       ? `<section class="hero hero-split"><div class="wrap"><div class="hero-grid"><div class="hero-copy">${cCopy}</div><figure class="hero-fig">${cFig}</figure></div></div></section>`
@@ -2899,7 +2934,7 @@ ${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Compare' }])}
 </div></section>
 <div class="wrap">
 <figure class="plate">
-<div class="frame"><img src="${COMPARE_SHOT}" alt="The Iterra study workspace" width="1440" height="900" loading="eager" fetchpriority="high" decoding="async" /></div>
+<div class="frame">${shotImg(COMPARE_SHOT, { alt: 'The Iterra study workspace', eager: true })}</div>
 </figure>
 <section class="block">
 <h2 class="sec mono">How to read these</h2>
@@ -2990,7 +3025,7 @@ ${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Alternatives' }])}
 </div></section>
 <div class="wrap">
 <figure class="plate">
-<div class="frame"><img src="/shots/flashcards.webp" alt="Iterra flashcards — one of the tools covered in these comparisons" width="1440" height="900" loading="eager" fetchpriority="high" decoding="async" /></div>
+<div class="frame">${shotImg('/shots/flashcards.webp', { alt: 'Iterra flashcards — one of the tools covered in these comparisons', eager: true })}</div>
 </figure>
 <section class="block">
 <h2 class="sec mono">How these picks were chosen</h2>
