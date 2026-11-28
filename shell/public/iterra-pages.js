@@ -131,11 +131,12 @@ if(fimgs.length){
   lb.innerHTML='<figure><button type="button" class="lb-x" aria-label="Close preview">×</button><img alt=""><figcaption></figcaption></figure>';
   document.body.appendChild(lb);
   var lbImg=lb.querySelector('img'),lbCap=lb.querySelector('figcaption'),lbX=lb.querySelector('.lb-x');
-  function closeLb(){lb.classList.remove('on')}
+  var main=document.querySelector('.main'),side=document.querySelector('.side');
+  function closeLb(){lb.classList.remove('on');document.body.style.overflow='';if(main)main.inert=false;if(side)side.inert=false}
   fimgs.forEach(function(im){
     im.addEventListener('click',function(){
       lbImg.src=im.currentSrc||im.src;lbImg.alt=im.alt||'';lbCap.textContent=im.alt||'';
-      lb.classList.add('on');document.body.style.overflow='hidden';lb.focus();
+      lb.classList.add('on');document.body.style.overflow='hidden';if(main)main.inert=true;if(side)side.inert=true;lb.focus();
     });
   });
   lb.addEventListener('click',function(e){if(e.target===lb||e.target===lbImg)closeLb()});
