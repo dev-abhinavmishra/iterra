@@ -215,6 +215,13 @@ async function snapshotLanding(base) {
   if (fs.existsSync(pub)) {
     fs.cpSync(pub, DIST, { recursive: true });
   }
+  // Same for the app shell itself: without this, dist/index.html keeps whatever
+  // the last snapshot wrote and the landing prerender serves its own stale
+  // output forever (old meta description, old hashed assets).
+  const sh = path.resolve('shell/dist');
+  if (fs.existsSync(sh)) {
+    fs.cpSync(sh, DIST, { recursive: true });
+  }
   writeSeoPages(DIST);
 
   const srv = await serve(DIST);
