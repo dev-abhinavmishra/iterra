@@ -838,7 +838,7 @@ details.faq .a{margin-top:.7rem;color:var(--mute);font-size:.97rem;line-height:1
 .prose strong{font-weight:600}
 .prose code{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:.86em;background:#efece0;border:1px solid var(--line);border-radius:6px;padding:.08em .42em;color:var(--accent2);white-space:nowrap}
 .prose .gsec{margin-top:2.6rem}
-.prose .tool-inline{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:var(--sheet);padding:.9rem 1.1rem;margin:1.5rem 0;text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s,box-shadow .15s}
+.tool-inline{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:1rem;align-items:center;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:var(--sheet);padding:.9rem 1.1rem;margin:1.5rem 0;text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s,box-shadow .15s}
 .tool-inline:hover{border-color:var(--gold2);background:#fff;box-shadow:0 14px 34px -18px rgba(43,84,64,.35)}
 .ti-thumb{width:120px;height:75px;object-fit:cover;object-position:top;border-radius:8px;border:1px solid var(--line);display:block;flex:none;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
 .tool-inline:hover .ti-thumb{transform:scale(1.04)}
@@ -917,7 +917,7 @@ details.faq .a{margin-top:.7rem;color:var(--mute);font-size:.97rem;line-height:1
 .reader-toggle{position:fixed;left:1.2rem;bottom:1.2rem;z-index:55;display:inline-flex;align-items:center;gap:.5rem;padding:.6rem 1rem;border-radius:99px;border:1px solid rgba(255,255,255,.6);background:linear-gradient(160deg,rgba(255,253,246,.85),rgba(240,244,230,.75));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 14px 34px -16px rgba(31,36,31,.4),inset 0 1px 0 rgba(255,255,255,.7);color:var(--mute);font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:color .15s,transform .2s}
 .reader-toggle:hover{color:var(--accent);transform:translateY(-2px)}
 .reader-toggle.on{color:var(--accent);border-color:var(--gold)}
-body.reader .toc-rail,body.reader .ad-slot{display:none!important}
+body.reader .toc-rail,body.reader .ad-slot,body.reader .tool-slot{display:none!important}
 body.reader .prose p,body.reader .prose ul:not([class])>li,body.reader .prose ol:not([class])>li{font-size:1.06em;line-height:1.78}
 body.reader .guide-article{max-width:46rem}
 @media print{.reader-toggle,.resume-chip{display:none!important}}
@@ -1150,7 +1150,7 @@ body.reader .guide-article{max-width:46rem}
 .to-top.on{opacity:1;visibility:visible;transform:none}
 .to-top:hover{background:#fff;transform:translateY(-2px)}
 @media print{
-  .side,.topbar,.scrim,.read-progress,.ad-slot,.toc-rail,.pager,.series,.author-card,.cta,.byline .av,.to-top,.lightbox,.foot,.crumbs,.hero .plate{display:none!important}
+  .side,.topbar,.scrim,.read-progress,.ad-slot,.tool-slot,.toc-rail,.pager,.series,.author-card,.cta,.byline .av,.to-top,.lightbox,.foot,.crumbs,.hero .plate{display:none!important}
   .main{margin-left:0}.content,.foot{background:#fff}
   body::before,body::after{display:none}
   .hero{padding-top:0}
@@ -1294,7 +1294,14 @@ function inline(s) {
   return out;
 }
 
-function adSlotHtml() {
+function toolInlineHtml(t) {
+  return `<a class="tool-inline" href="${t.path}">${shotImg(`/shots/${t.id}.webp`, { cls: 'ti-thumb', w: 120 })}<span class="ti-body"><span class="k mono">${esc(t.kicker)} · the ${esc(t.name)} place</span><span class="t">${esc(t.name)}</span><span class="d">${esc(t.lede.split('.')[0])}.</span></span><span class="ti-go" aria-hidden="true">→</span></a>`;
+}
+
+/* mid-article slots: a house card for a real Iterra tool when we know
+   which one fits, otherwise the dashed partner placeholder */
+function adSlotHtml(tool) {
+  if (tool) return `<div class="tool-slot">${toolInlineHtml(tool)}</div>`;
   return `<aside class="ad-slot" aria-label="Advertisement"><span class="ad-tag">Advertisement</span><p class="ad-msg">Study tools, apps, and resources for students — this space is reserved for partners who help students learn better.</p></aside>`;
 }
 
@@ -1352,7 +1359,7 @@ function renderBlocks(blocks) {
       if (b.k === 'tool') {
         const t = TOOLS.find((x) => x.id === b.tool);
         if (!t) return '';
-        return `<a class="tool-inline" href="${t.path}">${shotImg(`/shots/${t.id}.webp`, { cls: 'ti-thumb', w: 120 })}<span class="ti-body"><span class="k mono">${esc(t.kicker)} · the ${esc(t.name)} place</span><span class="t">${esc(t.name)}</span><span class="d">${esc(t.lede.split('.')[0])}.</span></span><span class="ti-go" aria-hidden="true">→</span></a>`;
+        return toolInlineHtml(t);
       }
       if (b.k === 'checklist')
         return `<ul class="checklist" data-cl="${esc(b.id || '')}">${b.items
@@ -1661,7 +1668,7 @@ ${tool.faqs.map((f, fi) => `<details class="faq" name="faq" id="faq-${fi + 1}"><
 ${relatedToolsHtml}
 ${toolPagerHtml}
 <section class="block" style="border-bottom:none;padding-top:0">
-${adSlotHtml()}
+${adSlotHtml(TOOLS[(TOOLS.findIndex((t) => t.id === tool.id) + 1) % TOOLS.length])}
 </section>
 <section class="block">
 <div class="connect"><div>
@@ -1779,13 +1786,18 @@ export function renderGuidePage(guide) {
 <div class="prose">${h2html}${renderBlocks(mistakeify(s, { isLast: si === lastSi, figTool: figToolId }))}</div>
 </section>`;
   });
-  /* mid-article ad slots — dashed placeholders, easy to swap for a real network later */
-  const adSlot = adSlotHtml();
+  /* mid-article slots — house cards rotating through the guide's tools */
+  const slotTools = (guide.tools || [])
+    .map((id) => TOOLS.find((t) => t.id === id))
+    .filter(Boolean);
+  if (!slotTools.length) slotTools.push(TOOLS[0]);
+  let slotIdx = 0;
+  const nextSlot = () => adSlotHtml(slotTools[slotIdx++ % slotTools.length]);
   const sections = [];
   const adEvery = tocItems.length >= 5 ? Math.max(3, Math.ceil(sectionHtml.length / 3)) : 0;
   sectionHtml.forEach((html, i) => {
     sections.push(html);
-    if (adEvery && (i + 1) % adEvery === 0 && i + 1 < sectionHtml.length) sections.push(adSlot);
+    if (adEvery && (i + 1) % adEvery === 0 && i + 1 < sectionHtml.length) sections.push(nextSlot());
   });
   const sectionsHtml = sections.join('\n');
   const tocHtml =
@@ -2960,7 +2972,7 @@ ${relatedHtml}
 </section>
 ${faqHtml}
 <section class="block" style="border-bottom:none;padding-top:0">
-${adSlotHtml()}
+${adSlotHtml(TOOLS[COMPARE_PAGES.findIndex((p) => p.slug === page.slug && p.section === page.section) % TOOLS.length])}
 </section>
 ${prevCmp || nextCmp
     ? `<nav class="pager" aria-label="More ${base === 'compare' ? 'comparisons' : 'alternatives'}">
