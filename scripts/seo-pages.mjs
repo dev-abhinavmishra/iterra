@@ -751,6 +751,7 @@ h2.sec{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:11.5px;le
 details.faq{border-bottom:1px solid var(--line);padding:.95rem 0}
 details.faq:first-child{border-top:1px solid var(--line)}
 details.faq summary{cursor:pointer;font-weight:600;font-size:1.02rem;list-style:none;display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
+details.faq summary::-webkit-details-marker{display:none}
 details.faq summary::after{content:"+";font-family:'IBM Plex Mono',monospace;color:var(--accent);font-size:1.2rem}
 details.faq[open] summary::after{content:"–"}
 details.faq .a{margin-top:.7rem;color:var(--mute);font-size:.97rem;line-height:1.65}
