@@ -1367,7 +1367,7 @@ function header(activePath) {
   ).join('\n');
   return `<div class="docs">
 <a class="skip" href="#content">Skip to content</a>
-<aside class="side">
+<aside class="side" id="docs-nav">
 <a class="brand" href="/"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Iterra</a>
 <label class="searchbox"><span class="sq" aria-hidden="true">⌕</span><input id="navfilter" type="search" placeholder="Filter pages…" aria-label="Filter pages" autocomplete="off" /><kbd>⌘K</kbd></label>
 <nav aria-label="Iterra documentation">
@@ -1399,7 +1399,7 @@ ${compareLinks}
 <div class="scrim" data-nav-close></div>
 <div class="main">
 <header class="topbar">
-<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false">Menu</button>
+<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="docs-nav">Menu</button>
 <a class="tb-brand" href="/"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Iterra</a>
 <a class="tb-open" href="/#/today">Open ↗</a>
 </header>
