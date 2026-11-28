@@ -1510,7 +1510,7 @@ ${workflowHtml}
 ${tool.faqs?.length ? `<section class="block" id="faq">
 <h2 class="sec mono">Questions students ask</h2>
 <div class="faq-list">
-${tool.faqs.map((f, fi) => `<details class="faq" id="faq-${fi + 1}"><summary>${esc(f.q)}</summary><div class="a">${esc(f.a)}</div></details>`).join('\n')}
+${tool.faqs.map((f, fi) => `<details class="faq" name="faq" id="faq-${fi + 1}"><summary>${esc(f.q)}</summary><div class="a">${inline(f.a)}</div></details>`).join('\n')}
 </div>
 </section>` : ''}
 ${relatedToolsHtml}
@@ -1717,7 +1717,7 @@ ${toolsUsed.map((t) => `<a class="ghost" href="${t.path}">${esc(t.name)} →</a>
 <div class="faq-list">
 ${guide.faq
   .map(
-    (f, fi) => `<details class="faq" id="faq-${fi + 1}"><summary>${esc(f.q)}</summary><div class="a">${inline(f.a)}</div></details>`,
+    (f, fi) => `<details class="faq" name="faq" id="faq-${fi + 1}"><summary>${esc(f.q)}</summary><div class="a">${inline(f.a)}</div></details>`,
   )
   .join('\n')}
 </div>
@@ -2628,7 +2628,7 @@ ${page.rivalWins.map((w) => `<li>${esc(w)}</li>`).join('\n')}
 <div class="faq-list">
 ${page.faqs
   .map(
-    (f, fi) => `<details class="faq" id="faq-${fi + 1}"><summary>${esc(f.q)}</summary><div class="a">${esc(f.a)}</div></details>`,
+    (f, fi) => `<details class="faq" name="faq" id="faq-${fi + 1}"><summary>${esc(f.q)}</summary><div class="a">${inline(f.a)}</div></details>`,
   )
   .join('\n')}
 </div>
