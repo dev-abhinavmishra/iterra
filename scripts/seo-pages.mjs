@@ -781,8 +781,9 @@ details.faq .a{margin-top:.7rem;color:var(--mute);font-size:.97rem;line-height:1
 .toc ol{list-style:none;padding:0;display:grid;gap:.45rem;counter-reset:toc}
 .toc li{counter-increment:toc;font-size:.97rem;line-height:1.5}
 .toc li::before{content:counter(toc,decimal-leading-zero) " · ";font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--faint);letter-spacing:.08em}
-.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;transition:color .15s,border-color .15s}
 .toc a:hover{color:var(--accent);border-color:var(--gold2)}
+.toc a.on{color:var(--accent);border-bottom-color:var(--gold);font-weight:600}
 @media(max-width:719px){.toc ol{max-height:15rem;overflow-y:auto;scrollbar-width:thin;padding-right:.4rem}}
 .prose p{font-size:1.06rem;line-height:1.78;color:#333a34;margin-bottom:1.15rem;text-wrap:pretty}
 .prose mark{background:linear-gradient(transparent 55%,rgba(212,175,55,.38) 55%);color:inherit;padding:0 .08em;border-radius:2px}
