@@ -1661,11 +1661,12 @@ ${related
         seriesKind === 'exam' ? /^how-to-study-for-/.test(g.slug) : /^how-to-study-(?!for-)/.test(g.slug),
       )
     : [];
+  const seriesSorted = [...series].sort((a, b) => seriesName(a.slug).localeCompare(seriesName(b.slug)));
   const seriesHtml =
-    series.length > 2
-      ? `<nav class="series" aria-label="${seriesKind === 'exam' ? 'Exam study guides' : 'Subject study guides'} series">
-<span class="mono">${seriesKind === 'exam' ? 'Exam guides' : 'Subject guides'} · part ${series.findIndex((g) => g.slug === guide.slug) + 1} of ${series.length}</span>
-<div class="chips">${series
+    seriesSorted.length > 2
+      ? `<nav class="series" aria-label="${seriesKind === 'exam' ? 'Exam study guides' : 'Subject study guides'}">
+<span class="mono">${seriesKind === 'exam' ? 'Exam study guides' : 'Subject study guides'} · ${seriesSorted.length}</span>
+<div class="chips">${seriesSorted
         .map(
           (g) =>
             `<a href="/guides/${g.slug}"${g.slug === guide.slug ? ' class="on" aria-current="page"' : ''}>${esc(seriesName(g.slug))}</a>`,
