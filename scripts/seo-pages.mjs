@@ -768,7 +768,9 @@ details.faq .a{margin-top:.7rem;color:var(--mute);font-size:.97rem;line-height:1
 /* ── footer ───────────────────────────────────────────── */
 .foot{border-top:1px solid var(--line);padding:2rem 0 2.6rem;color:var(--mute);font-size:.9rem}
 .foot .wrap{display:flex;flex-wrap:wrap;gap:.8rem 2rem;align-items:center;justify-content:space-between}
-.foot .fl{display:flex;flex-wrap:wrap;gap:.35rem 1.2rem}
+.foot .fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:1.1rem 2rem;flex:1}
+.foot .fg{display:flex;flex-direction:column;gap:.3rem;min-width:0}
+.foot .fk{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:.35rem}
 .foot a{color:var(--mute);text-decoration:none;border-bottom:1px solid transparent}
 .foot a:hover{color:var(--accent);border-color:var(--gold2)}
 .foot .fm{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
@@ -1379,12 +1381,20 @@ function footer() {
   const sectionLinks = ['/', '/tools', '/guides', '/compare', '/alternatives']
     .map((h) => `<a href="${h}">${{ '/': 'Overview', '/tools': 'All tools', '/guides': 'Guides', '/compare': 'Compare', '/alternatives': 'Alternatives' }[h]}</a>`)
     .join('\n');
+  const topGuides = GUIDES.slice(0, 6)
+    .map((g) => `<a href="/guides/${g.slug}">${esc(g.title.replace(/<\/?em>/g, ''))}</a>`)
+    .join('\n');
   return `<footer class="foot"><div class="wrap">
 <div class="fl">
-${sectionLinks}
-${TOOLS.map((t) => `<a href="${t.path}">${esc(t.name)}</a>`).join('\n')}
+<div class="fg"><span class="fk mono">Sections</span>
+${sectionLinks}</div>
+<div class="fg"><span class="fk mono">Places</span>
+${TOOLS.map((t) => `<a href="${t.path}">${esc(t.name)}</a>`).join('\n')}</div>
+<div class="fg"><span class="fk mono">Start reading</span>
+${topGuides}
+<a href="/guides">All ${GUIDES.length} guides →</a></div>
 </div>
-<div class="fm">Free · local-first · no account required</div>
+<div class="fm">Free · local-first · no account required<br /><span class="mono">${new Date().getFullYear()} Iterra</span></div>
 </div></footer>
 </main></div></div>
 <script src="/${JS_NAME}"></script>`;
