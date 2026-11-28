@@ -1403,7 +1403,7 @@ ${compareLinks}
 <a class="tb-brand" href="/"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Iterra</a>
 <a class="tb-open" href="/#/today">Open ↗</a>
 </header>
-<main class="content" id="content">
+<main class="content" id="content" tabindex="-1">
 `;
 }
 
