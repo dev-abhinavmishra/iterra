@@ -1424,6 +1424,7 @@ function header(activePath) {
     navLink(`/${p.section}/${p.slug}`, esc(String(p.h1).replace(/<\/?em>/g, ''))),
   ).join('\n');
   return `<div class="docs">
+<noscript><style>.nav-more[hidden],.rows li[hidden]{display:block}.nav-more-btn,.rows-more{display:none}</style></noscript>
 <a class="skip" href="#content">Skip to content</a>
 <aside class="side" id="docs-nav">
 <a class="brand" href="/"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Iterra</a>
