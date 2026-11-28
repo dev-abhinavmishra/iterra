@@ -2157,6 +2157,13 @@ export function renderGuidesIndex() {
         name: 'Iterra study guides',
         description: 'Practical, research-backed guides to studying better — planning, memory, focus, and the tools that make it stick.',
         url,
+        breadcrumb: {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Iterra', item: `${SITE}/` },
+            { '@type': 'ListItem', position: 2, name: 'Guides', item: url },
+          ],
+        },
       },
       {
         '@type': 'ItemList',
@@ -2492,6 +2499,13 @@ export function renderToolsIndex() {
         name: 'Iterra study tools',
         description: `The ${TOOLS.length} tools of the Iterra study workspace.`,
         url,
+        breadcrumb: {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Iterra', item: `${SITE}/` },
+            { '@type': 'ListItem', position: 2, name: 'Tools', item: url },
+          ],
+        },
       },
     ],
   };
@@ -2885,6 +2899,13 @@ export function renderCompareIndex() {
         name: 'Iterra comparisons',
         description: 'Honest head-to-head comparisons between Iterra and the study tools students actually use.',
         url,
+        breadcrumb: {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Iterra', item: `${SITE}/` },
+            { '@type': 'ListItem', position: 2, name: 'Compare', item: url },
+          ],
+        },
       },
     ],
   };
@@ -2976,6 +2997,13 @@ export function renderAlternativesIndex() {
         name: 'Study app alternatives',
         description: 'Honest alternatives to the study apps students outgrow — Quizlet, Notion, Anki, StudySmarter and more.',
         url,
+        breadcrumb: {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Iterra', item: `${SITE}/` },
+            { '@type': 'ListItem', position: 2, name: 'Alternatives', item: url },
+          ],
+        },
       },
     ],
   };
