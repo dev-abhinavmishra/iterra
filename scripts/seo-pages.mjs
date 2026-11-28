@@ -1078,7 +1078,7 @@ body.reader .guide-article{max-width:46rem}
 .ladder li:hover .ln{background:var(--gold2);transform:translateX(-50%) scale(1.15)}
 .ladder .lv{font-family:'IBM Plex Mono',monospace;font-size:.82rem;font-weight:600;letter-spacing:.04em;color:var(--ink);text-align:center}
 .ladder .ll{font-size:.85rem;line-height:1.5;color:var(--mute);text-align:center;max-width:11rem}
-@media(max-width:640px){.ladder{flex-wrap:wrap;row-gap:1.6rem}.ladder::before{display:none}.ladder li{flex:0 0 31%}.ladder .ll{display:none}}
+@media(max-width:640px){.ladder{flex-wrap:wrap;row-gap:1.4rem}.ladder::before{display:none}.ladder li{flex:0 0 31%;padding-top:2rem}.ladder .lv{font-size:.74rem}.ladder .ll{font-size:.76rem;max-width:100%;line-height:1.35}}
 .versus{display:grid;grid-template-columns:1fr auto 1fr;gap:1.4rem;align-items:stretch;margin:2.2rem 0;padding:1.8rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:relative}
 .versus::before,.versus::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.4}
 .versus::before{top:0}.versus::after{bottom:0}
@@ -1154,7 +1154,7 @@ body.reader .guide-article{max-width:46rem}
   .main{margin-left:0}.content,.foot{background:#fff}
   body::before,body::after{display:none}
   .hero{padding-top:0}
-  .prose-table,.table-wrap,.steps li,.def,.keypoint,.example,.prose-fig,.cols,.ladder,.flow,.mistakes li,.timeline li,.versus{break-inside:avoid}
+  .prose-table,.table-wrap,.steps li,.def,.keypoint,.example,.prose-fig,.cols,.ladder,.flow,.mistakes li,.timeline li,.versus,.stats,.pull,.checklist li,.tool-inline{break-inside:avoid}
   .h-anchor,.nav-more-btn{display:none!important}
   .rv{opacity:1!important;transform:none!important}
   .table-wrap,.tscroll,.series .chips{overflow:visible!important;max-width:none}

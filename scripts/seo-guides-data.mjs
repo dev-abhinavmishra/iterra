@@ -1070,10 +1070,10 @@ export const GUIDES = [
         h2: 'The two-week arc',
         blocks: [
           { k: 'p', t: 'If you have two weeks (many schools now spread finals), the structure is:' },
-          { k: 'steps', items: [
-            'Days 1–3: Inventory. Gather all notes, past exams, practice problems, and study guides. Build your triage matrix. Identify the highest-yield material for each course — what topics appear most, what the professor emphasized, what past exams tested.',
-            'Days 4–10: Distributed review. Rotate through courses in blocks — no more than two days on the same subject consecutively. Use active recall (flashcards, practice problems, blank-page summaries) rather than rereading.',
-            'Days 11–14: Exam-specific prep. For each exam, do at least one full practice test under timed conditions. Review every mistake — not just the answer, but *why* you missed it.',
+          { k: 'timeline', items: [
+            { when: 'Days 1–3', what: 'Inventory. Gather all notes, past exams, practice problems, and study guides. Build your triage matrix. Identify the highest-yield material for each course — what topics appear most, what the professor emphasized, what past exams tested.' },
+            { when: 'Days 4–10', what: 'Distributed review. Rotate through courses in blocks — no more than two days on the same subject consecutively. Use active recall (flashcards, practice problems, blank-page summaries) rather than rereading.' },
+            { when: 'Days 11–14', what: 'Exam-specific prep. For each exam, do at least one full practice test under timed conditions. Review every mistake — not just the answer, but *why* you missed it.' },
           ]},
           { k: 'p', t: 'If you only have one week, compress the same structure: two days inventory, four days distributed review, one day practice tests. The ratio matters more than the absolute time.' },
         ],
@@ -1454,11 +1454,11 @@ export const GUIDES = [
         h2: 'A deck’s life cycle',
         blocks: [
           { k: 'p', t: 'A healthy deck has a lifespan. It starts small — twenty cards from one lecture — grows as the course does, peaks when the material is densest, and shrinks as cards graduate to long intervals or get archived at semester’s end.' },
-          { k: 'steps', items: [
-            'Birth: cards made from your notes within a day of the lecture, while the material is still warm.',
-            'Growth: ten to twenty new cards a day, only as fast as reviews stay current.',
-            'Peak: due counts climb before exams; protect the daily session and let the schedule do the spacing.',
-            'Graduation: mastered cards move to long intervals or archive — the deck stays a tool, not a backlog.',
+          { k: 'flow', items: [
+            { t: 'Birth', d: 'cards made from your notes within a day of the lecture, while the material is still warm' },
+            { t: 'Growth', d: 'ten to twenty new cards a day, only as fast as reviews stay current' },
+            { t: 'Peak', d: 'due counts climb before exams; protect the daily session and let the schedule do the spacing' },
+            { t: 'Graduation', d: 'mastered cards move to long intervals or archive — the deck stays a tool, not a backlog' },
           ]},
           { k: 'p', t: 'If your deck only ever grows, it’s not a system — it’s a pile. The lifecycle is what keeps the daily review possible, and the daily review is what makes the cards worth writing.' },
         ],
@@ -2283,10 +2283,10 @@ export const GUIDES = [
         h2: 'What to actually do in the session',
         blocks: [
           { k: 'p', t: 'A productive hour has a shape. Ninety minutes, three moves:' },
-          { k: 'steps', items: [
-            'First 20 minutes: each person teaches one concept from the prep work. If you can’t explain it simply, that’s your study list.',
-            'Middle 40 minutes: practice problems or quiz questions — take turns, no answer-sharing until everyone has attempted.',
-            'Last 30 minutes: compare what everyone got wrong, build the shared error list, assign who reviews what before next week.',
+          { k: 'flow', items: [
+            { t: 'First 20 minutes', d: 'each person teaches one concept from the prep work. If you can’t explain it simply, that’s your study list' },
+            { t: 'Middle 40 minutes', d: 'practice problems or quiz questions — take turns, no answer-sharing until everyone has attempted' },
+            { t: 'Last 30 minutes', d: 'compare what everyone got wrong, build the shared error list, assign who reviews what before next week' },
           ]},
           { k: 'p', t: 'The teaching segment is the engine. Explaining forces recall, exposes gaps, and gives the listener a model — it’s the highest-yield activity a group can do.' },
         ],
@@ -2465,6 +2465,12 @@ export const GUIDES = [
           { k: 'p', t: 'Every plateau conversation eventually lands on the same argument — how much of your time should go to consuming the language versus producing it.' },
           { k: 'versus', a: { k: 'Input', t: 'Reading, listening, review — the volume that builds vocabulary and pattern recognition. Necessary, cheap, and easy to overdo.' }, b: { k: 'Output', t: 'Speaking and writing — the friction that exposes gaps input hides. Smaller share of time, larger share of growth.' } },
           { k: 'p', t: 'The ratio shifts with level: beginners lean input-heavy, while intermediate students need output pushed earlier than feels comfortable.' },
+          { k: 'ladder', items: [
+            { v: '80 / 20', l: 'beginner — mostly input; one produced sentence a day' },
+            { v: '60 / 40', l: 'building — weekly conversation joins the routine' },
+            { v: '50 / 50', l: 'intermediate — output pushed earlier than feels comfortable' },
+            { v: '40 / 60', l: 'advanced — production is where the growth lives' },
+          ]},
         ],
       },
       {
@@ -2667,11 +2673,11 @@ export const GUIDES = [
       {
         h2: 'The two-pass system',
         blocks: [
-          { k: 'steps', items: [
-            'First pass: answer only the questions you know cold; flag the rest.',
-            'Second pass: work through flagged questions with fresh eyes.',
-            'Review: use later questions to jog memory on earlier ones.',
-            'Guess: make your best educated guess on anything still unclear — never leave blank if there’s no penalty.',
+          { k: 'flow', items: [
+            { t: 'First pass', d: 'answer only the questions you know cold; flag the rest' },
+            { t: 'Second pass', d: 'work through flagged questions with fresh eyes' },
+            { t: 'Review', d: 'use later questions to jog memory on earlier ones' },
+            { t: 'Guess', d: 'make your best educated guess on anything still unclear — never leave blank if there’s no penalty' },
           ]},
         ],
       },
@@ -2754,11 +2760,11 @@ export const GUIDES = [
         h2: 'The order of operations for one night',
         blocks: [
           { k: 'p', t: 'The sequence matters more than the total hours. A night of cramming works best when it follows this shape:' },
-          { k: 'steps', items: [
-            'First 30 minutes: triage the material and build a hit list of topics.',
-            'Next 2-3 hours: study the highest-priority topics using active recall — not rereading.',
-            'After a break: move to medium-priority topics and practice problems.',
-            'Last hour: review your hit list once more and sleep — don’t pull an all-nighter.',
+          { k: 'flow', items: [
+            { t: 'First 30 minutes', d: 'triage the material and build a hit list of topics' },
+            { t: 'Next 2-3 hours', d: 'study the highest-priority topics using active recall — not rereading' },
+            { t: 'After a break', d: 'move to medium-priority topics and practice problems' },
+            { t: 'Last hour', d: 'review your hit list once more and sleep — don’t pull an all-nighter' },
           ]},
           { k: 'callout', t: 'Sleep is not optional. Memory consolidation happens during sleep — a student who studies until 4am remembers less than one who stops at midnight and sleeps six hours.' },
         ],
@@ -4750,12 +4756,12 @@ export const GUIDES = [
         h2: 'The recovery playbook',
         blocks: [
           { k: 'p', t: 'If you\'re behind in a course, the recovery playbook is specific: go to office hours, form a study group, use past exams, and ask the professor for help. The students who recover fastest aren\'t the ones who study more — they\'re the ones who get help sooner.' },
-          { k: 'steps', items: [
-            'Diagnose the gap — compare your grade to what the course requires and find where the points were lost.',
-            'Go to office hours this week — one conversation reveals more than a week of solo guessing.',
-            'Get the past exams — they show the professor\'s patterns and what "good" actually looks like.',
-            'Build a weekly check-in — a short study group or a recurring review session keeps the recovery on track.',
-            'Confirm the recovery math — know exactly what score you need on the final to hit your target.',
+          { k: 'flow', items: [
+            { t: 'Diagnose the gap', d: 'compare your grade to what the course requires and find where the points were lost' },
+            { t: 'Go to office hours this week', d: 'one conversation reveals more than a week of solo guessing' },
+            { t: 'Get the past exams', d: 'they show the professor\'s patterns and what "good" actually looks like' },
+            { t: 'Build a weekly check-in', d: 'a short study group or a recurring review session keeps the recovery on track' },
+            { t: 'Confirm the recovery math', d: 'know exactly what score you need on the final to hit your target' },
           ]},
           { k: 'p', t: 'Don\'t wait until the midterm to realize you\'re behind. The earlier you intervene, the more recoverable the grade. A student who gets help in week 3 has a much better shot than one who waits until week 10.' },
         ],
@@ -6042,11 +6048,11 @@ export const GUIDES = [
         h2: 'The daily practice routine',
         blocks: [
           { k: 'p', t: 'Consistency beats intensity for vocabulary. A daily routine works better than a weekend cram:' },
-          { k: 'steps', items: [
-            'Morning: 15-20 flashcards — review yesterday\'s words and learn new ones.',
-            'Throughout the day: encounter words in context — reading articles, watching videos, noticing words in the wild.',
-            'Evening: 15-20 flashcards — the same words, spaced repetition.',
-            'Weekly: a timed practice section to measure progress.',
+          { k: 'flow', items: [
+            { t: 'Morning', d: '15-20 flashcards — review yesterday\'s words and learn new ones' },
+            { t: 'Throughout the day', d: 'encounter words in context — reading articles, watching videos, noticing words in the wild' },
+            { t: 'Evening', d: '15-20 flashcards — the same words, spaced repetition' },
+            { t: 'Weekly', d: 'a timed practice section to measure progress' },
           ]},
         ],
       },
@@ -6507,11 +6513,11 @@ export const GUIDES = [
         h2: 'The passage-reading method',
         blocks: [
           { k: 'p', t: 'CARS passages are dense — the strategy is to read actively, not passively. The method:' },
-          { k: 'steps', items: [
-            'Read the first paragraph carefully — it usually contains the thesis.',
-            'Skim the middle — look for supporting evidence and examples.',
-            'Read the last paragraph carefully — it usually contains the conclusion.',
-            'Annotate as you go — mark the main argument, the evidence, and the assumptions.',
+          { k: 'flow', items: [
+            { t: 'Read the first paragraph carefully', d: 'it usually contains the thesis' },
+            { t: 'Skim the middle', d: 'look for supporting evidence and examples' },
+            { t: 'Read the last paragraph carefully', d: 'it usually contains the conclusion' },
+            { t: 'Annotate as you go', d: 'mark the main argument, the evidence, and the assumptions' },
           ]},
           { k: 'tool', tool: 'ink', t: 'Ink lets you annotate passages by hand — mark the thesis, the evidence, and the assumptions as you read.' },
         ],
@@ -6971,12 +6977,12 @@ export const GUIDES = [
         h2: 'The research process: from question to argument',
         blocks: [
           { k: 'p', t: 'The research paper process works best as a cycle:' },
-          { k: 'steps', items: [
-            'Ask a question — specific enough to answer, broad enough to research.',
-            'Find sources — peer-reviewed articles, books, credible websites.',
-            'Take notes — summarize each source\'s argument and evidence.',
-            'Build an argument — connect the sources into a thesis.',
-            'Write and revise — the draft is never the final product.',
+          { k: 'flow', items: [
+            { t: 'Ask a question', d: 'specific enough to answer, broad enough to research' },
+            { t: 'Find sources', d: 'peer-reviewed articles, books, credible websites' },
+            { t: 'Take notes', d: 'summarize each source\'s argument and evidence' },
+            { t: 'Build an argument', d: 'connect the sources into a thesis' },
+            { t: 'Write and revise', d: 'the draft is never the final product' },
           ]},
           { k: 'p', t: 'The argument step is where research becomes writing. A student who can connect three sources into a coherent argument understands research; a student who just summarizes sources doesn\'t.' },
         ],
@@ -7006,12 +7012,13 @@ export const GUIDES = [
         h2: 'The writing process: draft, revise, repeat',
         blocks: [
           { k: 'p', t: 'The first draft is never the final product. The process:' },
-          { k: 'steps', items: [
-            'Draft — get the ideas down, don\'t worry about perfection.',
-            'Revise — cut, reorganize, strengthen the argument.',
-            'Edit — fix grammar, clarity, and flow.',
-            'Proofread — catch the errors the spell-checker misses.',
-          ]},
+          { k: 'flow', items: [
+            { t: 'Draft', d: 'get the ideas down, don\'t worry about perfection' },
+            { t: 'Revise', d: 'cut, reorganize, strengthen the argument' },
+            { t: 'Edit', d: 'fix grammar, clarity, and flow' },
+            { t: 'Proofread', d: 'catch the errors the spell-checker misses' },
+          ],
+          cycle: true},,
         ],
       },
       {
