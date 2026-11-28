@@ -1258,6 +1258,8 @@ const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />`;
 
+const preloadImg = (src) => `<link rel="preload" as="image" href="${esc(src)}" />`;
+
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -1632,6 +1634,8 @@ ${nextTool ? `<link rel="next" href="${SITE}/tools/${nextTool.id}" />` : ''}
 <link rel="alternate" type="application/rss+xml" title="Iterra Guides" href="/feed.xml" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
+${preloadImg(`/shots/${tool.id}.webp`)}
+
 ${jsonLd(ld)}
 </head>
 <body class="pt-tool">
@@ -2008,6 +2012,8 @@ ${(guide.keywords || []).slice(0, 3).map((k) => `<meta property="article:tag" co
 <link rel="manifest" href="/site.webmanifest" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
+${preloadImg(`/shots/${coverTool.id}.webp`)}
+
 ${jsonLd(ld)}
 </head>
 <body class="pt-guide">
@@ -2345,6 +2351,8 @@ export function renderGuidesIndex() {
 <link rel="manifest" href="/site.webmanifest" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
+${preloadImg('/shots/ink.webp')}
+
 ${jsonLd(ld)}
 </head>
 <body class="pt-guides">
@@ -2487,6 +2495,8 @@ export function renderTopicPage(topic) {
 <link rel="manifest" href="/site.webmanifest" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
+${preloadImg(`/shots/${tTool.id}.webp`)}
+
 ${jsonLd(ld)}
 </head>
 <body class="pt-topic">
@@ -2570,6 +2580,8 @@ export function renderTopicsIndex() {
 <link rel="alternate" type="application/rss+xml" title="Iterra Guides" href="/feed.xml" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
+${preloadImg('/shots/margin.webp')}
+
 ${jsonLd(ld)}
 </head>
 <body class="pt-topics">
@@ -2652,6 +2664,8 @@ export function renderToolsIndex() {
 <link rel="alternate" type="application/rss+xml" title="Iterra Guides" href="/feed.xml" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
+${preloadImg('/shots/boxed.webp')}
+
 ${jsonLd(ld)}
 </head>
 <body class="pt-tools">
@@ -2732,7 +2746,9 @@ ${published ? `<meta property="article:published_time" content="${published}" />
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="alternate" type="application/rss+xml" title="Iterra Guides" href="/feed.xml" />
 ${FONTS}
-<link rel="stylesheet" href="/${CSS_NAME}" />`;
+<link rel="stylesheet" href="/${CSS_NAME}" />
+${preloadImg(COMPARE_SHOT)}`;
+
 }
 
 function emH1(h1) {
@@ -3049,6 +3065,8 @@ export function renderCompareIndex() {
 <link rel="alternate" type="application/rss+xml" title="Iterra Guides" href="/feed.xml" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
+${preloadImg(COMPARE_SHOT)}
+
 ${jsonLd(ld)}
 </head>
 <body class="pt-compare">
@@ -3147,6 +3165,8 @@ export function renderAlternativesIndex() {
 <link rel="alternate" type="application/rss+xml" title="Iterra Guides" href="/feed.xml" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
+${preloadImg('/shots/flashcards.webp')}
+
 ${jsonLd(ld)}
 </head>
 <body class="pt-alt">
