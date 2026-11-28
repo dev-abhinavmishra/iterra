@@ -6,6 +6,7 @@
 import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { transformSync } from 'esbuild';
 import { GUIDES, GUIDE_BY_SLUG } from './seo-guides-data.mjs';
 import { COMPARE_PAGES } from './seo-compare-data.mjs';
 
@@ -1171,8 +1172,11 @@ const CSS_MIN = minifyCss(CSS);
 const CSS_NAME = `iterra-pages.${createHash('sha1').update(CSS_MIN).digest('hex').slice(0, 10)}.css`;
 
 const JS_SRC = existsSync('shell/public/iterra-pages.js') ? readFileSync('shell/public/iterra-pages.js', 'utf8') : '';
-const JS_NAME = JS_SRC
-  ? `iterra-pages.${createHash('sha1').update(JS_SRC).digest('hex').slice(0, 10)}.js`
+const JS_MIN = JS_SRC
+  ? transformSync(JS_SRC, { minify: true, target: 'es2019' }).code
+  : '';
+const JS_NAME = JS_MIN
+  ? `iterra-pages.${createHash('sha1').update(JS_MIN).digest('hex').slice(0, 10)}.js`
   : 'iterra-pages.js';
 
 
@@ -3215,7 +3219,7 @@ export function writeSeoPages(distDir) {
   writeFileSync(join(distDir, 'llms.txt'), renderLlmsTxt());
   writeFileSync(join(distDir, '404.html'), render404());
   writeFileSync(join(distDir, CSS_NAME), CSS_MIN);
-  if (JS_SRC) writeFileSync(join(distDir, JS_NAME), JS_SRC);
+  if (JS_MIN) writeFileSync(join(distDir, JS_NAME), JS_MIN);
   for (const f of readdirSync(distDir)) {
     if (/^iterra-pages\.[0-9a-f]+\.(css|js)$/.test(f) && f !== CSS_NAME && f !== JS_NAME) {
       try { unlinkSync(join(distDir, f)); } catch { /* in use */ }
