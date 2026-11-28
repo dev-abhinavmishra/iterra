@@ -40,9 +40,10 @@ How Iterra gets found on Google, what the build emits, and the ongoing plan.
 - `/feed.xml` — RSS feed of all guides, newest first.
 - `/404.html` — branded not-found page; `vercel.json` excludes marketing
   and media paths from the SPA fallback so misses get a real 404.
-- `/iterra-pages.css` + `/iterra-pages.js` — shared stylesheet and
-  progressive-enhancement script for all marketing pages (the app's
-  landing keeps its own bundled assets).
+- `/iterra-assets/pages.<hash>.css` + `.js` — content-hashed shared
+  stylesheet and progressive-enhancement script for all marketing
+  pages (immutable-cached; the app's landing keeps its own bundled
+  assets).
 - `/sitemap.xml` — generated each build; listed in `robots.txt`.
 - The app itself stays a hash-routed SPA (`/#/…`). Hash routes are not
   separately indexable — that's fine; the marketing pages carry the
@@ -55,7 +56,7 @@ How Iterra gets found on Google, what the build emits, and the ongoing plan.
 
 1. `writeSeoPages(dist)` — always writes `/tools*`, `/guides*`,
    `/topics*`, `/compare*`, `/alternatives*`, `404.html`,
-   `iterra-pages.css`, `feed.xml`, `llms.txt`, and `sitemap.xml`
+   `iterra-assets/pages.*`, `feed.xml`, `llms.txt`, and `sitemap.xml`
    (pure Node, no browser needed — works on any CI). It also syncs
    `shell/public/` into `dist/` first so `npm run seo` stays fresh.
 2. Landing snapshot — serves `dist/` locally, loads `/` in headless
