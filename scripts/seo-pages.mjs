@@ -1687,10 +1687,13 @@ ${footer()}
 const MISTAKE_H2 = /\bmistakes?\b/i;
 const MISTAKE_EXCLUDE = /\b(?:sort|track|log|journal|analyz|review|categor)/i;
 const LOOP_H2 = /\bloops?\b/i;
-function mistakeify(s) {
+function guideFigTool(g) {
+  return (g.tools || []).map((id) => TOOLS.find((t) => t.id === id)).find(Boolean)?.id || TOOLS[0]?.id;
+}
+function mistakeify(s, opts = {}) {
   const isMistake = s.h2 && MISTAKE_H2.test(s.h2) && !MISTAKE_EXCLUDE.test(s.h2);
   const isLoop = s.h2 && LOOP_H2.test(s.h2);
-  return s.blocks.map((b) => {
+  const blocks = s.blocks.map((b) => {
     if (isLoop && b.k === 'steps' && b.items?.length)
       return {
         k: 'flow',
@@ -1712,13 +1715,25 @@ function mistakeify(s) {
       return { k: 'example', t: b.t };
     return b;
   });
+  /* finale sections that end on a pull-quote get the guide's cover tool
+     shot above it — every article closes on a visual + quote */
+  if (
+    opts.isLast &&
+    opts.figTool &&
+    blocks.some((b) => b.k === 'quote') &&
+    !blocks.some((b) => b.k === 'figure')
+  )
+    blocks.unshift({ k: 'figure', tool: opts.figTool });
+  return blocks;
 }
 
 const readMinsCache = new Map();
 function guideReadMinutes(g) {
   if (!readMinsCache.has(g.slug)) {
-    const html = (g.sections || [])
-      .map((s) => `${s.h2 || ''} ${renderBlocks(mistakeify(s))}`)
+    const figTool = guideFigTool(g);
+    const secs = g.sections || [];
+    const html = secs
+      .map((s, si) => `${s.h2 || ''} ${renderBlocks(mistakeify(s, { isLast: si === secs.length - 1, figTool }))}`)
       .join(' ');
     const words = html
       .replace(/<[^>]+>/g, ' ')
@@ -1736,8 +1751,10 @@ export function renderGuidePage(guide) {
   const h1html = `${esc(hm[1])}${hm[2] ? `<em>${esc(hm[2])}</em>` : ''}${esc(hm[3] || '')}`;
   const slugify = (s) =>
     String(s).toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section';
+  const figToolId = guideFigTool(guide);
   const usedIds = new Set();
   const tocItems = [];
+  const lastSi = guide.sections.length - 1;
   const sectionHtml = guide.sections.map((s, si) => {
     let h2html = '', secId = '';
     if (s.h2) {
@@ -1750,7 +1767,7 @@ export function renderGuidePage(guide) {
     }
     const isMistakeSec = s.h2 && MISTAKE_H2.test(s.h2) && !MISTAKE_EXCLUDE.test(s.h2);
     return `<section class="gsec${isMistakeSec ? ' mistake-sec' : ''}"${secId ? ` aria-labelledby="${secId}"` : ''}>
-<div class="prose">${h2html}${renderBlocks(mistakeify(s))}</div>
+<div class="prose">${h2html}${renderBlocks(mistakeify(s, { isLast: si === lastSi, figTool: figToolId }))}</div>
 </section>`;
   });
   /* mid-article ad slots — dashed placeholders, easy to swap for a real network later */
