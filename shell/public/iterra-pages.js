@@ -189,4 +189,4 @@ addEventListener('beforeprint',function(){
   [].slice.call(document.querySelectorAll('details[name]')).forEach(function(d){d.removeAttribute('name')});
   [].slice.call(document.querySelectorAll('details:not([open])')).forEach(function(d){d.setAttribute('open','')});
 });
-(function(){var openHashFaq=function(){var d=document.querySelector('details.faq'+location.hash);if(d)d.open=true};addEventListener('hashchange',openHashFaq);if(location.hash.indexOf('#faq-')===0)openHashFaq()})();
+(function(){var openHashFaq=function(){try{var d=document.querySelector('details.faq'+location.hash);if(d)d.open=true}catch(e){}};addEventListener('hashchange',openHashFaq);if(location.hash.indexOf('#faq-')===0)openHashFaq()})();
