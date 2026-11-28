@@ -1065,7 +1065,20 @@ body.reader .guide-article{max-width:46rem}
 .flow .fd{font-size:.9rem;line-height:1.55;color:var(--mute)}
 .flow .far{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:15px;flex:none;user-select:none}
 @media(max-width:640px){.flow .flw{flex-basis:100%;flex-direction:column;align-items:stretch}.flow .far:not(.far-back){transform:rotate(90deg);align-self:flex-start;margin-left:.4rem}.flow .far-back{align-self:flex-start;margin-left:.4rem}}
-.ladder{list-style:none;display:flex;align-items:flex-end;gap:0;margin:2.2rem 0;padding:0 0 0 .4rem;position:relative}
+.flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr));gap:.9rem;margin:1.8rem 0}
+.flip{margin:0}
+.flip summary{list-style:none;cursor:pointer;display:block;perspective:900px}
+.flip summary::-webkit-details-marker{display:none}
+.flip-in{position:relative;display:block;min-height:9.5rem;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.3,1)}
+.flip[open] .flip-in{transform:rotateY(180deg)}
+.flip .face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:.5rem;padding:1.1rem 1.2rem;border:1px solid var(--line);border-radius:14px;background:linear-gradient(165deg,var(--sheet),var(--cream));box-shadow:0 2px 6px rgba(31,36,31,.05),inset 0 1px 0 rgba(255,255,255,.7);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .face.fr{transform:rotateY(180deg);background:linear-gradient(165deg,#f0ecd9,#e7e0c6);border-color:var(--gold2)}
+.flip .fh{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.flip .face .ft{font-family:Newsreader,Georgia,serif;font-size:1.15rem;font-weight:500;line-height:1.45;color:var(--ink)}
+.flip .face.fr .ft{font-size:.98rem;font-family:inherit}
+.flip summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:14px}
+@media(prefers-reduced-motion:reduce){.flip-in{transition:none}}
+.ladder{list-style:none;list-style:none;display:flex;align-items:flex-end;gap:0;margin:2.2rem 0;padding:0 0 0 .4rem;position:relative}
 .ladder::before{content:"";position:absolute;left:0;right:0;top:1.2rem;height:1px;background:linear-gradient(90deg,var(--line),var(--gold2));opacity:.7}
 .ladder li{flex:1;display:flex;flex-direction:column;align-items:center;gap:.5rem;position:relative;padding-top:2.4rem}
 .ladder .ln{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;background:var(--cream);border:2px solid var(--gold);transition:transform .2s}
@@ -1154,7 +1167,7 @@ body.reader .guide-article{max-width:46rem}
   .main{margin-left:0}.content,.foot{background:#fff}
   body::before,body::after{display:none}
   .hero{padding-top:0}
-  .prose-table,.table-wrap,.steps li,.def,.keypoint,.example,.prose-fig,.cols,.ladder,.flow,.mistakes li,.timeline li,.versus,.stats,.pull,.checklist li,.tool-inline{break-inside:avoid}
+  .prose-table,.table-wrap,.steps li,.def,.keypoint,.example,.prose-fig,.cols,.ladder,.flow,.mistakes li,.timeline li,.versus,.stats,.pull,.checklist li,.tool-inline,.flip{break-inside:avoid}
   .h-anchor,.nav-more-btn{display:none!important}
   .rv{opacity:1!important;transform:none!important}
   .table-wrap,.tscroll,.series .chips{overflow:visible!important;max-width:none}
@@ -1332,6 +1345,13 @@ function renderBlocks(blocks) {
           })
           .join('')}</div>`;
       }
+      if (b.k === 'cards')
+        return `<div class="flips">${b.items
+          .map(
+            (c) =>
+              `<details class="flip"><summary aria-label="Flashcard: ${esc(c.f || c.t || '')} — activate to flip"><span class="flip-in"><span class="face ff"><span class="fh mono">tap to flip</span><span class="ft">${inline(c.f || c.t || '')}</span></span><span class="face fr"><span class="fh mono">definition</span><span class="ft">${inline(c.r || c.d || '')}</span></span></span></summary></details>`,
+          )
+          .join('')}</div>`;
       if (b.k === 'steps')
         return `<ol class="steps">${b.items
           .map((s, i) => `<li><span class="n mono" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span>${inline(s)}</span></li>`)

@@ -29,6 +29,7 @@ fields support inline markup via `inline()`: `**bold**`, `*italic*`,
 | `cols` | `{items:[{h,d} | 'string']}` | 2–3 ruled editorial columns with numbered gold markers — for triads/pillars |
 | `flow` | `{cycle?, items:[{t,d} | 'string']}` | chained stage cards with → arrows; `cycle:true` adds a ↺ return arrow for loops (pomodoro, recall cycle, language loop) |
 | `ladder` | `{items:[{v,l} | 'string']}` | horizontal progression track — gold nodes grow left→right (expanding intervals, phases, scales) |
+| `cards` | `{items:[{f,r}]}` | flip cards — CSS 3D flip via `<details>`, no JS needed; `f` front (term/word), `r` back (meaning + example) |
 
 ## Automatic transforms (renderGuidePage)
 
