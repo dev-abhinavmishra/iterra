@@ -962,6 +962,7 @@ body.reader .guide-article{max-width:46rem}
 .hero-center .kicker{justify-content:center}
 .hero-center .kicker::after{content:"";width:26px;height:1px;background:linear-gradient(270deg,var(--gold),transparent);flex:none}
 .hero-center .kicker::before{display:none}
+.hero-center .hero-stats{margin-left:auto;margin-right:auto}
 .author-card{margin-top:2.8rem;padding:1.25rem 1.4rem;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,var(--sheet),#f3efe2);display:flex;gap:1.1rem;align-items:flex-start}
 .author-card .av{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;letter-spacing:.08em;color:#eef4dc;background:linear-gradient(135deg,#3a7059,#1d4634);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),0 0 0 3px var(--sheet),0 0 0 4px var(--line2)}
 .author-card .t{font-family:Newsreader,Georgia,serif;font-size:1.18rem;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
@@ -2343,6 +2344,24 @@ export function renderTopicPage(topic) {
       (g) => `<li><a href="/guides/${g.slug}"><span class="k mono"><time datetime="${g.datePublished}">${dateFmt(g.datePublished)}</time> · ${guideReadMinutes(g)} min read</span><span class="t">${esc(g.title.replace(/<\/?em>/g, ''))}</span><span class="d">${esc(g.description.split('.')[0])}.</span></a></li>`,
     )
     .join('\n');
+  /* rotate the same three hero treatments guides use, with the topic's
+     first guide's cover tool as the plate */
+  const tVariant = ((ti % 3) + 3) % 3;
+  const tTool = TOOLS.find((x) => x.id === (topic.guides[0]?.tools || [])[0]) || TOOLS[0];
+  const tFig = `<div class="frame">${shotImg(`/shots/${tTool.id}.webp`, { alt: `${tTool.name} inside the Iterra study workspace`, eager: tVariant === 1 })}</div>`;
+  const tCopy = `${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Guides', href: '/guides' }, { label: topic.kicker }])}
+<div class="kicker mono">Iterra Guides · ${esc(topic.kicker)}</div>
+<h1>${esc(topic.kicker)}${/guide/i.test(topic.kicker) ? '.' : ' <em>guides.</em>'}</h1>
+<p class="lede">${esc(topic.note || `Every Iterra guide filed under ${topic.kicker.toLowerCase()} — practical, research-backed, and free.`)}</p>
+<div class="stats hero-stats">
+<div class="stat"><span class="v">${topic.guides.length}</span><span class="l">Guides in this topic</span></div>
+<div class="stat"><span class="v">~${Math.round(topic.guides.reduce((a, g) => a + guideReadMinutes(g), 0) / 60 * 10) / 10} hrs</span><span class="l">Total reading time</span></div>
+</div>`;
+  const tHero =
+    tVariant === 1
+      ? `<section class="hero hero-split"><div class="wrap"><div class="hero-grid"><div class="hero-copy">${tCopy}</div><figure class="hero-fig">${tFig}</figure></div></div></section>`
+      : `<section class="hero${tVariant === 2 ? ' hero-center' : ''}"><div class="wrap">${tCopy}</div></section>`;
+  const tPlate = tVariant === 1 ? '' : `<figure class="plate article-cover">${tFig}</figure>`;
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -2406,17 +2425,9 @@ ${jsonLd(ld)}
 </head>
 <body class="pt-topic">
 ${header(`/topics/${topic.slug}`)}
-<section class="hero"><div class="wrap">
-${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Guides', href: '/guides' }, { label: topic.kicker }])}
-<div class="kicker mono">Iterra Guides · ${esc(topic.kicker)}</div>
-<h1>${esc(topic.kicker)}${/guide/i.test(topic.kicker) ? '.' : ' <em>guides.</em>'}</h1>
-<p class="lede">${esc(topic.note || `Every Iterra guide filed under ${topic.kicker.toLowerCase()} — practical, research-backed, and free.`)}</p>
-<div class="stats hero-stats">
-<div class="stat"><span class="v">${topic.guides.length}</span><span class="l">Guides in this topic</span></div>
-<div class="stat"><span class="v">~${Math.round(topic.guides.reduce((a, g) => a + guideReadMinutes(g), 0) / 60 * 10) / 10} hrs</span><span class="l">Total reading time</span></div>
-</div>
-</div></section>
+${tHero}
 <div class="wrap">
+${tPlate}
 ${TOPIC_SECTIONS[topic.kicker] ? `<section class="block">
 <h2 class="sec mono">${esc(TOPIC_SECTIONS[topic.kicker].h2)}</h2>
 <div class="prose">${renderBlocks(TOPIC_SECTIONS[topic.kicker].blocks)}</div>
