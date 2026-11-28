@@ -1052,6 +1052,16 @@ body.reader .guide-article{max-width:46rem}
 .timeline .when::after{content:"";position:absolute;left:calc(5.6rem + 1.2rem - 3px);top:1.15rem;width:7px;height:7px;border-radius:50%;background:var(--gold);border:2px solid var(--cream);box-shadow:0 0 0 1px var(--gold)}
 .timeline .what{font-size:1rem;line-height:1.65;color:#333a34;padding-left:.4rem}
 @media(max-width:640px){.timeline::before{left:4.6rem}.timeline li{grid-template-columns:4rem 1fr;gap:.9rem}.timeline .when{font-size:10px}.timeline .when::after{left:calc(4rem + .9rem - 3px)}}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:.55rem;margin:1.8rem 0}
+.flow .fl{flex:1 1 9.5rem;display:flex;gap:.75rem;align-items:flex-start;border:1px solid var(--line);border-radius:12px;background:var(--sheet);padding:.95rem 1rem;box-shadow:0 1px 2px rgba(31,36,31,.04);transition:border-color .2s,transform .2s}
+.flow .fl:hover{border-color:var(--gold2);transform:translateY(-2px)}
+.flow .fn{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--gold);padding-top:.25rem;flex:none}
+.flow .fb{display:flex;flex-direction:column;gap:.35rem;min-width:0}
+.flow .ft{font-weight:600;font-size:.98rem;line-height:1.35;color:var(--ink)}
+.flow .fd{font-size:.9rem;line-height:1.55;color:var(--mute)}
+.flow .far{align-self:center;color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:15px;flex:none;user-select:none}
+.flow[data-cycle] .far-back{margin-left:-.15rem}
+@media(max-width:640px){.flow .fl{flex-basis:100%}.flow .far{transform:rotate(90deg);align-self:flex-start;margin-left:.4rem}.flow .far-back{transform:none}}
 .versus{display:grid;grid-template-columns:1fr auto 1fr;gap:1.4rem;align-items:stretch;margin:2.2rem 0;padding:1.8rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:relative}
 .versus::before,.versus::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.4}
 .versus::before{top:0}.versus::after{bottom:0}
@@ -1282,6 +1292,14 @@ function renderBlocks(blocks) {
         return `<div class="callout${tone}"><p>${inline(b.t)}</p></div>`;
       }
       if (b.k === 'quote') return `<blockquote class="pull">${inline(b.t)}</blockquote>`;
+      if (b.k === 'flow')
+        return `<div class="flow"${b.cycle ? ' data-cycle="1"' : ''}>${b.items
+          .map((f, i) => {
+            const t = typeof f === 'string' ? f : f.t || '';
+            const d = typeof f === 'object' ? f.d : '';
+            return `<div class="fl"><span class="fn mono">${String(i + 1).padStart(2, '0')}</span><span class="fb"><span class="ft">${inline(t)}</span>${d ? `<span class="fd">${inline(d)}</span>` : ''}</span></div>`;
+          })
+          .join('<span class="far" aria-hidden="true">→</span>')}${b.cycle ? '<span class="far far-back" aria-hidden="true">↺</span>' : ''}</div>`;
       if (b.k === 'steps')
         return `<ol class="steps">${b.items
           .map((s, i) => `<li><span class="n mono" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span>${inline(s)}</span></li>`)

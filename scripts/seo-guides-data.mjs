@@ -386,8 +386,16 @@ export const GUIDES = [
       {
         h2: 'What the technique actually is',
         blocks: [
-          { k: 'p', t: 'Francesco Cirillo developed the method in the 1980s using a tomato-shaped kitchen timer — *pomodoro* is Italian for tomato. The canonical version: work for 25 minutes, take a 5-minute break, repeat. After four cycles, take a longer break of 15–30 minutes.' },
-          { k: 'p', t: 'The insight underneath isn’t the numbers — it’s that *starting* is the hard part, and a 25-minute commitment is small enough to begin almost any time. The timer turns “I should study” into “I’ll study until the tomato dings,” which is a much easier sentence to act on.' },
+          { k: 'p', t: 'Francesco Cirillo developed the method in the 1980s using a tomato-shaped kitchen timer — *pomodoro* is Italian for tomato. The canonical version runs in cycles:' },
+          {
+            k: 'flow',
+            cycle: true,
+            items: [
+              { t: 'Work', d: '25 minutes of single-task focus — one thing, no tabs.' },
+              { t: 'Break', d: '5 minutes — stand up, look away, let the problem sit.' },
+            ],
+          },
+          { k: 'p', t: 'After four cycles, take a longer break of 15–30 minutes. The insight underneath isn’t the numbers — it’s that *starting* is the hard part, and a 25-minute commitment is small enough to begin almost any time. The timer turns “I should study” into “I’ll study until the tomato dings,” which is a much easier sentence to act on.' },
         ],
       },
       {
@@ -964,7 +972,16 @@ export const GUIDES = [
             'Practice problems before solutions: for math, physics, and CS, attempt the problem first. The struggle to set up the approach is where the learning happens; reading the solution first is just watching someone else do it.',
             'Self-quizzing with past exams: old exams are the best recall prompts — they test exactly what your professor thinks matters.',
           ]},
-          { k: 'p', t: 'All of these share the same structure: produce → compare → repair → produce again. The tool matters less than the loop.' },
+          {
+            k: 'flow',
+            cycle: true,
+            items: [
+              { t: 'Produce', d: 'Close the source and write or say the answer from memory.' },
+              { t: 'Compare', d: 'Check against the real thing — the gaps are the study list.' },
+              { t: 'Repair', d: 'Go back and fix exactly the parts you missed.' },
+            ],
+          },
+          { k: 'p', t: 'All of these share the same structure — produce, compare, repair, then produce again. The tool matters less than the loop.' },
         ],
       },
       {
@@ -2365,13 +2382,17 @@ export const GUIDES = [
       {
         h2: 'The core loop that actually works',
         blocks: [
-          { k: 'p', t: 'Language learning runs on a simple cycle — input, notice, produce, get corrected, repeat:' },
-          { k: 'steps', items: [
-            'Input: read or listen to material slightly above your level — the “comprehensible input” zone.',
-            'Notice: pay attention to patterns — how verbs conjugate, how questions form — not just vocabulary.',
-            'Produce: write or say something using what you noticed, even if it’s broken.',
-            'Feedback: get corrections — a tutor, an app, a patient friend, or self-checking against examples.',
-          ]},
+          { k: 'p', t: 'Language learning runs on a simple cycle:' },
+          {
+            k: 'flow',
+            cycle: true,
+            items: [
+              { t: 'Input', d: 'Read or listen to material slightly above your level — the “comprehensible input” zone.' },
+              { t: 'Notice', d: 'Pay attention to patterns — how verbs conjugate, how questions form — not just vocabulary.' },
+              { t: 'Produce', d: 'Write or say something using what you noticed, even if it’s broken.' },
+              { t: 'Feedback', d: 'Get corrections — a tutor, an app, a patient friend, or self-checking against examples.' },
+            ],
+          },
           { k: 'p', t: 'The loop matters more than the materials. An hour a day in this cycle beats a weekend binge of passive watching.' },
         ],
       },
