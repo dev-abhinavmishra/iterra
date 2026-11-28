@@ -982,6 +982,8 @@ body.reader .guide-article{max-width:46rem}
 .def dd{margin:0;font-size:1rem;line-height:1.7;color:#333a34}
 @media(max-width:560px){.def{grid-template-columns:1fr;gap:.3rem}}
 .table-wrap{overflow-x:auto;margin:1.8rem 0;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}
+.tscroll{overflow-x:visible}
+@media(max-width:1100px){.tscroll{overflow-x:auto}}
 .prose-table{width:100%;min-width:34rem;border-collapse:collapse;font-size:.95rem}
 .prose-table th,.prose-table td{padding:.7rem .95rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.55}
 .prose-table thead th{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);background:#f4f1e6;position:sticky;top:0}
@@ -2722,7 +2724,7 @@ ${cTocHtml}
 <aside class="tldr"><span class="tk mono">In short</span><p>${esc(tldrOf(page.verdict))}</p></aside>
 <section class="block" id="at-a-glance">
 <h2 class="sec mono">At a glance</h2>
-<div style="overflow-x:auto">
+<div class="tscroll">
 <table class="compare-table">
 <caption class="vh">${esc(`Iterra compared with ${rivalLabel}`)}</caption>
 ${thead}
