@@ -4972,7 +4972,7 @@ export const GUIDES = [
         h2: 'Quantitative: the data-sufficiency game',
         blocks: [
           { k: 'p', t: 'The Quant section tests arithmetic, algebra, geometry, and data sufficiency. The data sufficiency questions are unique to the GMAT — they test whether you can determine if there\'s enough information to answer, not whether you can solve the problem.' },
-          { k: 'p', t: 'Problems are the curriculum — fluency comes from reps, not rereads.' },
+          { k: 'keypoint', t: 'Problems are the curriculum — fluency comes from reps, not rereads.' },
         ],
       },
       {
@@ -5209,7 +5209,7 @@ export const GUIDES = [
             'Drill those sections with focused practice.',
             'Take a second timed test and diff the scores.',
           ]},
-          { k: 'p', t: 'No review means no improvement — the misses stay misses.' },
+          { k: 'keypoint', t: 'No review means no improvement — the misses stay misses.' },
         ],
       },
       {
@@ -5328,7 +5328,7 @@ export const GUIDES = [
             'Rebuild those sections with targeted reps.',
             'Do it again on the clock and compare.',
           ]},
-          { k: 'p', t: 'The real study starts here — working through what the test exposed.' },
+          { k: 'keypoint', t: 'The real study starts here — working through what the test exposed.' },
         ],
       },
       {
@@ -5551,7 +5551,7 @@ export const GUIDES = [
             'Drill those topics with focused practice.',
             'Retest on the clock — the score difference is the progress report.',
           ]},
-          { k: 'p', t: 'Review is the payoff: every missed question becomes a rep for next time.' },
+          { k: 'keypoint', t: 'Review is the payoff: every missed question becomes a rep for next time.' },
         ],
       },
       {
@@ -5776,7 +5776,7 @@ export const GUIDES = [
             'Work the weak sections in isolation.',
             'Re-time it and measure the gap closed.',
           ]},
-          { k: 'p', t: 'The review converts measurement into practice; skip it and you only measured.' },
+          { k: 'keypoint', t: 'The review converts measurement into practice; skip it and you only measured.' },
         ],
       },
       {
@@ -6015,7 +6015,7 @@ export const GUIDES = [
             'Drill those words with flashcards and context sentences.',
             'Take another practice section to measure progress.',
           ]},
-          { k: 'p', t: 'The measurement is free; the learning is in the review.' },
+          { k: 'keypoint', t: 'The measurement is free; the learning is in the review.' },
         ],
       },
       {
@@ -6273,7 +6273,7 @@ export const GUIDES = [
         h2: 'The concept-vs-calculation balance',
         blocks: [
           { k: 'p', t: 'Chemistry has two halves: conceptual questions ("why does this reaction happen?") and calculation problems ("how much product forms?"). Students who only practice calculations miss half the exam; students who only review concepts can\'t solve the problems.' },
-          { k: 'p', t: 'Weight problems over concepts — roughly three-fifths doing, two-fifths understanding.' },
+          { k: 'keypoint', t: 'Weight problems over concepts — roughly three-fifths doing, two-fifths understanding.' },
           { k: 'versus', a: { k: 'Concepts', t: 'The why — mechanisms and trends that explain what the numbers mean.' }, b: { k: 'Calculations', t: 'The reps — stoichiometry and equilibrium drills that build speed.' } },
         ],
       },
@@ -6487,7 +6487,7 @@ export const GUIDES = [
             'Find the question types leaking the most points.',
             'Rebuild the weak types one rep at a time.',
           ]},
-          { k: 'p', t: 'The test is the diagnostic; the review is the treatment.' },
+          { k: 'keypoint', t: 'The test is the diagnostic; the review is the treatment.' },
         ],
       },
       {
@@ -6639,7 +6639,7 @@ export const GUIDES = [
         h2: 'The concept-vs-calculation balance',
         blocks: [
           { k: 'p', t: 'Statistics has two halves: conceptual questions ("what does this result mean?") and calculation problems ("what is the p-value?"). Students who only practice calculations miss half the exam; students who only review concepts can\'t solve the problems.' },
-          { k: 'p', t: 'Split time about 60/40 toward problems; concepts support, problems build.' },
+          { k: 'keypoint', t: 'Split time about 60/40 toward problems; concepts support, problems build.' },
           { k: 'versus', a: { k: 'Concepts', t: 'The why — knowing what a p-value actually claims before you compute one.' }, b: { k: 'Calculations', t: 'The reps — worked problems that make the formulas automatic.' } },
         ],
       },
@@ -7108,7 +7108,7 @@ export const GUIDES = [
             'Hit the weak areas with targeted reps.',
             'Another timed attempt makes progress measurable.',
           ]},
-          { k: 'p', t: 'Skip the debrief and you have a score, not a study plan.' },
+          { k: 'keypoint', t: 'Skip the debrief and you have a score, not a study plan.' },
         ],
       },
       {
