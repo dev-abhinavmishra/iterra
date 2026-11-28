@@ -186,7 +186,10 @@ if(rv.length&&'IntersectionObserver' in window&&matchMedia('(prefers-reduced-mot
 })();
 ;(function(){var el=document.querySelector('[data-read-count]');if(!el)return;try{var n=0,total=+el.getAttribute('data-total')||0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('itr-read:')===0)n++}if(n>0){el.textContent="You've read "+n+" of "+total+" guides — pick up where you left off";el.hidden=false}}catch(e){}})();
 addEventListener('beforeprint',function(){
-  [].slice.call(document.querySelectorAll('details[name]')).forEach(function(d){d.removeAttribute('name')});
+  [].slice.call(document.querySelectorAll('details.faq[name]')).forEach(function(d){d.setAttribute('data-faq-name',d.getAttribute('name'));d.removeAttribute('name')});
   [].slice.call(document.querySelectorAll('details:not([open])')).forEach(function(d){d.setAttribute('open','')});
+});
+addEventListener('afterprint',function(){
+  [].slice.call(document.querySelectorAll('details.faq[data-faq-name]')).forEach(function(d){d.setAttribute('name',d.getAttribute('data-faq-name'));d.removeAttribute('data-faq-name')});
 });
 (function(){var openHashFaq=function(){try{var d=document.querySelector('details.faq'+location.hash);if(d)d.open=true}catch(e){}};addEventListener('hashchange',openHashFaq);if(location.hash.indexOf('#faq-')===0)openHashFaq()})();
