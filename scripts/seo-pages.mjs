@@ -973,7 +973,7 @@ body.reader .guide-article{max-width:46rem}
 .steps li:hover{border-color:rgba(43,84,64,.4);transform:translateY(-2px);box-shadow:0 14px 28px -18px rgba(43,84,64,.45)}
 .steps .n{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--gold);letter-spacing:.1em;padding-top:.15rem}
 .steps li>span:last-child{font-size:1rem;line-height:1.65;color:#333a34}
-.pull{margin:2.4rem auto;max-width:38rem;text-align:center;font-family:Newsreader,Georgia,serif;font-size:clamp(1.4rem,2.6vw,1.75rem);font-weight:480;font-style:italic;line-height:1.4;letter-spacing:-.015em;color:var(--ink);position:relative;padding:0 1rem}
+.prose blockquote.pull{margin:2.4rem auto;max-width:38rem;text-align:center;font-family:Newsreader,Georgia,serif;font-size:clamp(1.4rem,2.6vw,1.75rem);font-weight:480;font-style:italic;line-height:1.4;letter-spacing:-.015em;color:var(--ink);position:relative;padding:0 1rem;border:none}
 .pull::before{content:"“";display:block;font-size:3.4rem;line-height:.6;color:var(--gold);opacity:.8;margin-bottom:1.1rem;font-style:normal}
 .pull::after{content:"”";display:block;font-size:3.4rem;line-height:.6;color:var(--gold);opacity:.8;margin-top:1.1rem;font-style:normal}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:1.8rem 0}
