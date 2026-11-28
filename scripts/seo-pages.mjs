@@ -1055,7 +1055,7 @@ body.reader .guide-article{max-width:46rem}
 .timeline .what{font-size:1rem;line-height:1.65;color:#333a34;padding-left:.4rem}
 @media(max-width:640px){.timeline::before{left:4.6rem}.timeline li{grid-template-columns:4rem 1fr;gap:.9rem}.timeline .when{font-size:10px}.timeline .when::after{left:calc(4rem + .9rem - 3px)}}
 .flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10.5rem),1fr));gap:.55rem;margin:1.8rem 0}
-@media(min-width:641px){.flow:has(>.flw:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.flow:has(>.flw:nth-child(4):last-child)>.flw:nth-child(2n)>.far:not(.far-back){display:none}}
+@media(min-width:641px){.flow:has(>.flw:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}.flow:has(>.flw:nth-child(4):last-child)>.flw:nth-child(2n)>.far:not(.far-back){display:none}.flow:has(>.flw:nth-child(5):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}.flow:has(>.flw:nth-child(5):last-child)>.flw:nth-child(3)>.far:not(.far-back){display:none}}
 .flow .flw{display:flex;align-items:center;gap:.45rem;min-width:0}
 .flow .fl{flex:1;display:flex;gap:.75rem;align-items:flex-start;border:1px solid var(--line);border-radius:12px;background:var(--sheet);padding:.95rem 1rem;box-shadow:0 1px 2px rgba(31,36,31,.04);transition:border-color .2s,transform .2s;height:100%}
 .flow .fl:hover{border-color:var(--gold2);transform:translateY(-2px)}
