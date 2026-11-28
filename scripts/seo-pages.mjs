@@ -811,7 +811,7 @@ details.faq .a{margin-top:.7rem;color:var(--mute);font-size:.97rem;line-height:1
 .foot .fm{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
 
 /* ── guides / long-form ───────────────────────────────── */
-.prose{max-width:46rem}
+.prose{max-width:44rem}
 .prose h2{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:clamp(1.35rem,2.8vw,1.7rem);letter-spacing:-.025em;line-height:1.25;margin:2.6rem 0 .9rem;scroll-margin-top:84px;color:var(--ink)}
 .prose h2 .h-anchor{font-family:'IBM Plex Mono',monospace;font-size:.5em;font-weight:400;color:var(--gold);text-decoration:none;opacity:0;margin-left:.55rem;vertical-align:.12em;transition:opacity .15s}
 .prose h2:hover .h-anchor,.prose h2 .h-anchor:focus-visible{opacity:1}
