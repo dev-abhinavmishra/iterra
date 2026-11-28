@@ -1499,7 +1499,7 @@ export function renderToolPage(tool) {
   const extraHtml = extra
     ? `<section class="block" id="deep-dive">
 <h2 class="sec mono">${esc(extra.h2)}</h2>
-<div class="prose">${renderBlocks(extra.blocks)}</div>
+<div class="prose">${renderBlocks(mistakeify(extra))}</div>
 </section>`
     : '';
   const tourHtml = tour.length
@@ -2480,7 +2480,7 @@ ${tHero}
 ${tPlate}
 ${TOPIC_SECTIONS[topic.kicker] ? `<section class="block">
 <h2 class="sec mono">${esc(TOPIC_SECTIONS[topic.kicker].h2)}</h2>
-<div class="prose">${renderBlocks(TOPIC_SECTIONS[topic.kicker].blocks)}</div>
+<div class="prose">${renderBlocks(mistakeify(TOPIC_SECTIONS[topic.kicker]))}</div>
 </section>` : ''}
 <section class="block" style="border-bottom:none">
 <ul class="rows">
@@ -2943,7 +2943,7 @@ ${winsHtml}
 </section>
 ${(page.sections || [])
   .map(
-    (s, i) => `<section class="block" id="section-${i + 1}" aria-labelledby="section-${i + 1}-h"><h2 class="sec mono" id="section-${i + 1}-h">${esc(s.h2)}</h2><div class="prose">${renderBlocks(s.blocks)}</div></section>`,
+    (s, i) => `<section class="block" id="section-${i + 1}" aria-labelledby="section-${i + 1}-h"><h2 class="sec mono" id="section-${i + 1}-h">${esc(s.h2)}</h2><div class="prose">${renderBlocks(mistakeify(s))}</div></section>`,
   )
   .join('\n')}
 <section class="block" id="verdict">
