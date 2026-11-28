@@ -1116,7 +1116,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   .side{border:1px solid CanvasText}
   .nav-link.on,.toc-rail li a.on{outline:2px solid Highlight;outline-offset:-2px}
   .read-progress i{background:Highlight}
-  .checklist input{accent-color:Highlight}
+  .checklist input{appearance:auto;accent-color:Highlight;width:auto;height:auto}
   .ad-slot{border-color:CanvasText}
 }
 @media(max-width:720px){
