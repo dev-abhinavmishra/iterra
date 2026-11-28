@@ -2341,7 +2341,7 @@ export function renderTopicPage(topic) {
 <meta name="robots" content="max-image-preview:large" />
 <meta name="theme-color" content="#f7f5ec" />
 <title>${esc(/guide/i.test(topic.kicker) ? topic.kicker : `${topic.kicker} Study Guides`)} — Iterra</title>
-<meta name="description" content="${esc(metaDesc(`${topic.note || `Iterra guides on ${topic.kicker.toLowerCase()}.`} ${topic.guides.length} articles, all free.`))}" />
+<meta name="description" content="${esc(metaDesc(`${topic.note || `Iterra guides on ${topic.kicker.toLowerCase()}.`} ${topic.guides.length} free guides on ${topic.kicker.toLowerCase()} — practical, evidence-backed.`))}" />
 <link rel="canonical" href="${url}" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Iterra" />
