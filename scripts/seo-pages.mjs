@@ -1295,7 +1295,7 @@ function renderBlocks(blocks) {
           .map((d) => `<div class="def"><dt>${inline(d.t)}</dt><dd>${inline(d.d)}</dd></div>`)
           .join('')}</dl>`;
       if (b.k === 'table')
-        return `<div class="table-wrap"><table class="prose-table">${b.caption ? `<caption class="vh">${esc(b.caption)}</caption>` : ''}<thead><tr>${b.head
+        return `<div class="table-wrap" tabindex="0" role="region" aria-label="${esc(b.caption || 'Table — scrollable')}"><table class="prose-table">${b.caption ? `<caption class="vh">${esc(b.caption)}</caption>` : ''}<thead><tr>${b.head
           .map((h) => `<th scope="col">${inline(h)}</th>`)
           .join('')}</tr></thead><tbody>${b.rows
           .map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`)
@@ -1756,7 +1756,7 @@ ${related
     seriesSorted.length > 2
       ? `<nav class="series" aria-label="${seriesKind === 'exam' ? 'Exam study guides' : 'Subject study guides'}">
 <span class="mono">${seriesKind === 'exam' ? 'Exam study guides' : 'Subject study guides'} · ${seriesSorted.length}</span>
-<div class="chips">${seriesSorted
+<div class="chips" tabindex="0" role="region" aria-label="Series guides">${seriesSorted
         .map(
           (g) =>
             `<a href="/guides/${g.slug}"${g.slug === guide.slug ? ' class="on" aria-current="page"' : ''}>${esc(seriesName(g.slug))}</a>`,
@@ -2832,7 +2832,7 @@ ${cTocHtml}
 <aside class="tldr"><span class="tk mono">In short</span><p>${esc(tldrOf(page.verdict))}</p></aside>
 <section class="block" id="at-a-glance">
 <h2 class="sec mono">At a glance</h2>
-<div class="tscroll">
+<div class="tscroll" tabindex="0" role="region" aria-label="Comparison table — scrollable">
 <table class="compare-table">
 <caption class="vh">${esc(`Iterra compared with ${rivalLabel}`)}</caption>
 ${thead}
