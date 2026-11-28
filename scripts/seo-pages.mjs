@@ -1154,7 +1154,7 @@ body.reader .guide-article{max-width:46rem}
   .main{margin-left:0}.content,.foot{background:#fff}
   body::before,body::after{display:none}
   .hero{padding-top:0}
-  .prose-table,.table-wrap,.steps li,.def,.keypoint,.example,.prose-fig,.cols{break-inside:avoid}
+  .prose-table,.table-wrap,.steps li,.def,.keypoint,.example,.prose-fig,.cols,.ladder,.flow,.mistakes li,.timeline li,.versus{break-inside:avoid}
   .h-anchor,.nav-more-btn{display:none!important}
   .rv{opacity:1!important;transform:none!important}
   .table-wrap,.tscroll,.series .chips{overflow:visible!important;max-width:none}
@@ -1937,6 +1937,9 @@ ${guide.faq
         },
         mainEntityOfPage: { '@type': 'WebPage', '@id': url },
         isPartOf: { '@type': 'WebSite', name: 'Iterra', url: `${SITE}/` },
+        inLanguage: 'en',
+        ...(guide.kicker ? { articleSection: guide.kicker } : {}),
+        ...(guide.keywords?.length ? { keywords: guide.keywords.join(', ') } : {}),
       },
       ...(guide.faq?.length
         ? [
