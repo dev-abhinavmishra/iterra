@@ -236,10 +236,7 @@ export const COMPARE_PAGES = [
       {
         h2: 'Who each one is actually for',
         blocks: [
-          { k: 'deflist', items: [
-            { t: 'Stay with Anki if', d: 'you are prepping for boards or a language exam, live in image-occlusion or audio cards, or want the deepest scheduling control available.' },
-            { t: 'Switch to Iterra if', d: 'you bounced off Anki’s setup, want flashcards inside a planner/notes/timer workspace, or need free iPhone access — AnkiMobile costs money, Iterra doesn’t.' },
-          ]},
+          { k: 'versus', a: { k: 'Stay with Anki', t: 'You’re prepping for boards or a language exam, live in image-occlusion or audio cards, or want the deepest scheduling control available.' }, b: { k: 'Switch to Iterra', t: 'You bounced off Anki’s setup, want flashcards inside a planner/notes/timer workspace, or need free iPhone access — AnkiMobile costs money, Iterra doesn’t.' } },
           { k: 'tool', tool: 'flashcards', t: 'The Cardfile is where Iterra’s spaced review lives — decks, quizzes and writing drills with scheduling handled for you.' },
         ],
       },
@@ -320,10 +317,7 @@ export const COMPARE_PAGES = [
       {
         h2: 'The trade in one table',
         blocks: [
-          { k: 'deflist', items: [
-            { t: 'StudySmarter gives you', d: 'AI-generated cards and tests from PDFs, native mobile apps, gamification, and a large content library — for a subscription, with ads on the free tier.' },
-            { t: 'Iterra gives you', d: 'the same all-in-one shape — planner, cards, notes, timer, grading — free forever, offline, private, and account-free.' },
-          ]},
+          { k: 'versus', a: { k: 'StudySmarter', t: 'AI-generated cards and tests from PDFs, native mobile apps, gamification, and a large content library — for a subscription, with ads on the free tier.' }, b: { k: 'Iterra', t: 'The same all-in-one shape — planner, cards, notes, timer, grading — free forever, offline, private, and account-free.' } },
           { k: 'quote', t: 'If AI does the card-making for you, StudySmarter earns its subscription. If you would rather make the cards yourself and keep them private, Iterra is the cleaner deal.' },
         ],
       },
@@ -403,10 +397,7 @@ export const COMPARE_PAGES = [
       {
         h2: 'When each one fits',
         blocks: [
-          { k: 'deflist', items: [
-            { t: 'Pick Structured if', d: 'you want the best-looking day planner, Pro AI auto-scheduling, or native apps with widgets — and you will handle the studying elsewhere.' },
-            { t: 'Pick Iterra if', d: 'you want time-blocking connected to flashcards, notes, a focus timer and grading — the whole study loop, free, in one place.' },
-          ]},
+          { k: 'versus', a: { k: 'Structured', t: 'You want the best-looking day planner, Pro AI auto-scheduling, or native apps with widgets — and you will handle the studying elsewhere.' }, b: { k: 'Iterra', t: 'You want time-blocking connected to flashcards, notes, a focus timer and grading — the whole study loop, free, in one place.' } },
           { k: 'tool', tool: 'boxed', t: 'Boxed is Iterra’s daily board — the place where a plan becomes blocks you actually work inside.' },
         ],
       },
