@@ -1065,15 +1065,15 @@ body.reader .guide-article{max-width:46rem}
 .flow .far{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:15px;flex:none;user-select:none}
 @media(max-width:640px){.flow .flw{flex-basis:100%;flex-direction:column;align-items:stretch}.flow .far{transform:rotate(90deg);align-self:flex-start;margin-left:.4rem}}
 .ladder{list-style:none;display:flex;align-items:flex-end;gap:0;margin:2.2rem 0;padding:0 0 0 .4rem;position:relative}
-.ladder::before{content:"";position:absolute;left:0;right:0;bottom:2.15rem;height:1px;background:linear-gradient(90deg,var(--line),var(--gold2));opacity:.7}
-.ladder li{flex:1;display:flex;flex-direction:column;align-items:center;gap:.5rem;position:relative;padding-top:1.4rem}
-.ladder .ln{position:absolute;top:0;left:50%;transform:translateX(-50%);border-radius:50%;background:var(--cream);border:2px solid var(--gold);transition:transform .2s}
-.ladder li:nth-child(1) .ln{width:9px;height:9px}
-.ladder li:nth-child(2) .ln{width:12px;height:12px}
-.ladder li:nth-child(3) .ln{width:16px;height:16px}
-.ladder li:nth-child(4) .ln{width:21px;height:21px}
-.ladder li:nth-child(5) .ln{width:26px;height:26px}
-.ladder li:nth-child(n+6) .ln{width:30px;height:30px}
+.ladder::before{content:"";position:absolute;left:0;right:0;top:1.2rem;height:1px;background:linear-gradient(90deg,var(--line),var(--gold2));opacity:.7}
+.ladder li{flex:1;display:flex;flex-direction:column;align-items:center;gap:.5rem;position:relative;padding-top:2.4rem}
+.ladder .ln{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;background:var(--cream);border:2px solid var(--gold);transition:transform .2s}
+.ladder li:nth-child(1) .ln{width:9px;height:9px;top:.92rem}
+.ladder li:nth-child(2) .ln{width:12px;height:12px;top:.83rem}
+.ladder li:nth-child(3) .ln{width:16px;height:16px;top:.7rem}
+.ladder li:nth-child(4) .ln{width:21px;height:21px;top:.55rem}
+.ladder li:nth-child(5) .ln{width:26px;height:26px;top:.39rem}
+.ladder li:nth-child(n+6) .ln{width:30px;height:30px;top:.26rem}
 .ladder li:hover .ln{background:var(--gold2);transform:translateX(-50%) scale(1.15)}
 .ladder .lv{font-family:'IBM Plex Mono',monospace;font-size:.82rem;font-weight:600;letter-spacing:.04em;color:var(--ink);text-align:center}
 .ladder .ll{font-size:.85rem;line-height:1.5;color:var(--mute);text-align:center;max-width:11rem}
@@ -1222,7 +1222,10 @@ function minifyCss(css) {
       while (j < n && /\s/.test(css[j])) j++;
       const prev = out[out.length - 1] || '';
       const next = css[j] || '';
-      if (prev && next && !PUNCT.includes(prev) && !PUNCT.includes(next)) out += ' ';
+      /* ')' is punct, but ') .cls', ') el', ') and' still need the space —
+         only combinators/pure punctuation may abut it */
+      const parenNeedsSpace = prev === ')' && next && !'{}:;,>+/~'.includes(next);
+      if (parenNeedsSpace || (prev && next && !PUNCT.includes(prev) && !PUNCT.includes(next))) out += ' ';
       i = j;
       continue;
     }
