@@ -136,6 +136,7 @@ if(fimgs.length){
   var lbInerted=[],lastImg=null;
   function closeLb(){lb.classList.remove('on');document.body.style.overflow='';lbInerted.forEach(function(el){el.inert=false});lbInerted=[];if(lastImg)lastImg.focus()}
   fimgs.forEach(function(im){
+    if(im.closest('a'))return;
     im.tabIndex=0;im.setAttribute('role','button');im.setAttribute('aria-label','Enlarge image: '+(im.alt||'preview'));
     function open(){
       lastImg=im;
