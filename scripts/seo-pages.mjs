@@ -1066,6 +1066,13 @@ body.reader .guide-article{max-width:46rem}
 .flow .far{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:15px;flex:none;user-select:none}
 .flow[data-cycle] .flw:last-child .fl{border-style:dashed;border-color:var(--gold2)}
 @media(max-width:640px){.flow .flw{grid-column:1/-1;flex-direction:column;align-items:stretch}.flow .far:not(.far-back){transform:rotate(90deg);align-self:flex-start;margin-left:.4rem}.flow .far-back{align-self:flex-start;margin-left:.4rem}}
+.ascii-wrap{position:relative;margin:1.8rem 0}
+.ascii{background:linear-gradient(170deg,#223029,#1b261f);color:#cfe0d2;border:1px solid #31463a;border-radius:14px;padding:1.4rem 1.5rem 1.4rem;overflow-x:auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 34px -20px rgba(20,35,25,.55);font-family:'IBM Plex Mono',ui-monospace,Consolas,monospace;font-size:.76rem;line-height:1.6;tab-size:4}
+.ascii code{font-family:inherit;color:inherit;white-space:pre}
+.ascii-copy{position:absolute;top:.65rem;right:.7rem;z-index:2;padding:.3rem .7rem;border:1px solid rgba(207,224,210,.25);border-radius:99px;background:rgba(255,255,255,.06);color:#cfe0d2;font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background .15s,border-color .15s}
+.ascii-copy:hover{background:rgba(255,255,255,.12);border-color:rgba(207,224,210,.5)}
+.ascii-copy.copied{color:#d9e8c9;border-color:#d9e8c9}
+@media print{.ascii-wrap{break-inside:avoid}.ascii{background:#fff;color:#1d2b23;border-color:#999}.ascii-copy{display:none}}
 .flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr));gap:.9rem;margin:1.8rem 0}
 .flip{margin:0}
 .flip summary{list-style:none;cursor:pointer;display:block;perspective:900px}
@@ -1352,6 +1359,10 @@ function renderBlocks(blocks) {
       }
       if (b.k === 'quote') return `<blockquote class="pull">${inline(b.t)}</blockquote>`;
       if (b.k === 'flow') return flowHtml(b.items, b.cycle);
+      if (b.k === 'ascii') {
+        const raw = String(b.t || '');
+        return `<div class="ascii-wrap"><button type="button" class="ascii-copy mono" data-copy="${esc(raw)}">Copy</button><pre class="ascii" tabindex="0" aria-label="Diagram — activate copy button to copy the text"><code>${esc(raw)}</code></pre></div>`;
+      }
       if (b.k === 'cards')
         return `<div class="flips">${b.items
           .map(
