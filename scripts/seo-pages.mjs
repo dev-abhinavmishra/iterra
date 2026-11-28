@@ -794,6 +794,8 @@ details.faq .a{margin-top:.7rem;color:var(--mute);font-size:.97rem;line-height:1
 .prose ol>li::marker{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:.8em;font-weight:500}
 .prose li{font-size:1.04rem;line-height:1.7;color:#333a34;margin-bottom:.5rem}
 .prose a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold2)}
+.prose a.ext::after{content:"↗";font-size:.72em;margin-left:.18em;opacity:.65;text-decoration:none;display:inline-block;transition:transform .15s}
+.prose a.ext:hover::after{transform:translate(1px,-1px);opacity:1}
 .prose a:hover{color:var(--accent2)}
 .prose strong{font-weight:600}
 .prose code{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;font-size:.86em;background:#efece0;border:1px solid var(--line);border-radius:6px;padding:.08em .42em;color:var(--accent2);white-space:nowrap}
@@ -1171,7 +1173,7 @@ const topicSlug = (k) => k.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-
 function inline(s) {
   let out = esc(s);
   out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => {
-    if (/^https?:\/\//.test(url)) return `<a href="${url}" rel="noopener">${txt}</a>`;
+    if (/^https?:\/\//.test(url)) return `<a href="${url}" rel="noopener" class="ext">${txt}</a>`;
     if (/^(\/|#|mailto:|tel:)/.test(url)) return `<a href="${url}">${txt}</a>`;
     return txt;
   });
