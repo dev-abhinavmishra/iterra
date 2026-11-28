@@ -1,5 +1,5 @@
 (function(){var b=document.querySelector('[data-nav-toggle]'),s=document.body,c=document.querySelector('[data-nav-close]');
-function set(o){s.classList.toggle('nav-open',o);if(b)b.setAttribute('aria-expanded',o?'true':'false');}
+function set(o){s.classList.toggle('nav-open',o);document.documentElement.style.overflow=o?'hidden':'';if(b)b.setAttribute('aria-expanded',o?'true':'false');}
 if(b)b.addEventListener('click',function(){set(!s.classList.contains('nav-open'))});
 if(c)c.addEventListener('click',function(){set(false)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});

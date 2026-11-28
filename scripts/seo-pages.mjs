@@ -628,6 +628,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
   body.nav-open .side{transform:none}
   .scrim{display:block;position:fixed;inset:0;background:rgba(20,31,26,.4);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;z-index:45}
   body.nav-open .scrim{opacity:1;visibility:visible}
+  body.nav-open{overflow:hidden}
   .main{margin-left:0}
   .topbar{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:rgba(250,249,245,.8);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);position:sticky;top:0;z-index:30}
   .nav-toggle{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:rgba(255,255,255,.6);border-radius:9px;padding:6px 11px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);cursor:pointer;transition:border-color .15s,color .15s}
