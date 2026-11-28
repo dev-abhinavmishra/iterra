@@ -609,6 +609,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .side .end{margin-top:auto;padding-top:14px;border-top:1px solid rgba(120,115,90,.25);display:grid;gap:3px;padding-left:10px}
 .side .end a{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:var(--faint);text-decoration:none;text-transform:uppercase;transition:color .15s}
 .side .end a:hover{color:var(--accent)}
+.nav-more{animation:navmore-in .3s cubic-bezier(.2,.7,.2,1)}
+@keyframes navmore-in{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
 .nav-more-btn{display:block;width:calc(100% - 20px);margin:2px 10px 4px;padding:6px 10px;border:1px dashed rgba(120,115,90,.35);border-radius:9px;background:transparent;color:var(--faint);font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
 .nav-more-btn:hover{border-color:rgba(43,84,64,.45);color:var(--accent);background:rgba(43,84,64,.05)}
 .nav-empty{display:none;padding:14px 10px;font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
@@ -1114,9 +1116,10 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
   .plate{margin-top:1.4rem}
   .article-cover{margin-top:1.4rem}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cta a,.frame img,.rows a::after,.rel-grid a::after,.tool-inline::after,.side{transition:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cta a,.frame img,.rows a::after,.rel-grid a::after,.tool-inline::after,.side,.nav-more{transition:none;animation:none}}
 @keyframes tgt{0%{box-shadow:0 0 0 0 rgba(209,232,170,.0)}25%{box-shadow:0 0 0 6px rgba(209,232,170,.4)}100%{box-shadow:0 0 0 0 rgba(209,232,170,0)}}
 .prose h2:target,.prose h3:target,.sec:target,.block:target{animation:tgt 1.9s ease;border-radius:8px}
+@media(prefers-reduced-motion:reduce){.prose h2:target,.prose h3:target,.sec:target,.block:target{animation:none;outline:2px solid var(--gold);outline-offset:4px}}
 details.faq:target{border-color:var(--gold)}
 `;
 
@@ -2988,6 +2991,7 @@ export function renderFeed() {
   <description>Practical, research-backed guides to studying better — planning, memory, focus, and the tools that make it stick.</description>
   <language>en-us</language>
   <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+  <ttl>10080</ttl>
 ${items}
 </channel>
 </rss>
