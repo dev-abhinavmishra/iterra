@@ -52,7 +52,7 @@ export const GUIDES = [
         blocks: [
           { k: 'p', t: 'The syllabus is the only honest document a course gives you. It says what counts, when it counts, and how the grade gets assembled. The mistake is filing it away and planning around whatever you half-remember.' },
           { k: 'p', t: 'Spend the first weekend of term doing extraction, not scheduling. For every course: list each assignment and its due date, each exam and its date, and the grading weights. Put it all on one page — one calendar, one list, one place. If a course hasn’t posted a syllabus yet, email the professor instead of guessing.' },
-          { k: 'callout', t: 'The extraction step feels bureaucratic. It’s the opposite — it’s the moment you stop guessing what the semester wants and start answering it.' },
+          { k: 'callout', tone: 'tip', t: 'The extraction step feels bureaucratic. It’s the opposite — it’s the moment you stop guessing what the semester wants and start answering it.' },
         ],
       },
       {
@@ -242,7 +242,7 @@ export const GUIDES = [
         blocks: [
           { k: 'p', t: 'Two well-established findings do the heavy lifting. The first is the *testing effect*: pulling a memory out of storage is itself a learning event, and it builds stronger retention than re-exposing yourself to the material. The second is *spacing*: spreading practice across time beats massing it, a result so robust it’s been replicated for over a century.' },
           { k: 'p', t: 'Spaced repetition combines the two. Every review is a retrieval attempt, and the schedule spaces those attempts for the moment retrieval is hardest-but-still-possible. Psychologists call it a *desirable difficulty* — hard enough to matter, not so hard it breaks you.' },
-          { k: 'callout', t: 'Cramming is a loan against your future self. Spaced repetition is the same material paid off in small installments, at a much lower interest rate.' },
+          { k: 'callout', tone: 'warn', t: 'Cramming is a loan against your future self. Spaced repetition is the same material paid off in small installments, at a much lower interest rate.' },
         ],
       },
       {
@@ -415,7 +415,7 @@ export const GUIDES = [
             { t: '2025 study', d: 'Pomodoro breaks produced *faster* rises in fatigue and faster drops in motivation compared to self-regulated breaks, though overall levels didn’t differ.' },
           ]},
           { k: 'p', t: 'The honest summary: *structure helps, but the specific interval doesn’t matter much*. Fixed, short work-break cycles seem to support focus and manage fatigue for most students. Whether it’s 25/5 or 50/10 matters far less than whether you actually take the breaks — and whether the breaks are real.' },
-          { k: 'callout', t: 'The pomodoro technique works best as a *starting ritual* and a *break enforcer*, not a learning theory. It won’t make you remember more. It will make you start more often — and starting is where most study plans die.' },
+          { k: 'callout', tone: 'tip', t: 'The pomodoro technique works best as a *starting ritual* and a *break enforcer*, not a learning theory. It won’t make you remember more. It will make you start more often — and starting is where most study plans die.' },
         ],
       },
       {
@@ -765,7 +765,7 @@ export const GUIDES = [
             'Connect: write one sentence linking today’s material to something you already know — a previous lecture, another course, your own experience',
           ]},
           { k: 'p', t: 'That last step — connecting — is what turns notes from a record into knowledge. It’s also what makes spaced review possible later, because you’ve already built the retrieval hooks.' },
-          { k: 'callout', t: 'The after-class reset is when notes become *yours*. Without it, they’re just a transcript of someone else’s thinking.' },
+          { k: 'callout', tone: 'tip', t: 'The after-class reset is when notes become *yours*. Without it, they’re just a transcript of someone else’s thinking.' },
         ],
       },
       {
@@ -907,7 +907,7 @@ export const GUIDES = [
         blocks: [
           { k: 'p', t: 'Here’s the cruel part: active recall *feels* harder and *produces* better results, while rereading *feels* easier and *produces* worse results. Students consistently pick the method that feels productive, which is why the weaker technique dominates.' },
           { k: 'p', t: 'The difficulty of retrieval is the mechanism. When you struggle to recall — reach for the answer, almost get it, finally produce it — the memory trace strengthens more than if it had come easily. Psychologists call these *desirable difficulties*: obstacles that make learning feel slower but make it last longer.' },
-          { k: 'callout', t: 'If studying feels smooth and comfortable, you’re probably doing it wrong. The struggle is the signal that it’s working.' },
+          { k: 'callout', tone: 'warn', t: 'If studying feels smooth and comfortable, you’re probably doing it wrong. The struggle is the signal that it’s working.' },
         ],
       },
       {
@@ -1063,7 +1063,7 @@ export const GUIDES = [
             'Rank courses by urgency × importance: an exam tomorrow in a class you’re failing outranks an exam next week in a class you’re acing.',
           ]},
           { k: 'p', t: 'This matrix is your allocation key. It tells you where the next hour goes — and gives you permission to *not* study the course that needs it least.' },
-          { k: 'callout', t: 'Strategic neglect is not laziness. It’s the recognition that you can’t optimize every course at once, so you optimize the portfolio.' },
+          { k: 'callout', tone: 'tip', t: 'Strategic neglect is not laziness. It’s the recognition that you can’t optimize every course at once, so you optimize the portfolio.' },
         ],
       },
       {
@@ -1268,7 +1268,7 @@ export const GUIDES = [
         blocks: [
           { k: 'p', t: 'Every routine needs a floor — the smallest version that still counts. For most students, that’s 20–30 minutes of focused work per scheduled session. On bad days, you do the floor and stop. On good days, you do more.' },
           { k: 'p', t: 'It sounds trivial, but it’s the mechanism that keeps routines alive. A routine that requires perfection breaks on the first imperfect day. A routine with a floor survives bad weeks — and surviving is what builds the long-term consistency that actually produces results.' },
-          { k: 'callout', t: 'The goal isn’t to study more. It’s to make studying *automatic* — so it happens even when you don’t feel like it.' },
+          { k: 'callout', tone: 'tip', t: 'The goal isn’t to study more. It’s to make studying *automatic* — so it happens even when you don’t feel like it.' },
         ],
       },
       {
@@ -1789,7 +1789,7 @@ export const GUIDES = [
         blocks: [
           { k: 'p', t: 'Here’s where most students fail: they grade the test, look at the score, and move on. The score is almost useless. The *errors* are the whole point.' },
           { k: 'p', t: 'For every missed or shaky question, write down three things: what the question asked, what you answered, and what the correct answer actually was — in your own words. That list is your study plan for the next week. Not “review chapter 6” but “confused mitosis phases with meiosis — redo those three questions.”' },
-          { k: 'callout', t: 'A practice test you don’t review is just a very stressful quiz. The review is where the learning happens — budget equal time for both.' },
+          { k: 'callout', tone: 'tip', t: 'A practice test you don’t review is just a very stressful quiz. The review is where the learning happens — budget equal time for both.' },
         ],
       },
       {
@@ -2775,7 +2775,7 @@ export const GUIDES = [
             { t: 'After a break', d: 'move to medium-priority topics and practice problems' },
             { t: 'Last hour', d: 'review your hit list once more and sleep — don’t pull an all-nighter' },
           ]},
-          { k: 'callout', t: 'Sleep is not optional. Memory consolidation happens during sleep — a student who studies until 4am remembers less than one who stops at midnight and sleeps six hours.' },
+          { k: 'callout', tone: 'warn', t: 'Sleep is not optional. Memory consolidation happens during sleep — a student who studies until 4am remembers less than one who stops at midnight and sleeps six hours.' },
         ],
       },
       {

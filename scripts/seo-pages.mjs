@@ -1064,6 +1064,7 @@ body.reader .guide-article{max-width:46rem}
 .flow .ft{font-weight:600;font-size:.98rem;line-height:1.35;color:var(--ink)}
 .flow .fd{font-size:.9rem;line-height:1.55;color:var(--mute)}
 .flow .far{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:15px;flex:none;user-select:none}
+.flow[data-cycle] .flw:last-child .fl{border-style:dashed;border-color:var(--gold2)}
 @media(max-width:640px){.flow .flw{flex-basis:100%;flex-direction:column;align-items:stretch}.flow .far:not(.far-back){transform:rotate(90deg);align-self:flex-start;margin-left:.4rem}.flow .far-back{align-self:flex-start;margin-left:.4rem}}
 .flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11.5rem),1fr));gap:.9rem;margin:1.8rem 0}
 .flip{margin:0}
