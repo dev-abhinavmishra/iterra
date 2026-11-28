@@ -1609,7 +1609,7 @@ export function renderGuidePage(guide) {
   const tocHtml =
     tocItems.length >= 3
       ? `<nav class="toc" aria-label="In this guide"><span class="tk">In this guide</span><ol>${tocItems
-          .map((t) => `<li><a href="#${t.id}">${inline(t.label)}</a></li>`)
+          .map((t) => `<li><a href="#${t.id}">${esc(String(t.label).replace(/[*_\[\]]/g, ''))}</a></li>`)
           .join('')}</ol></nav>`
       : '';
   const tocRail =
