@@ -40,7 +40,9 @@ if(nf){
     if(navMore){if(q)navMore.removeAttribute('hidden');else if(!navMore.classList.contains('uopen'))navMore.setAttribute('hidden','')}
     navAs.forEach(function(a){a.style.display=!q||a.textContent.toLowerCase().indexOf(q)>-1?'':'none'});
     navGs.forEach(function(g){
-      var any=navAs.some(function(a){return a.closest('.navg')===g&&a.style.display!=='none'});
+      var gh=g.querySelector('.gh'),gq=gh?gh.textContent.toLowerCase():'';
+      var any=navAs.some(function(a){return a.closest('.navg')===g&&a.style.display!=='none'})|| (!!q&&gq.indexOf(q)>-1);
+      if(!!q&&gq.indexOf(q)>-1)navAs.forEach(function(a){if(a.closest('.navg')===g)a.style.display=''});
       g.style.display=any?'':'none';
     });
     if(navEmpty)navEmpty.classList.toggle('show',!!q&&navAs.every(function(a){return a.style.display==='none'}));
