@@ -593,7 +593,7 @@ body{font-family:Archivo,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-s
 .wrap{max-width:64rem;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
 
 /* ── docs chrome: floating liquid-glass sidebar ────────── */
-.docs{display:flex;min-height:100vh;position:relative}
+.docs{display:flex;min-height:100vh;min-height:100dvh;position:relative}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
     radial-gradient(60% 50% at 8% 0%,#dce8d2 0%,transparent 60%),
@@ -687,7 +687,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .crumbs .sep{color:var(--line2)}
 h1{font-family:Newsreader,Georgia,serif;font-weight:490;letter-spacing:-.045em;font-size:clamp(2.1rem,5vw,3.5rem);line-height:1.05;max-width:22ch;margin:.55rem 0 1rem;color:var(--ink);text-wrap:balance}
 h1 em{color:var(--accent);font-style:italic;font-weight:430}
-.lede{max-width:56ch;color:var(--mute);font-size:clamp(1rem,1.5vw,1.15rem);line-height:1.7}
+.lede{max-width:56ch;color:var(--mute);font-size:clamp(1rem,1.5vw,1.15rem);line-height:1.7;text-wrap:pretty}
 @media(prefers-reduced-motion:no-preference){
   .hero .wrap>*{animation:doc-arrive .7s cubic-bezier(.2,.7,.2,1) both}
   .hero .wrap>*:nth-child(2){animation-delay:.05s}
@@ -825,7 +825,7 @@ details.faq .a{margin-top:.7rem;color:var(--mute);font-size:.97rem;line-height:1
 .toc a:hover{color:var(--accent);border-color:var(--gold2)}
 .toc a.on{color:var(--accent);border-bottom-color:var(--gold);font-weight:600}
 @media(max-width:719px){.toc ol{max-height:15rem;overflow-y:auto;scrollbar-width:thin;padding-right:.4rem}}
-.prose p{font-size:1.06rem;line-height:1.78;color:#333a34;margin-bottom:1.15rem;text-wrap:pretty}
+.prose p{font-size:1.06rem;line-height:1.78;color:#333a34;margin-bottom:1.15rem;text-wrap:pretty;orphans:3;widows:3}
 .prose mark{background:linear-gradient(transparent 55%,rgba(212,175,55,.38) 55%);color:inherit;padding:0 .08em;border-radius:2px}
 .prose ul:not([class]),.prose ol:not([class]){margin:0 0 1.3rem;padding-left:1.35rem}
 .prose ul>li::marker,.prose ol>li::marker{color:var(--gold)}
