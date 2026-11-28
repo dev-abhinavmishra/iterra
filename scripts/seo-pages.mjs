@@ -1064,6 +1064,20 @@ body.reader .guide-article{max-width:46rem}
 .flow .fd{font-size:.9rem;line-height:1.55;color:var(--mute)}
 .flow .far{color:var(--gold);font-family:'IBM Plex Mono',monospace;font-size:15px;flex:none;user-select:none}
 @media(max-width:640px){.flow .flw{flex-basis:100%;flex-direction:column;align-items:stretch}.flow .far{transform:rotate(90deg);align-self:flex-start;margin-left:.4rem}}
+.ladder{list-style:none;display:flex;align-items:flex-end;gap:0;margin:2.2rem 0;padding:0 0 0 .4rem;position:relative}
+.ladder::before{content:"";position:absolute;left:0;right:0;bottom:2.15rem;height:1px;background:linear-gradient(90deg,var(--line),var(--gold2));opacity:.7}
+.ladder li{flex:1;display:flex;flex-direction:column;align-items:center;gap:.5rem;position:relative;padding-top:1.4rem}
+.ladder .ln{position:absolute;top:0;left:50%;transform:translateX(-50%);border-radius:50%;background:var(--cream);border:2px solid var(--gold);transition:transform .2s}
+.ladder li:nth-child(1) .ln{width:9px;height:9px}
+.ladder li:nth-child(2) .ln{width:12px;height:12px}
+.ladder li:nth-child(3) .ln{width:16px;height:16px}
+.ladder li:nth-child(4) .ln{width:21px;height:21px}
+.ladder li:nth-child(5) .ln{width:26px;height:26px}
+.ladder li:nth-child(n+6) .ln{width:30px;height:30px}
+.ladder li:hover .ln{background:var(--gold2);transform:translateX(-50%) scale(1.15)}
+.ladder .lv{font-family:'IBM Plex Mono',monospace;font-size:.82rem;font-weight:600;letter-spacing:.04em;color:var(--ink);text-align:center}
+.ladder .ll{font-size:.85rem;line-height:1.5;color:var(--mute);text-align:center;max-width:11rem}
+@media(max-width:640px){.ladder{flex-wrap:wrap;row-gap:1.6rem}.ladder::before{display:none}.ladder li{flex:0 0 31%}.ladder .ll{display:none}}
 .versus{display:grid;grid-template-columns:1fr auto 1fr;gap:1.4rem;align-items:stretch;margin:2.2rem 0;padding:1.8rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);position:relative}
 .versus::before,.versus::after{content:"";position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.4}
 .versus::before{top:0}.versus::after{bottom:0}
@@ -1308,6 +1322,14 @@ function renderBlocks(blocks) {
       if (b.k === 'steps')
         return `<ol class="steps">${b.items
           .map((s, i) => `<li><span class="n mono" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span><span>${inline(s)}</span></li>`)
+          .join('')}</ol>`;
+      if (b.k === 'ladder')
+        return `<ol class="ladder">${b.items
+          .map((s) => {
+            const v = esc(typeof s === 'string' ? s : s.v || s.t || '');
+            const l = inline(typeof s === 'object' ? s.l || s.d || '' : '');
+            return `<li><span class="ln" aria-hidden="true"></span><span class="lv">${v}</span>${l ? `<span class="ll">${l}</span>` : ''}</li>`;
+          })
           .join('')}</ol>`;
       if (b.k === 'stats')
         return `<dl class="stats">${b.items

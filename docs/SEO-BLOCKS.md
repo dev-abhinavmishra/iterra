@@ -28,6 +28,7 @@ fields support inline markup via `inline()`: `**bold**`, `*italic*`,
 | `figure` | `{tool:'<id>'}` or `{src, alt?, caption?}` | framed screenshot plate mid-article (click for lightbox); `tool` pulls `/shots/<id>.webp` |
 | `cols` | `{items:[{h,d} | 'string']}` | 2–3 ruled editorial columns with numbered gold markers — for triads/pillars |
 | `flow` | `{cycle?, items:[{t,d} | 'string']}` | chained stage cards with → arrows; `cycle:true` adds a ↺ return arrow for loops (pomodoro, recall cycle, language loop) |
+| `ladder` | `{items:[{v,l} | 'string']}` | horizontal progression track — gold nodes grow left→right (expanding intervals, phases, scales) |
 
 ## Automatic transforms (renderGuidePage)
 

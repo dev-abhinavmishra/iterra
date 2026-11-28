@@ -255,6 +255,13 @@ export const GUIDES = [
             { t: 'Reviews', d: 'Cluster into short daily sessions; ten minutes daily beats an hour weekly.' },
             { t: 'Graduation', d: 'Cards you’ve seen twenty times eventually drift out to monthly or longer.' },
           ]},
+          { k: 'ladder', items: [
+            { v: '≈ 1 day', l: 'first successful recall' },
+            { v: '≈ 3 days', l: 'still warm — easy stretch' },
+            { v: '≈ 1 week', l: 'the edge approaches' },
+            { v: '≈ 2–4 weeks', l: 'recall effort pays off most' },
+            { v: 'Months', l: 'graduates toward permanent' },
+          ]},
         ],
       },
       {
