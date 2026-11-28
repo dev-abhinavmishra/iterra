@@ -1320,6 +1320,18 @@ function adSlotHtml(tool) {
   return `<aside class="ad-slot" aria-label="Advertisement"><span class="ad-tag">Advertisement</span><p class="ad-msg">Study tools, apps, and resources for students — this space is reserved for partners who help students learn better.</p></aside>`;
 }
 
+function flowHtml(items, cycle) {
+  const n = items.length;
+  return `<div class="flow"${cycle ? ' data-cycle="1"' : ''}>${items
+    .map((f, i) => {
+      const t = typeof f === 'string' ? f : f.t || '';
+      const d = typeof f === 'object' ? f.d : '';
+      const arrow = i < n - 1 ? '→' : cycle ? '↺' : '';
+      return `<div class="flw"><div class="fl"><span class="fn mono">${String(i + 1).padStart(2, '0')}</span><span class="fb"><span class="ft">${inline(t)}</span>${d ? `<span class="fd">${inline(d)}</span>` : ''}</span></div>${arrow ? `<span class="far${arrow === '↺' ? ' far-back' : ''}" aria-hidden="true">${arrow}</span>` : ''}</div>`;
+    })
+    .join('')}</div>`;
+}
+
 function renderBlocks(blocks) {
   return blocks
     .map((b) => {
@@ -1334,17 +1346,7 @@ function renderBlocks(blocks) {
         return `<div class="callout${tone}"><p>${inline(b.t)}</p></div>`;
       }
       if (b.k === 'quote') return `<blockquote class="pull">${inline(b.t)}</blockquote>`;
-      if (b.k === 'flow') {
-        const n = b.items.length;
-        return `<div class="flow"${b.cycle ? ' data-cycle="1"' : ''}>${b.items
-          .map((f, i) => {
-            const t = typeof f === 'string' ? f : f.t || '';
-            const d = typeof f === 'object' ? f.d : '';
-            const arrow = i < n - 1 ? '→' : b.cycle ? '↺' : '';
-            return `<div class="flw"><div class="fl"><span class="fn mono">${String(i + 1).padStart(2, '0')}</span><span class="fb"><span class="ft">${inline(t)}</span>${d ? `<span class="fd">${inline(d)}</span>` : ''}</span></div>${arrow ? `<span class="far${arrow === '↺' ? ' far-back' : ''}" aria-hidden="true">${arrow}</span>` : ''}</div>`;
-          })
-          .join('')}</div>`;
-      }
+      if (b.k === 'flow') return flowHtml(b.items, b.cycle);
       if (b.k === 'cards')
         return `<div class="flips">${b.items
           .map(
@@ -1544,11 +1546,7 @@ ${tour.map((p) => `<p>${esc(p)}</p>`).join('\n')}
   const workflowHtml = tool.workflow?.length
     ? `<section class="block" id="study-day">
 <h2 class="sec mono">How ${esc(tool.name)} fits a study day</h2>
-<div class="workflow">
-${tool.workflow
-  .map((w, i) => `<div class="step"><span class="n mono">${String(i + 1).padStart(2, '0')}</span><div><div class="t">${esc(w.t)}</div><div class="d">${esc(w.d)}</div></div></div>`)
-  .join('\n')}
-</div>
+${flowHtml(tool.workflow)}
 </section>`
     : '';
   const toolReadMin = Math.max(1, Math.round(
