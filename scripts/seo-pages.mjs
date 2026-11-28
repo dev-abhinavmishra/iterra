@@ -2741,8 +2741,22 @@ ${footer()}
 /* ── Chunk A: comparison & alternatives pages ─────────── */
 
 const COMPARE_SHOT = '/shots/today.webp';
+/* per-page hero shots: the Iterra tool that answers each comparison */
+const PAGE_SHOT = {
+  'iterra-vs-notion': 'ink',
+  'iterra-vs-quizlet': 'flashcards',
+  'iterra-vs-anki': 'flashcards',
+  'iterra-vs-study-smarter': 'today',
+  'iterra-vs-structured': 'boxed',
+  'quizlet-alternative': 'flashcards',
+  'notion-alternative': 'ink',
+  'anki-alternative': 'flashcards',
+  'study-smarter-alternative': 'today',
+  'free-study-planner': 'boxed',
+  'best-study-apps': 'today',
+};
 
-function compareHead({ title, description, url, image, published, modified, keywords, prevUrl, nextUrl }) {
+function compareHead({ title, description, url, image, published, modified, keywords, prevUrl, nextUrl, shot }) {
   return `<title>${esc(title)}</title>
 <meta name="description" content="${esc(metaDesc(description))}" />
 ${keywords?.length ? `<meta name="keywords" content="${esc(keywords.join(', '))}" />` : ''}
@@ -2771,7 +2785,7 @@ ${published ? `<meta property="article:published_time" content="${published}" />
 <link rel="alternate" type="application/rss+xml" title="Iterra Guides" href="/feed.xml" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
-${preloadImg(COMPARE_SHOT)}`;
+${preloadImg(shot || COMPARE_SHOT)}`;
 
 }
 
@@ -2927,7 +2941,9 @@ ${page.related.map((r) => `<a href="${r.href}">${esc(r.label)}</a>`).join('\n')}
 ${matchupHtml}
 ${factHtml}
 <div class="meta-row"><span>${dateFmt(page.datePublished)}</span>${page.dateModified && page.dateModified !== page.datePublished ? `<span>Updated ${dateFmt(page.dateModified)}</span>` : ''}<span>${cReadMin} min read</span><span><a href="/${base}">All ${base === 'compare' ? 'comparisons' : 'alternatives'}</a></span></div>`;
-  const cFig = `<div class="frame">${shotImg(COMPARE_SHOT, { alt: 'The Iterra study workspace', eager: true })}</div>`;
+  const pageShot = PAGE_SHOT[slug] ? `/shots/${PAGE_SHOT[slug]}.webp` : COMPARE_SHOT;
+  const shotTool = TOOLS.find((t) => t.id === PAGE_SHOT[slug]);
+  const cFig = `<div class="frame">${shotImg(pageShot, { alt: shotTool ? `${shotTool.name} inside the Iterra study workspace` : 'The Iterra study workspace', eager: true })}</div>`;
   const cHeroHtml =
     cVariant === 1
       ? `<section class="hero hero-split"><div class="wrap"><div class="hero-grid"><div class="hero-copy">${cCopy}</div><figure class="hero-fig">${cFig}</figure></div></div></section>`
@@ -2971,6 +2987,7 @@ ${compareHead({
         : page.rival && page.rival !== 'roundup'
           ? [`${page.rival.split(' (')[0]} alternative`, 'best study apps', 'free study planner', 'student productivity apps']
           : ['best study apps', 'study app comparison', 'quizlet alternative', 'notion alternative for students'],
+    shot: pageShot,
   })}
 ${jsonLd(ld)}
 </head>
