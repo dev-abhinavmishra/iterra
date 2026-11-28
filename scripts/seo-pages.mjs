@@ -1130,7 +1130,45 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 details.faq:target{border-color:var(--gold)}
 `;
 
-const CSS_NAME = `iterra-pages.${createHash('sha1').update(CSS).digest('hex').slice(0, 10)}.css`;
+/* String/comment-aware CSS minifier: collapses whitespace runs and trims
+   spaces next to structural punctuation, but never inside quotes or
+   calc()-style expressions (spaces around - and + are preserved). */
+function minifyCss(css) {
+  const PUNCT = '{}():;,>';
+  let out = '';
+  let i = 0;
+  const n = css.length;
+  while (i < n) {
+    const c = css[i];
+    if (c === '/' && css[i + 1] === '*') {
+      const end = css.indexOf('*/', i + 2);
+      i = end === -1 ? n : end + 2;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      let j = i + 1;
+      while (j < n && css[j] !== c) j += css[j] === '\\' ? 2 : 1;
+      out += css.slice(i, j + 1);
+      i = j + 1;
+      continue;
+    }
+    if (/\s/.test(c)) {
+      let j = i;
+      while (j < n && /\s/.test(css[j])) j++;
+      const prev = out[out.length - 1] || '';
+      const next = css[j] || '';
+      if (prev && next && !PUNCT.includes(prev) && !PUNCT.includes(next)) out += ' ';
+      i = j;
+      continue;
+    }
+    out += c;
+    i++;
+  }
+  return out;
+}
+
+const CSS_MIN = minifyCss(CSS);
+const CSS_NAME = `iterra-pages.${createHash('sha1').update(CSS_MIN).digest('hex').slice(0, 10)}.css`;
 
 const JS_SRC = existsSync('shell/public/iterra-pages.js') ? readFileSync('shell/public/iterra-pages.js', 'utf8') : '';
 const JS_NAME = JS_SRC
@@ -3176,7 +3214,7 @@ export function writeSeoPages(distDir) {
   writeFileSync(join(distDir, 'feed.xml'), renderFeed());
   writeFileSync(join(distDir, 'llms.txt'), renderLlmsTxt());
   writeFileSync(join(distDir, '404.html'), render404());
-  writeFileSync(join(distDir, CSS_NAME), CSS);
+  writeFileSync(join(distDir, CSS_NAME), CSS_MIN);
   if (JS_SRC) writeFileSync(join(distDir, JS_NAME), JS_SRC);
   for (const f of readdirSync(distDir)) {
     if (/^iterra-pages\.[0-9a-f]+\.(css|js)$/.test(f) && f !== CSS_NAME && f !== JS_NAME) {
