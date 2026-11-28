@@ -1887,7 +1887,7 @@ ${nextGuide ? `<a class="next" href="/guides/${nextGuide.slug}"><span class="dir
 <h1>${h1html}</h1>
 <p class="lede">${inline(guide.lede)}</p>
 <div class="byline"><span class="av" aria-hidden="true">IT</span><span class="who">Iterra terrain team</span><span class="dot">·</span><time datetime="${guide.datePublished}">${dateFmt(guide.datePublished)}</time>${guide.dateModified && guide.dateModified !== guide.datePublished ? `<span class="dot">·</span><span>Updated <time datetime="${guide.dateModified}">${dateFmt(guide.dateModified)}</time></span>` : ''}<span class="dot">·</span><span>${guideReadMinutes(guide)} min read</span><span class="dot">·</span><a href="/guides">All guides</a></div>`;
-  const heroFig = `<div class="frame">${shotImg(`/shots/${coverTool.id}.webp`, { alt: `${coverTool.name} inside the Iterra study workspace`, eager: variant === 1 })}</div>`;
+  const heroFig = `<div class="frame">${shotImg(`/shots/${coverTool.id}.webp`, { alt: `${coverTool.name} inside the Iterra study workspace`, eager: true })}</div>`;
   const heroHtml =
     variant === 1
       ? `<section class="hero hero-split"><div class="wrap"><div class="hero-grid"><div class="hero-copy">${heroCopy}</div><figure class="hero-fig">${heroFig}</figure></div></div></section>`
@@ -2414,7 +2414,7 @@ export function renderTopicPage(topic) {
      first guide's cover tool as the plate */
   const tVariant = ((ti % 3) + 3) % 3;
   const tTool = TOOLS.find((x) => x.id === (topic.guides[0]?.tools || [])[0]) || TOOLS[0];
-  const tFig = `<div class="frame">${shotImg(`/shots/${tTool.id}.webp`, { alt: `${tTool.name} inside the Iterra study workspace`, eager: tVariant === 1 })}</div>`;
+  const tFig = `<div class="frame">${shotImg(`/shots/${tTool.id}.webp`, { alt: `${tTool.name} inside the Iterra study workspace`, eager: true })}</div>`;
   const tCopy = `${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Guides', href: '/guides' }, { label: topic.kicker }])}
 <div class="kicker mono">Iterra Guides · ${esc(topic.kicker)}</div>
 <h1>${esc(topic.kicker)}${/guide/i.test(topic.kicker) ? '.' : ' <em>guides.</em>'}</h1>
