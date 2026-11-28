@@ -785,7 +785,7 @@ h2.sec{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:11.5px;le
 .verdict p{color:var(--sage2);max-width:62ch;font-size:1.06rem;line-height:1.7}
 .verdict p strong{color:var(--cream)}
 .faq-list{display:grid;max-width:56rem}
-details.faq{border-bottom:1px solid var(--line);padding:.95rem 0}
+details.faq{border-bottom:1px solid var(--line);padding:.95rem 0;scroll-margin-top:70px}
 details.faq:first-child{border-top:1px solid var(--line)}
 details.faq summary{cursor:pointer;font-weight:600;font-size:1.02rem;list-style:none;display:flex;justify-content:space-between;gap:1rem;align-items:baseline}
 details.faq summary::-webkit-details-marker{display:none}
@@ -900,7 +900,7 @@ details.faq .a{margin-top:.7rem;color:var(--mute);font-size:.97rem;line-height:1
 .ctoc{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1.6rem}
 .ctoc a{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.05em;color:var(--mute);text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:.42rem .9rem;background:rgba(255,255,255,.45);transition:border-color .15s,color .15s,transform .15s,box-shadow .15s}
 .ctoc a:hover{border-color:rgba(43,84,64,.45);color:var(--accent);transform:translateY(-1px);box-shadow:0 8px 18px -10px rgba(43,84,64,.4)}
-.block[id]{scroll-margin-top:24px}
+.block[id]{scroll-margin-top:70px}
 .pager{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;margin-top:3rem;padding-top:1.8rem;border-top:1px solid var(--line)}
 .pager .dir{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);display:block}
 .pager .pk{font-family:'IBM Plex Mono',monospace;font-size:9px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 4px;color:var(--faint);background:rgba(255,255,255,.5);margin-left:.3rem}
