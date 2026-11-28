@@ -592,7 +592,16 @@ export const GUIDES = [
       {
         h2: 'A blocked week you can steal',
         blocks: [
-          { k: 'p', t: 'Monday: two deep blocks — one essay draft in the morning, one problem set after class. Tuesday: flashcards and notes review in two shallow blocks around a lab. Wednesday: open for the group project meeting, then one deep block. Thursday: a second essay block plus admin. Friday: light review, inbox zero, and the week’s retrospective.' },
+          {
+            k: 'timeline',
+            items: [
+              { when: 'Monday', what: 'Two deep blocks — one essay draft in the morning, one problem set after class.' },
+              { when: 'Tuesday', what: 'Flashcards and notes review in two shallow blocks around a lab.' },
+              { when: 'Wednesday', what: 'Open for the group project meeting, then one deep block.' },
+              { when: 'Thursday', what: 'A second essay block plus admin.' },
+              { when: 'Friday', what: 'Light review, inbox zero, and the week’s retrospective.' },
+            ],
+          },
           { k: 'p', t: 'Notice what’s missing: no “study chemistry” anywhere. Every block names a deliverable small enough to finish and specific enough to start. That specificity is the entire mechanism — when Wednesday 2pm arrives there is nothing left to negotiate.' },
           { k: 'p', t: 'Expect the first week to leak. A meeting runs long, a block gets skipped, Tuesday’s problem set takes three hours instead of two. The repair is always the same: move the work, don’t delete it. The calendar can bend; it just can’t vanish.' },
         ],
@@ -607,7 +616,11 @@ export const GUIDES = [
       {
         h2: 'Time blocking vs. a to-do list',
         blocks: [
-          { k: 'p', t: 'A to-do list answers “what needs doing.” A time block answers “when.” Students who keep both usually find the list keeps growing while the blocks keep shrinking — because “study biology” was never a task, it was a mood.' },
+          {
+            k: 'versus',
+            a: { k: 'To-do list', t: 'Answers “what needs doing” — and keeps growing while the blocks shrink, because “study biology” was never a task, it was a mood.' },
+            b: { k: 'Time block', t: 'Answers “when” — a start time and an end time, specific enough to survive a real week.' },
+          },
           { k: 'p', t: 'The test: if you can’t put a start time and an end time on it, it isn’t planned yet. Blocks force specificity — “bio reading, 2–4pm Tuesday” — and specificity is what survives a real week.' },
 
         ],
@@ -743,7 +756,11 @@ export const GUIDES = [
       {
         h2: 'Paper vs. digital: the honest trade-off',
         blocks: [
-          { k: 'p', t: 'The research on handwriting vs. laptop note-taking is clear for *learning*: handwriting wins for conceptual understanding and long-term retention, because it’s slower and forces selection and compression. Laptops win for speed, searchability, and organization.' },
+          {
+            k: 'versus',
+            a: { k: 'By hand', t: 'Slower — forces selection and compression. Wins for conceptual understanding and long-term retention.' },
+            b: { k: 'On a laptop', t: 'Faster, searchable, organized — wins for speed, searchability, and volume.' },
+          },
           { k: 'p', t: 'For most students, the best answer is hybrid: handwritten or typed *during* class (whatever lets you process, not transcribe), then digital *after* — typed up, organized, linked, searchable. The Margin shelf holds your slides and handouts; Ink holds the thinking that connects them.' },
           { k: 'tool', tool: 'ink', t: 'Ink is built for this — long-form notes with wiki-links, course tags, and daily pages, all local-first.' },
           { k: 'tool', tool: 'margin', t: 'Margin keeps the raw material — recordings, PDFs, handouts — filed by course so your notes can cite the source.' },
@@ -1054,9 +1071,17 @@ export const GUIDES = [
       {
         h2: 'A finals-week template you can steal',
         blocks: [
-          { k: 'p', t: 'Sunday before: build the triage matrix, gather every practice test and past exam, and block the week in your calendar. Monday–Wednesday: distributed review — two courses a day, active recall only, one practice test per course by Wednesday night. Thursday–Friday: exam-specific prep, light review the night before each exam, sleep protected.' },
+          {
+            k: 'timeline',
+            items: [
+              { when: 'Sunday before', what: 'Build the triage matrix, gather every practice test and past exam, and block the week in your calendar.' },
+              { when: 'Monday–Wednesday', what: 'Distributed review — two courses a day, active recall only, one practice test per course by Wednesday night.' },
+              { when: 'Thursday–Friday', what: 'Exam-specific prep, light review the night before each exam, sleep protected.' },
+              { when: 'If the week collapses', what: 'The floor still applies: one honest review session per course per day, real sleep, and damage control the morning of.' },
+            ],
+          },
           { k: 'p', t: 'The template bends — exams land when they land — but the logic doesn’t: hardest coverage first, recall over rereading, practice tests under timed conditions, and a hard stop on new material the night before.' },
-          { k: 'p', t: 'If the week collapses anyway, the floor still applies: one honest review session per course per day, real sleep, and damage control the morning of. Finals week rewards the student who kept the structure, not the one who suffered most for it.' },
+          { k: 'p', t: 'Finals week rewards the student who kept the structure, not the one who suffered most for it.' },
         ],
       },
       {
@@ -3058,7 +3083,16 @@ export const GUIDES = [
       {
         h2: 'The timing strategy',
         blocks: [
-          { k: 'p', t: 'SAT timing is tight — about 71 seconds per question in Reading and Writing, 96 seconds in Math. The strategy: answer the easy questions first, flag the hard ones, and come back. A question you spend 3 minutes on might cost you 3 questions you could have answered.' },
+          {
+            k: 'stats',
+            items: [
+              { v: '71s', l: 'Per Reading & Writing question' },
+              { v: '96s', l: 'Per Math question' },
+              { v: '2', l: 'Sections on test day' },
+              { v: '2h 14m', l: 'Total testing time' },
+            ],
+          },
+          { k: 'p', t: 'The strategy: answer the easy questions first, flag the hard ones, and come back. A question you spend 3 minutes on might cost you 3 questions you could have answered.' },
           { k: 'p', t: 'For Reading and Writing, read the question first, then the passage — you know what you\'re looking for. For Math, write down the formula before you start solving — it prevents careless errors.' },
           { k: 'tool', tool: 'timer', t: 'Timer replicates the SAT\'s timed pressure — practice sections at real speed until pacing becomes automatic.' },
         ],
@@ -3188,7 +3222,16 @@ export const GUIDES = [
       {
         h2: 'Reading and Science: the data-first strategy',
         blocks: [
-          { k: 'p', t: 'The Reading section gives you four passages and 40 questions in 35 minutes — about 52 seconds per question. The strategy: read the questions first, then the passage with those questions in mind. You\'re looking for specific answers, not reading for pleasure.' },
+          {
+            k: 'stats',
+            items: [
+              { v: '4', l: 'Reading passages' },
+              { v: '40', l: 'Questions in Reading' },
+              { v: '35', l: 'Minutes on the clock' },
+              { v: '52s', l: 'Per question — the real budget' },
+            ],
+          },
+          { k: 'p', t: 'The strategy: read the questions first, then the passage with those questions in mind. You\'re looking for specific answers, not reading for pleasure.' },
           { k: 'p', t: 'For Science, the same approach works — read the questions, scan the data, find the answer. The Science section isn\'t about science knowledge; it\'s about data interpretation speed.' },
         ],
       },
