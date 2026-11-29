@@ -10,7 +10,7 @@ import { isIntegrated, terrainIsDark, toggleTerrainTheme } from '../../theme';
 import { stationChime, flapTick } from '../lib/sound';
 import { KeyButton } from '../components/KeyButton';
 
-export default function SettingsView({ active = true }: { active?: boolean }) {
+export default function SettingsView({ active = true, embedded = false }: { active?: boolean; embedded?: boolean }) {
   const settings = useSettings();
   const [confirm, setConfirm] = useState(false);
   const [toast, setToast] = useState(false);
@@ -18,10 +18,10 @@ export default function SettingsView({ active = true }: { active?: boolean }) {
   /* esc backs out of the wipe confirmation */
   useEffect(() => {
     if (!confirm || !active) return;
-    const onKey = (e: KeyboardEvent) => { if (!placeActive("timer")) return; if (e.key === 'Escape') setConfirm(false); };
+    const onKey = (e: KeyboardEvent) => { if (!embedded && !placeActive("timer")) return; if (e.key === 'Escape') setConfirm(false); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [confirm, active]);
+  }, [confirm, active, embedded]);
 
   const clearAll = () => {
     clearSessions();
@@ -40,20 +40,17 @@ export default function SettingsView({ active = true }: { active?: boolean }) {
 
   return (
     <div className="flex-1 w-full max-w-3xl mx-auto px-4 md:px-8 py-6">
-      <div className="mb-10">
+      {!embedded && <div className="mb-10">
         <div className="label-wall text-[10px] mb-1">Workbench</div>
         <h1 className="font-display text-4xl md:text-5xl font-bold text-ink uppercase tracking-tight leading-none">
           Settings
         </h1>
-      </div>
+      </div>}
 
       {/* signal colour */}
-      <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
+      {!isIntegrated() && <section className="mb-10">
         {sectionHead(<Palette size={20} />, 'Signal colour')}
-        {isIntegrated() ? (
-          <p className="panel-wall p-5 text-sm text-ink-soft font-body">Signal colour follows workspace Settings.</p>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             {ACCENTS.map((t, i) => (
             <motion.button
               key={t.name}
@@ -76,12 +73,11 @@ export default function SettingsView({ active = true }: { active?: boolean }) {
               <span className="label-wall text-[10px]">{t.name}</span>
             </motion.button>
             ))}
-          </div>
-        )}
-      </motion.section>
+        </div>
+      </section>}
 
       {/* behaviour */}
-      <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="mb-10">
+      <section className="mb-10">
         {sectionHead(<Gauge size={20} />, 'Behaviour')}
         <div className="panel-wall divide-y divide-[rgb(var(--ink-rgb)_/_0.1)]">
           {[
@@ -150,10 +146,10 @@ export default function SettingsView({ active = true }: { active?: boolean }) {
             </div>
           ))}
         </div>
-      </motion.section>
+      </section>
 
       {/* keys */}
-      <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="mb-10">
+      <section className="mb-10">
         {sectionHead(<Keyboard size={20} />, 'Keys')}
         <div className="panel-wall p-5 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-3">
           {[['Space', 'run / pause'], ['R', 'reset'], ['L', 'lap'], ['F', 'focus mode'], ['Esc', 'exit / close']].map(([k, d]) => (
@@ -163,10 +159,10 @@ export default function SettingsView({ active = true }: { active?: boolean }) {
             </div>
           ))}
         </div>
-      </motion.section>
+      </section>
 
       {/* danger */}
-      <motion.section initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+      <section>
         {sectionHead(<RefreshCcw size={20} />, 'Data')}
         <div className="panel-wall p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -177,7 +173,7 @@ export default function SettingsView({ active = true }: { active?: boolean }) {
             Clear log
           </KeyButton>
         </div>
-      </motion.section>
+      </section>
 
       {/* confirm — portaled to the place root (app <main> is `relative`,
           an inline overlay would leave the header uncovered) */}

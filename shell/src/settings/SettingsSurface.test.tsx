@@ -94,6 +94,18 @@ it('announces a failed backup download as an alert', async () => {
   expect(alert?.textContent).toContain('Backup failed');
 });
 
+it('opens an app settings page at the top with a clear return to the overview', async () => {
+  const onGo = vi.fn();
+  await act(async () => {
+    root.render(<SettingsSurface onGo={onGo} query="tool=boxed" dataStatus={{ label: 'Local data', detail: 'Saved in this browser.', tone: 'ok' }} accent="green" onAccentChange={vi.fn()} />);
+  });
+  expect(host.querySelector('h1')?.textContent).toBe('Daily Board');
+  expect(host.textContent).not.toContain('Accent color');
+  const back = [...host.querySelectorAll('button')].find(button => button.textContent?.includes('All settings'))!;
+  await act(async () => back.click());
+  expect(onGo).toHaveBeenCalledWith('#/settings');
+});
+
 it('keeps sync off until the user confirms the shared-record scope', async () => {
   const setEnabled = vi.fn(() => ({ ok: true, enabled: true }));
   window.localStorage.removeItem('iterra.v1.sync.enabled');

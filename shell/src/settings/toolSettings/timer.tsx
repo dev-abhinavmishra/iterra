@@ -11,8 +11,8 @@ export default function TimerToolSettings() {
   }, []);
 
   return (
-    <div className="it-place-timer h-full wall-tex text-ink font-body" data-theme="day" data-motion="full">
-      <SettingsView active />
+    <div className="it-place-timer text-ink font-body" data-theme="day" data-motion="reduced">
+      <SettingsView active embedded />
     </div>
   );
 }

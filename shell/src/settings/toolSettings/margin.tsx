@@ -46,12 +46,14 @@ export default function MarginToolSettings() {
 
   useEffect(() => onTerrainTheme((t) => {
     rootRef.current?.classList.toggle('dark', t === 'graphite');
-  }), []);
+  }), [loaded]);
 
   const setSettings = (next: AppSettings | ((prev: AppSettings) => AppSettings)) => {
     setSettingsState((prev) => {
       const updated = typeof next === 'function' ? next(prev) : next;
-      saveSettings(updated).catch((err) => console.error('Failed to save settings:', err));
+      saveSettings(updated)
+        .then(() => window.dispatchEvent(new Event('iterra:margin-settings-changed')))
+        .catch((err) => console.error('Failed to save settings:', err));
       return updated;
     });
   };
@@ -65,12 +67,13 @@ export default function MarginToolSettings() {
   }
 
   return (
-    <div ref={rootRef} className="it-place-margin h-full flex bg-paper text-ink">
+    <div ref={rootRef} className="it-place-margin flex bg-paper text-ink">
       <SettingsView
         embedded
         settings={settings}
         onUpdateSettings={setSettings}
-        onClearData={async () => { await clearAllNotes(); }}
+        onClearData={async () => { await clearAllNotes(); window.dispatchEvent(new Event('iterra:margin-data-changed')); }}
+        onNotesChanged={() => window.dispatchEvent(new Event('iterra:margin-data-changed'))}
       />
     </div>
   );

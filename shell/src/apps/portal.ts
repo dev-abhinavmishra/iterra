@@ -11,17 +11,17 @@ import { createPortal } from 'react-dom';
  * back to <body> (viewport-bound) when no place root exists.
  */
 export function usePlaceRoot(place: string): HTMLElement | null {
-  const [el, setEl] = useState<HTMLElement | null>(() =>
-    typeof document === 'undefined'
-      ? null
-      : document.querySelector<HTMLElement>(`.it-place-${place}`));
+  const [el, setEl] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    // re-query if the root never mounted yet, or remounted (keep-alive
-    // unmount would leave `el` pointing at a detached node — portaling
-    // into it would render nothing)
-    if (!el || !el.isConnected) {
-      setEl(document.querySelector<HTMLElement>(`.it-place-${place}`));
-    }
+    // A keep-alive app and its settings can both have a place root. Do not
+    // mount a settings dialog into the hidden copy of the app.
+    const visible = [...document.querySelectorAll<HTMLElement>(`.it-place-${place}`)].find((root) => {
+      for (let node: HTMLElement | null = root; node; node = node.parentElement) {
+        if (node.hidden || node.style.display === 'none' || node.getAttribute('aria-hidden') === 'true') return false;
+      }
+      return true;
+    }) ?? null;
+    if (visible !== el) setEl(visible);
   }, [place, el]);
   return el;
 }

@@ -65,8 +65,8 @@ export function SettingsView() {
           </div>
         </section>
 
-        <section>
-          <div className="kicker mb-2">suite base URLs — deep links retarget here</div>
+        <details>
+          <summary className="kicker mb-2 cursor-pointer">Advanced · connected app links</summary>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {urlFields.map(([k, label]) => (
               <Field key={k} label={label}>
@@ -74,7 +74,7 @@ export function SettingsView() {
               </Field>
             ))}
           </div>
-        </section>
+        </details>
 
         <section>
           <div className="kicker mb-2">courses — problems file under these</div>

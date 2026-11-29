@@ -12,10 +12,8 @@ export default function SyllabusToolSettings() {
   }, [settings.motion]);
 
   return (
-    <div ref={rootRef} className="it-place-syllabus h-full" data-app="syllabus">
-      <div className="h-full overflow-y-auto">
-        <SettingsView />
-      </div>
+    <div ref={rootRef} className="it-place-syllabus" data-app="syllabus">
+      <SettingsView embedded />
     </div>
   );
 }

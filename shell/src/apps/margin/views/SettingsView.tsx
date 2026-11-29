@@ -49,6 +49,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ settings, onUpdateSettings,
   }, []);
 
   const update = (patch: Partial<AppSettings>) => onUpdateSettings({ ...settings, ...patch });
+  const Root = embedded ? 'div' : 'main';
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -75,7 +76,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ settings, onUpdateSettings,
   ];
 
   return (
-    <main className={`flex-1 flex flex-col min-w-0 relative bg-paper overflow-y-auto custom-scrollbar page-lines ${embedded ? '' : 'lg:pl-[76px]'}`}>
+    <Root className={`flex-1 flex flex-col min-w-0 relative bg-paper overflow-y-auto custom-scrollbar page-lines ${embedded ? '' : 'lg:pl-[76px]'}`}>
       {!embedded && (
         <header className="shrink-0 h-14 border-b border-line flex items-center px-4 md:px-6">
           <h1 className="font-serif text-xl text-ink ink-write ink-underline">Settings</h1>
@@ -184,7 +185,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({ settings, onUpdateSettings,
             </div>
         </div>
       </Modal>
-    </main>
+    </Root>
   );
 };
 

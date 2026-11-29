@@ -55,6 +55,7 @@ const SettingsBody: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               <button
                 key={size.id}
                 onClick={() => setPrefs({ editorTextSize: size.id })}
+                aria-pressed={prefs.editorTextSize === size.id}
                 className={clsx(
                   'flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded border transition-colors',
                   prefs.editorTextSize === size.id
@@ -123,8 +124,8 @@ export const SettingsPopover: React.FC<{ open: boolean; onClose: () => void; emb
   if (embedded) {
     if (!open) return null;
     return (
-      <div className="h-full overflow-y-auto">
-        <div className="mx-auto max-w-2xl border border-line rounded-md bg-paper shadow-pop overflow-hidden">
+      <div className="py-6 px-4">
+        <div className="mx-auto max-w-2xl border border-line rounded-md bg-paper overflow-hidden">
           <SettingsBody onClose={onClose} />
         </div>
       </div>
@@ -152,7 +153,7 @@ export const SettingsPopover: React.FC<{ open: boolean; onClose: () => void; emb
 };
 
 const Toggle: React.FC<{ label: string; hint: string; checked: boolean; onChange: () => void }> = ({ label, hint, checked, onChange }) => (
-  <button onClick={onChange} className="w-full flex items-center justify-between gap-3 text-left group">
+  <button type="button" role="switch" aria-checked={checked} onClick={onChange} className="w-full flex items-center justify-between gap-3 text-left group">
     <span>
       <span className="block text-[13px] font-medium text-ink">{label}</span>
       <span className="block text-2xs text-ink-ghost">{hint}</span>

@@ -23,7 +23,7 @@ export default function InkToolSettings() {
   }
 
   return (
-    <div className="it-place-ink h-full bg-paper">
+    <div className="it-place-ink bg-paper">
       <SettingsPopover open embedded onClose={() => {}} />
     </div>
   );

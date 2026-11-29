@@ -13,7 +13,7 @@ const SCALE_ROWS: Array<{ letter: keyof GradingScale; hint: string }> = [
   { letter: 'D', hint: 'passing' },
 ];
 
-export function Settings() {
+export function Settings({ embedded = false }: { embedded?: boolean }) {
   const theme = useStore(s => s.theme);
   const setTheme = useStore(s => s.setTheme);
   const gradingScale = useStore(s => s.gradingScale);
@@ -113,7 +113,7 @@ export function Settings() {
 
   return (
     <div className="p-6 lg:p-10 max-w-3xl mx-auto w-full flex-1">
-      <PageHeader title="Settings" description="Grading rules, reader key, and your data." />
+      {!embedded && <PageHeader title="Settings" description="Grading rules, reader key, and your data." />}
 
       {notice && (
         <div className="doc-raised border-mark/30 bg-mark-mist-2 px-4 py-3 mb-6 flex items-center gap-2.5">
@@ -123,7 +123,7 @@ export function Settings() {
       )}
 
       {/* Appearance — pick a bubble, like marking a sheet */}
-      <section className="doc p-6 mb-6">
+      {!embedded && <section className="doc p-6 mb-6">
         <h2 className="font-display text-lg font-semibold mb-1">Appearance</h2>
         <p className="text-sm text-pencil mb-5">
           {integrated ? 'One terrain switch — every tool follows. Fill one bubble.' : 'Fill one bubble.'}
@@ -142,7 +142,7 @@ export function Settings() {
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* Grading scale */}
       <section className="doc p-6 mb-6">

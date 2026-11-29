@@ -14,11 +14,9 @@ export default function GradeStackToolSettings() {
 
   return (
     <FirebaseProvider>
-      <MotionConfig reducedMotion="user">
-        <div ref={rootRef} className="it-place-gradestack h-full w-full bg-paper overflow-hidden relative">
-          <main className="h-full overflow-y-auto">
-            <Settings />
-          </main>
+      <MotionConfig reducedMotion="always">
+        <div ref={rootRef} className="it-place-gradestack w-full bg-paper relative">
+          <Settings embedded />
         </div>
       </MotionConfig>
     </FirebaseProvider>

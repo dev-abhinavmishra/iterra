@@ -8,7 +8,7 @@ import { Download, Upload, Trash2 } from 'lucide-react';
  * Registry — the folio's own card: app base URLs for deep links, study-window
  * defaults, motion preference, and JSON backup/restore.
  */
-export function SettingsView() {
+export function SettingsView({ embedded = false }: { embedded?: boolean }) {
   const s = useFolio();
   const fileRef = useRef<HTMLInputElement>(null);
   const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -33,17 +33,17 @@ export function SettingsView() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
-      <div className="flex items-start justify-between gap-4 mb-6">
+      {!embedded && <div className="flex items-start justify-between gap-4 mb-6">
         <div>
           <div className="kicker mb-1">REGISTRY</div>
           <h1 className="slab text-[28px] font-semibold leading-none">The folio’s own card</h1>
         </div>
         <Stamp text="LOCAL-FIRST" tone="ink" className="mt-2" />
-      </div>
+      </div>}
 
       {/* connected apps */}
-      <section className="mb-8" aria-label="Connected apps">
-        <div className="hrule kicker mb-4">CONNECTED APPS — DEEP-LINK BASES</div>
+      <details className="mb-8" aria-label="Connected apps">
+        <summary className="kicker mb-4 cursor-pointer">Advanced · connected app links</summary>
         <div className="grid sm:grid-cols-2 gap-4">
           <Field label="Timer" hint="Start launches here with intent + minutes + block id">
             <FInput
@@ -81,7 +81,7 @@ export function SettingsView() {
             />
           </Field>
         </div>
-      </section>
+      </details>
 
       {/* planning defaults */}
       <section className="mb-8" aria-label="Planning defaults">

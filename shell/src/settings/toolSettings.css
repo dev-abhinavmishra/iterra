@@ -1,0 +1,34 @@
+/* A quiet, shared frame for settings without changing each app's main UI. */
+.settings-tool-content .it-place-margin .page-lines,
+.settings-tool-content .it-place-timer .wall-tex {
+  background-image: none;
+}
+.settings-tool-content .it-place-margin section,
+.settings-tool-content .it-place-timer .panel-wall,
+.settings-tool-content .it-place-proof .pad,
+.settings-tool-content .it-place-rhythm .panel {
+  background-image: none;
+  box-shadow: none;
+}
+.settings-tool-content .it-place-rhythm .panel::before,
+.settings-tool-content .it-place-proof .pad::before {
+  display: none;
+}
+.settings-tool-content .it-place-timer h1 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+.settings-tool-content .it-place-timer h2 {
+  font-size: 1rem;
+}
+.settings-tool-content .it-place-margin .font-hand {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.settings-tool-content .it-place-timer section {
+  margin-bottom: 1.5rem;
+}
+.settings-tool-content .it-place-timer .panel-wall {
+  border-radius: 0.5rem;
+}

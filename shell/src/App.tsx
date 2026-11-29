@@ -59,7 +59,7 @@ import {
   ContextPanel,
   resolveActiveWorkspaceObject,
 } from './context/ContextPanel';
-import { parseHash, placeHashFromAppUrl, type WorkspaceSection } from './route';
+import { parseHash, placeHashFromAppUrl, settingsRedirect, type WorkspaceSection } from './route';
 import { getPlaceComponent } from './apps';
 import { PlaceLoadFallback } from './apps/PlaceLoadFallback';
 import IntegrationModals from './integration/ModalsHost';
@@ -358,6 +358,8 @@ export default function App() {
 
   useEffect(() => {
     const onHash = () => {
+      const settingsTarget = settingsRedirect(window.location.hash);
+      if (settingsTarget) window.history.replaceState(window.history.state, '', settingsTarget);
       const parsed = readHash();
       /* '#/p/<name>' naming no place falls through to Today silently —
          speak, matching the dead-link contract the places keep */
@@ -1298,7 +1300,7 @@ export default function App() {
 
           {/* Shell Workspaces (Today, Course Workspace, Courses Index, Library) */}
           {!activePlace && (
-            <main className="h-full overflow-y-auto">
+            <main key={section === 'settings' ? `settings:${routeState.query}` : section} className="h-full overflow-y-auto">
               {section === 'welcome' ? (
                 <LandingPage onEnter={enter} onGo={goUrl} />
               ) : section === 'settings' ? (

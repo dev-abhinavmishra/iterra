@@ -132,6 +132,22 @@ const App: React.FC<{ query?: string }> = ({ query = '' }) => {
         loadData();
     }, []);
 
+    // The central settings page can edit this desk while its app stays mounted.
+    useEffect(() => {
+        const syncSettings = () => {
+            getSettings().then(stored => {
+                if (stored) setSettingsState(prev => ({ ...prev, ...stored }));
+            }).catch(err => console.error('Failed to refresh settings:', err));
+        };
+        const syncNotes = () => { refreshNotes().catch(err => console.error('Failed to refresh materials:', err)); };
+        window.addEventListener('iterra:margin-settings-changed', syncSettings);
+        window.addEventListener('iterra:margin-data-changed', syncNotes);
+        return () => {
+            window.removeEventListener('iterra:margin-settings-changed', syncSettings);
+            window.removeEventListener('iterra:margin-data-changed', syncNotes);
+        };
+    }, []);
+
     // feed the terrain its live summary of the margin
     useEffect(() => {
         setMarginSource(() => ({ notes }));

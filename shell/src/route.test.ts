@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseHash, appUrl } from './route';
+import { parseHash, appUrl, settingsRedirect } from './route';
 import { readShelf, togglePin, isPinned } from './shelf';
 
 // localStorage stub for the shelf tests
@@ -64,6 +64,18 @@ describe('parseHash', () => {
   });
   it('course wins over trailing place text', () => {
     expect(parseHash('#/c/MTH')).not.toEqual({ place: 'c', course: '', query: '' });
+  });
+});
+
+describe('legacy app settings links', () => {
+  it('routes every app to its own settings without changing ordinary links', () => {
+    for (const app of ['boxed', 'syllabus', 'rhythm', 'flashcards', 'ink', 'margin', 'proof', 'timer', 'gradestack']) {
+      expect(settingsRedirect(`#/p/${app}?settings`)).toBe(`#/settings?tool=${app}`);
+      expect(settingsRedirect(`#/p/${app}?p=settings`)).toBe(`#/settings?tool=${app}`);
+    }
+    expect(settingsRedirect('#/p/timer?p=stats')).toBeNull();
+    expect(settingsRedirect('#/settings?tool=timer')).toBeNull();
+    expect(settingsRedirect('#/p/unknown?settings')).toBeNull();
   });
 });
 

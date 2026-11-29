@@ -82,6 +82,15 @@ export function parseHash(hash: string): ParsedRoute {
   return attachMeta({ place: '', course: '' }, '', 'today');
 }
 
+/** Canonicalize legacy per-place settings links to the settings workspace. */
+export function settingsRedirect(hash: string): string | null {
+  const parsed = parseHash(hash);
+  if (parsed.section !== 'place') return null;
+  const query = new URLSearchParams(parsed.query);
+  if (!query.has('settings') && query.get('p') !== 'settings') return null;
+  return `#/settings?tool=${encodeURIComponent(parsed.place)}`;
+}
+
 export function appUrl(place: string, path = '/'): string {
   return `/apps/${place}${path}`;
 }

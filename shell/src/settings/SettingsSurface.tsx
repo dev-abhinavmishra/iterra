@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Moon, Sun, ChevronRight, Download, Upload, Sparkles, Eraser, HardDrive, Inbox, AlertTriangle, Trash2 } from 'lucide-react';
 import { PLACES } from '../places';
-import { AtlasMasthead } from '../mosaic/AtlasMasthead';
 import { Button, Dialog, SectionHeader } from '../ui/primitives';
 import { formatRelativeTime } from '../ui/ObjectRow';
 import { useWorkspaceTheme } from '../ui/theme';
@@ -27,13 +26,14 @@ import { demoRowCount, isDemoLoaded, removeDemoData, seedDemoSemester } from '..
    settings panel, so nothing is duplicated across eight apps. */
 
 const SETTINGS_NOTE: Record<string, string> = {
+  boxed: 'Timeline hours and scheduling',
   timer: 'Session defaults, sound, motion',
-  ink: 'Editor layout and autosave',
+  ink: 'Writing size and editor preferences',
   rhythm: 'Routines and weekly schedule',
   proof: 'Practice time, review schedule, and animation',
-  syllabus: 'Study hours, session length, and semester dates',
+  syllabus: 'Study hours, session length, and reminders',
   gradestack: 'Answer keys, rubrics, and class lists',
-  margin: 'Titles, format, editor size, transcription',
+  margin: 'Recording, appearance, and materials',
   flashcards: 'Keyboard shortcuts',
 };
 
@@ -51,16 +51,39 @@ export function SettingsSurface({ onGo, query = '', dataStatus, accent, onAccent
     return hasToolSettings(tool) ? tool : null;
   }, [query]);
 
+  if (selectedTool) {
+    return (
+      <div className="settings-tool-page mx-auto max-w-[900px] px-4 py-6 sm:px-6 sm:py-8">
+        <ToolSettings tool={selectedTool} onBack={() => onGo('#/settings')} />
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-[720px] px-6 py-8">
-      <AtlasMasthead
-        compact
-        object="none"
-        eyebrow="the Cellar"
-        title="Settings"
-        sub="Make Iterra feel like yours, manage your backups, or adjust settings for a tool."
-      />
+      <header className="border-b border-[var(--color-line)] pb-6">
+        <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--color-mute)]">Your workspace</p>
+        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[var(--color-ink)]">Settings</h1>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--color-mute)]">Manage your apps, appearance, and data in one place.</p>
+      </header>
       <div className="mt-6" />
+
+      <section className="pt-2" aria-labelledby="tool-settings-heading">
+        <div className="mb-3 flex items-baseline justify-between gap-4">
+          <h2 id="tool-settings-heading" className="text-[15px] font-semibold text-[var(--color-ink)]">App settings</h2>
+          <span className="text-[12px] text-[var(--color-mute)]">Choose an app</span>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {PLACES.filter((p) => hasToolSettings(p.id)).map((p) => (
+            <button key={p.id} type="button" onClick={() => onGo(`#/settings?tool=${p.id}`)}
+              className="group flex min-w-0 items-center gap-3 rounded-lg border border-[var(--color-line)] bg-[var(--color-sheet)] px-4 py-3 text-left hover:bg-[var(--color-sheet-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] cursor-pointer">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--color-sheet-2)] text-[var(--color-accent)] [&>svg]:h-5 [&>svg]:w-5">{p.glyph}</span>
+              <span className="min-w-0 flex-1"><span className="block text-[13px] font-semibold text-[var(--color-ink)]">{p.label}</span><span className="mt-0.5 block text-[12px] leading-snug text-[var(--color-mute)]">{SETTINGS_NOTE[p.id] || p.shortDesc}</span></span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-faint)]" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* Terrain */}
       <section className="pt-6">
@@ -134,40 +157,6 @@ export function SettingsSurface({ onGo, query = '', dataStatus, accent, onAccent
 
       {/* Start over */}
       <ResetSection />
-
-      {/* Tools */}
-      <section className="pt-6">
-        <SectionHeader title="Tool settings" />
-        {selectedTool ? (
-          <ToolSettings tool={selectedTool} onBack={() => onGo('#/settings')} />
-        ) : (
-          <div className="overflow-hidden rounded-[6px] border border-[var(--color-line)] bg-[var(--color-sheet)]">
-            {/* only tools that actually own a settings view — Boxed has none,
-                so it stays out of this list rather than opening the app */}
-            {PLACES.filter((p) => hasToolSettings(p.id)).map((p, i) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => onGo(`#/settings?tool=${p.id}`)}
-                className={`group flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-[var(--color-sheet-hover)] cursor-pointer ${
-                  i > 0 ? 'border-t border-[var(--color-line)]' : ''
-                }`}
-              >
-                <span className="h-4 w-4 shrink-0 text-[var(--color-accent)] [&>svg]:h-full [&>svg]:w-full">
-                  {p.glyph}
-                </span>
-                <span className="w-24 shrink-0 text-[13px] font-medium text-[var(--color-ink)]">
-                  {p.label}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-[12px] text-[var(--color-mute)]">
-                  {SETTINGS_NOTE[p.id] || p.shortDesc}
-                </span>
-                <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--color-faint)] group-hover:text-[var(--color-accent)] transition-colors" />
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
 
       {/* Getting started */}
       <section className="pt-6">

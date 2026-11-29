@@ -6,10 +6,8 @@ export default function ProofToolSettings() {
   const motion = useWorkbench((s) => s.settings.motion);
 
   return (
-    <div className="it-place-proof h-full" data-motion={motion}>
-      <div className="h-full overflow-y-auto">
-        <SettingsView />
-      </div>
+    <div className="it-place-proof" data-motion={motion}>
+      <SettingsView />
     </div>
   );
 }

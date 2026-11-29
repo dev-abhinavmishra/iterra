@@ -9,7 +9,7 @@ import { Sheet } from '../components/Sheet';
 import { RoutineForm } from '../components/RoutineForm';
 import { cx } from '../lib/utils';
 
-export function SettingsView() {
+export function SettingsView({ embedded = false }: { embedded?: boolean }) {
   const s = useRegister();
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -31,10 +31,10 @@ export function SettingsView() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <div className="mb-5">
+      {!embedded && <div className="mb-5">
         <div className="kicker mb-1">Service bay</div>
         <h1 className="disp text-2xl">Machine setup</h1>
-      </div>
+      </div>}
 
       {/* ── Routines ─────────────────────────────────────────────── */}
       <section className="panel mb-5 p-4" aria-label="routines">
@@ -120,8 +120,8 @@ export function SettingsView() {
       </section>
 
       {/* ── Suite base URLs ──────────────────────────────────────── */}
-      <section className="panel mb-5 p-4" aria-label="suite links">
-        <div className="kicker mb-2">Suite addresses</div>
+      <details className="panel mb-5 p-4" aria-label="suite links">
+        <summary className="kicker mb-2 cursor-pointer">Advanced · connected app links</summary>
         <p className="mb-3 text-[11.5px] text-ink-faint">
           Used for evidence links and connection hints. Leave defaults unless a sibling app lives
           somewhere else.
@@ -147,7 +147,7 @@ export function SettingsView() {
             </Field>
           ))}
         </div>
-      </section>
+      </details>
 
       {/* ── Export / restore ─────────────────────────────────────── */}
       <section className="panel mb-5 p-4" aria-label="backup">

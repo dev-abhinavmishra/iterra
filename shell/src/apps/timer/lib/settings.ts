@@ -70,17 +70,19 @@ export function applySettings(s: AppSettings = current) {
   /* the place root carries theme/motion + accent vars — not
      documentElement: inside the terrain those attrs would leak onto
      every other place */
-  const el = (document.querySelector('.it-place-timer') as HTMLElement | null) ?? document.documentElement;
-  const r = el.style;
-  if (!isIntegrated()) {
-    r.setProperty('--color-signal', t.signal);
-    r.setProperty('--color-signal-bright', t.bright);
-    r.setProperty('--color-signal-deep', t.deep);
-    r.setProperty('--signal-rgb', hexToRgbTriplet(t.signal));
+  const roots = [...document.querySelectorAll<HTMLElement>('.it-place-timer')];
+  for (const el of roots.length ? roots : [document.documentElement]) {
+    const r = el.style;
+    if (!isIntegrated()) {
+      r.setProperty('--color-signal', t.signal);
+      r.setProperty('--color-signal-bright', t.bright);
+      r.setProperty('--color-signal-deep', t.deep);
+      r.setProperty('--signal-rgb', hexToRgbTriplet(t.signal));
+    }
+    el.dataset.motion = s.motion;
+    /* The app can be kept alive behind a separate settings root. */
+    el.dataset.theme = isIntegrated() ? (terrainIsDark() ? 'night' : 'day') : s.theme;
   }
-  el.dataset.motion = s.motion;
-  /* integrated: the terrain owns day/night; s.theme stays the standalone pref */
-  el.dataset.theme = isIntegrated() ? (terrainIsDark() ? 'night' : 'day') : s.theme;
   setSoundEnabled(s.sound);
   setTickingEnabled(s.ticks);
 }

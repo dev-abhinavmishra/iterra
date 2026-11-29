@@ -1,6 +1,7 @@
-import { lazy, Suspense, useMemo, type ComponentType, type LazyExoticComponent } from 'react';
+import { Component, lazy, Suspense, useMemo, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { PLACE_MAP } from '../places';
+import './toolSettings.css';
 
 type ToolSettingsModule = { default: ComponentType };
 
@@ -49,6 +50,7 @@ function loadSettingsModule(loader: () => Promise<ToolSettingsModule>): Promise<
 }
 
 const loaders: Record<string, () => Promise<ToolSettingsModule>> = {
+  boxed: () => loadSettingsModule(() => import('./toolSettings/boxed')),
   timer: () => loadSettingsModule(() => import('./toolSettings/timer')),
   ink: () => loadSettingsModule(() => import('./toolSettings/ink')),
   rhythm: () => loadSettingsModule(() => import('./toolSettings/rhythm')),
@@ -76,6 +78,14 @@ export function hasToolSettings(id: string | null | undefined): id is string {
   return !!id && !!loaders[id];
 }
 
+class SettingsBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() {
+    return this.state.failed ? <div role="alert" className="p-6 text-sm text-[var(--color-ink-soft)]">These settings couldn’t be opened. Return to all settings and try again.</div> : this.props.children;
+  }
+}
+
 export function ToolSettings({ tool, onBack }: { tool: string; onBack: () => void }) {
   const place = PLACE_MAP[tool];
   const Component = useMemo(() => getToolSettingsComponent(tool), [tool]);
@@ -84,27 +94,28 @@ export function ToolSettings({ tool, onBack }: { tool: string; onBack: () => voi
 
   return (
     <div>
-      <div className="mb-3 flex items-center gap-3">
+      <div className="mb-6">
         <button
           type="button"
           onClick={onBack}
           className="inline-flex items-center gap-1.5 rounded-[5px] border border-[var(--color-line)] bg-[var(--color-sheet)] px-2.5 py-1.5 text-[12px] font-medium text-[var(--color-ink)] hover:border-[var(--color-accent)] cursor-pointer"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          All tools
+          All settings
         </button>
-        <div className="flex items-center gap-2 text-[13px] font-semibold text-[var(--color-ink)]">
-          <span className="h-4 w-4 text-[var(--color-accent)] [&>svg]:h-full [&>svg]:w-full">
+        <div className="mt-6 flex items-start gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--color-sheet-2)] text-[var(--color-accent)] [&>svg]:h-6 [&>svg]:w-6">
             {place.glyph}
           </span>
-          {place.label}
+          <div><p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--color-mute)]">App settings</p><h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-[var(--color-ink)]">{place.label}</h1><p className="mt-1 text-[13px] text-[var(--color-mute)]">Adjust preferences for {place.label}.</p></div>
         </div>
       </div>
 
-      <div className="h-[75vh] min-h-[480px] overflow-hidden rounded-[6px] border border-[var(--color-line)] bg-[var(--color-sheet)]">
+      <div className="settings-tool-content overflow-hidden rounded-lg border border-[var(--color-line)] bg-[var(--color-sheet)]">
+        <SettingsBoundary key={tool}>
         <Suspense
           fallback={(
-            <div className="flex h-full items-center justify-center gap-2 text-[13px] text-[var(--color-mute)]">
+            <div role="status" className="flex items-center justify-center gap-2 px-4 py-12 text-[13px] text-[var(--color-mute)]">
               <Loader2 className="h-4 w-4 animate-spin" />
               Loading {place.label} settings…
             </div>
@@ -112,6 +123,7 @@ export function ToolSettings({ tool, onBack }: { tool: string; onBack: () => voi
         >
           <Component />
         </Suspense>
+        </SettingsBoundary>
       </div>
     </div>
   );
