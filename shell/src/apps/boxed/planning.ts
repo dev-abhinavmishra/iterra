@@ -2,7 +2,7 @@ import type { StoreEntity } from '../../hub';
 
 export interface TimeRange { start: number; end: number }
 type Priority = { id: string; estimateMin?: number };
-type PlanningPriority = { id: string; title: string; course?: string; due: number; estimateMin?: number };
+type PlanningPriority = { id: string; title: string; course?: string; courseId?: string; due: number; estimateMin?: number };
 
 const minuteOfDay = (time: string) => {
   const match = /^(\d{2}):([0-5]\d)$/.exec(time);
@@ -38,7 +38,7 @@ export function planningForDay(entities: StoreEntity[], date: string) {
     const remaining = estimate - logged;
     const estimateMin = Number.isFinite(estimate) && estimate > 0
       ? Math.max(15, Math.min(120, Math.ceil(remaining / 15) * 15)) : undefined;
-    priorities.push({ id: row.id, title, course: row.course, due, estimateMin });
+    priorities.push({ id: row.id, title, course: row.course, courseId: row.courseId, due, estimateMin });
   }
   priorities.sort((a, b) => (Number.isFinite(a.due) ? a.due : Infinity) - (Number.isFinite(b.due) ? b.due : Infinity) ||
     a.title.localeCompare(b.title) || a.id.localeCompare(b.id));

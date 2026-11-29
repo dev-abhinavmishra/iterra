@@ -98,6 +98,20 @@
   --color-rule: var(--terrain-line); --color-rule-dark: var(--terrain-line-strong);
   --color-indigo: var(--terrain-accent); --color-indigo-deep: var(--terrain-accent-hover);
 }
+/* Rhythm's signal glows run on the --indigo-rgb triplet, which the terrain
+   remap retargets only through --color-indigo. Mirror the accent matrix here
+   so playhead, selection, lamps, and key glow speak the user's accent color
+   instead of staying amber. Standalone Rhythm keeps its amber signal. */
+[data-theme='paper'] [data-terrain] .it-place-rhythm.it-place-rhythm { --indigo-rgb: 43 84 64; }
+[data-theme='graphite'] [data-terrain] .it-place-rhythm.it-place-rhythm { --indigo-rgb: 88 160 124; }
+[data-theme='paper'][data-accent='blue'] [data-terrain] .it-place-rhythm.it-place-rhythm { --indigo-rgb: 49 92 146; }
+[data-theme='graphite'][data-accent='blue'] [data-terrain] .it-place-rhythm.it-place-rhythm { --indigo-rgb: 139 183 244; }
+[data-theme='paper'][data-accent='purple'] [data-terrain] .it-place-rhythm.it-place-rhythm { --indigo-rgb: 103 69 133; }
+[data-theme='graphite'][data-accent='purple'] [data-terrain] .it-place-rhythm.it-place-rhythm { --indigo-rgb: 201 165 234; }
+[data-theme='paper'][data-accent='rose'] [data-terrain] .it-place-rhythm.it-place-rhythm { --indigo-rgb: 146 62 86; }
+[data-theme='graphite'][data-accent='rose'] [data-terrain] .it-place-rhythm.it-place-rhythm { --indigo-rgb: 239 156 175; }
+[data-theme='paper'][data-accent='amber'] [data-terrain] .it-place-rhythm.it-place-rhythm { --indigo-rgb: 133 75 29; }
+[data-theme='graphite'][data-accent='amber'] [data-terrain] .it-place-rhythm.it-place-rhythm { --indigo-rgb: 233 172 105; }
 [data-terrain] .it-place-syllabus.it-place-syllabus {
   --color-desk: var(--terrain-paper); --color-desk-deep: var(--terrain-recess); --color-desk-edge: var(--terrain-line);
   --color-stock: var(--terrain-sheet); --color-stock-dim: var(--terrain-recess); --color-slip: var(--terrain-sheet); --color-form: var(--terrain-sheet);
@@ -142,4 +156,65 @@
 [data-terrain] .it-place-rhythm.it-place-rhythm .btn--primary,
 [data-terrain] .it-place-rhythm.it-place-rhythm .btn--primary:hover {
   background: var(--terrain-accent); border-color: var(--terrain-accent); color: var(--terrain-accent-text);
+}
+/* …but the red key stays red — destructive actions must not flatten into
+   ordinary keys just because the faceplate changed material. */
+[data-terrain] .it-place-rhythm.it-place-rhythm .btn--danger {
+  color: var(--color-bad);
+  border-color: color-mix(in srgb, var(--color-bad) 42%, var(--terrain-line));
+}
+[data-terrain] .it-place-rhythm.it-place-rhythm .btn--danger:hover {
+  background: var(--terrain-recess);
+  border-color: color-mix(in srgb, var(--color-bad) 68%, var(--terrain-line));
+}
+/* …but the channel's own LED color still speaks: a hit pad that has sounded
+   keeps its accent-lit rim even on the flattened terrain surfaces. */
+[data-terrain] .it-place-rhythm.it-place-rhythm .padbtn[aria-pressed='true'] {
+  border-color: rgb(var(--pad-rgb, var(--indigo-rgb)) / 0.55);
+  box-shadow: 0 0 14px rgb(var(--pad-rgb, var(--indigo-rgb)) / 0.22), inset 0 0 10px rgb(var(--pad-rgb, var(--indigo-rgb)) / 0.1);
+}
+[data-terrain] .it-place-rhythm.it-place-rhythm .stab[aria-selected='true']::before {
+  background: var(--terrain-accent);
+  box-shadow: 0 0 6px var(--terrain-accent);
+}
+/* Recessed wells follow the terrain surfaces — the machined shading is
+   flattened like the panels, keeping a quiet inset on both terrains. */
+[data-terrain] .it-place-rhythm.it-place-rhythm .measure-track,
+[data-terrain] .it-place-rhythm.it-place-rhythm .measure-well {
+  background: var(--terrain-recess);
+  border-color: var(--terrain-line);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.16), 0 1px 0 rgb(255 255 255 / 0.28);
+}
+/* The deck keeps its silhouette; on paper it sheds the heavy bench shadow. */
+[data-terrain] .it-place-rhythm.it-place-rhythm .deck {
+  border-color: var(--terrain-line);
+}
+[data-terrain='paper'] .it-place-rhythm.it-place-rhythm .deck {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 10px 28px rgb(0 0 0 / 0.14);
+}
+/* Engraving becomes a quiet letterpress on terrain surfaces. */
+[data-terrain] .it-place-rhythm.it-place-rhythm .silk {
+  text-shadow: 0 1px 0 rgb(128 128 128 / 0.3);
+}
+/* Hover washes are light-on-dark; flip them on the light terrain. */
+[data-terrain='paper'] .it-place-rhythm.it-place-rhythm .chan:hover {
+  background: rgb(0 0 0 / 0.035);
+}
+[data-terrain='paper'] .it-place-rhythm.it-place-rhythm .step:hover {
+  background: rgb(0 0 0 / 0.06);
+}
+/* Scrollbar follows the terrain line colors — page column and sheet panels. */
+[data-terrain] .it-place-rhythm.it-place-rhythm .rhythm-scroll,
+[data-terrain] .it-place-rhythm.it-place-rhythm .sheet-modal .panel {
+  scrollbar-color: var(--terrain-line-strong) transparent;
+}
+[data-terrain] .it-place-rhythm.it-place-rhythm .rhythm-scroll::-webkit-scrollbar-thumb,
+[data-terrain] .it-place-rhythm.it-place-rhythm .sheet-modal .panel::-webkit-scrollbar-thumb {
+  background: var(--terrain-line-strong);
+  background-clip: content-box;
+}
+[data-terrain] .it-place-rhythm.it-place-rhythm .rhythm-scroll::-webkit-scrollbar-thumb:hover,
+[data-terrain] .it-place-rhythm.it-place-rhythm .sheet-modal .panel::-webkit-scrollbar-thumb:hover {
+  background: var(--terrain-faint);
+  background-clip: content-box;
 }

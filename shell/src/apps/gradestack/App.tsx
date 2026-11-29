@@ -5,6 +5,8 @@ import type { InitialEntry } from 'react-router-dom';
 import { Sidebar } from './components/Sidebar';
 import { MobileHeader } from './components/MobileHeader';
 import { Dashboard } from './pages/Dashboard';
+import { TakeTest } from './pages/TakeTest';
+import { MyResults } from './pages/MyResults';
 import { SheetBuilder } from './pages/SheetBuilder';
 import { ScanSheets } from './pages/ScanSheets';
 import { ScoreAnalytics } from './pages/ScoreAnalytics';
@@ -132,11 +134,13 @@ function AppLayout({ query }: { query: string }) {
 
   const getPageTitle = () => {
     switch (location.pathname) {
-      case '/': return 'Dashboard';
-      case '/builder': return 'Sheet Builder';
-      case '/scan': return 'Scan Sheets';
-      case '/analytics': return 'Score Analytics';
-      case '/history': return 'Test History';
+      case '/': return 'My Desk';
+      case '/take': return 'Take an Assessment';
+      case '/results': return 'My Results';
+      case '/builder': return 'Practice Sheet Builder';
+      case '/scan': return 'Grade My Sheet';
+      case '/analytics': return 'Assessment Insights';
+      case '/history': return 'Assessments';
       case '/settings': return 'Settings';
       default: return 'GradeStack';
     }
@@ -157,14 +161,16 @@ function AppLayout({ query }: { query: string }) {
                 compact
                 object="grid"
                 place="gradestack"
-                title="Assessments"
-                sub="Assessment builder, answer-sheet scanning, and score analytics."
+                title="Practice Desk"
+                sub="Take assessments, scan answer sheets, and review your misses."
                 className="mb-4"
               />
             </div>
           )}
           <Routes>
             <Route path="/" element={<Dashboard />} />
+            <Route path="/take" element={<TakeTest />} />
+            <Route path="/results" element={<MyResults />} />
             <Route path="/builder" element={<SheetBuilder />} />
             <Route path="/scan" element={<ScanSheets />} />
             <Route path="/analytics" element={<ScoreAnalytics />} />
@@ -183,7 +189,7 @@ function AppLayout({ query }: { query: string }) {
    query; p seeds the MemoryRouter's initial entry so it lands on the
    right page instead of the dashboard. Remaining params carry into the
    entry's search so in-page effects (?scanId review open) still fire. */
-const GRADESTACK_ROUTES = new Set(['dashboard', 'builder', 'scan', 'analytics', 'history', 'settings']);
+const GRADESTACK_ROUTES = new Set(['dashboard', 'take', 'results', 'builder', 'scan', 'analytics', 'history', 'settings']);
 
 export default function App({ query = '' }: { query?: string }) {
   const [initialEntry] = useState<InitialEntry>(() => {

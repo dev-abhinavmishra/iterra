@@ -128,6 +128,24 @@ test('manual chunk keys may change hashes while stable chunk names retain used f
   assert.equal(Object.keys(newPolicy.dynamicFeatures.tools.ink).some(key => key.includes('vendor-editor-new')), false);
 });
 
+test('same-named generated chunks use their source importers as stable feature identities', () => {
+  const make = suffix => {
+    const manifest = manifestFor(suffix);
+    manifest['src/apps/ink/components/RichEditor.tsx'].dynamicImports.push(`_index-first-${suffix}.js`);
+    manifest['src/apps/ink/components/PdfExport.tsx'].dynamicImports = [`_index-second-${suffix}.js`];
+    manifest[`_index-first-${suffix}.js`] = { name: 'index', file: `assets/index-first-${suffix}.js` };
+    manifest[`_index-second-${suffix}.js`] = { name: 'index', file: `assets/index-second-${suffix}.js` };
+    return buildPrecachePolicy(manifest).dynamicFeatures.tools.ink;
+  };
+  const before = make('old');
+  const after = make('new');
+  for (const key of ['chunk:index@src/apps/ink/components/RichEditor.tsx', 'chunk:index@src/apps/ink/components/PdfExport.tsx']) {
+    assert(before[key]);
+    assert(after[key]);
+    assert.notEqual(before[key].entry, after[key].entry);
+  }
+});
+
 test('build ID ignores manifest object and graph-array ordering but changes when outputs change', () => {
   const original = manifestFor('same');
   const reordered = Object.fromEntries(Object.entries(original).reverse().map(([key, record]) => [key, {

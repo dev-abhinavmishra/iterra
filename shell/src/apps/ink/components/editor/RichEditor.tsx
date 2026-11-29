@@ -15,8 +15,9 @@ import Highlight from '@tiptap/extension-highlight';
 import clsx from 'clsx';
 import {
   Bold, Italic, Strikethrough, Code, List, ListOrdered, Quote,
-  Heading1, Heading2, Highlighter, Underline as UnderlineIcon, Send,
+  Heading1, Heading2, Highlighter, Underline as UnderlineIcon, Send, Sparkles,
 } from 'lucide-react';
+import { runAiAction, type AiAction } from '../../../../ai';
 import { useStore } from '../../store';
 import { sanitizeDoc } from '../../lib/notes';
 import { InkBlot, PenNib } from '../../lib/ink';
@@ -265,6 +266,8 @@ export const RichEditor: React.FC<RichEditorProps> = ({
   const [suggest, setSuggest] = useState<SuggestUI | null>(null);
   const suggestRef = useRef<SuggestUI | null>(null);
   const [sendOpen, setSendOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiBusy, setAiBusy] = useState<AiAction | null>(null);
   const [deckDraft, setDeckDraft] = useState<{
     text: string; noteId: string; title: string; fullText: string; rev: number; course?: string; courseId?: string;
   } | null>(null);
@@ -424,6 +427,37 @@ export const RichEditor: React.FC<RichEditorProps> = ({
 
   if (!editor) return null;
 
+  /* AI pass over the selection — simplify rewrites in place; the rest land
+     as fresh paragraphs right after the selected text. */
+  const runAi = async (action: AiAction) => {
+    if (aiBusy) return;
+    const { from, to } = editor.state.selection;
+    const sel = editor.state.doc.textBetween(from, to, '\n').trim();
+    if (!sel) {
+      useStore.getState().setNotice({ message: 'Select some text first — the AI works on a selection' });
+      return;
+    }
+    setAiOpen(false);
+    setAiBusy(action);
+    const res = await runAiAction(action, sel);
+    setAiBusy(null);
+    if (res.error || !res.content) {
+      useStore.getState().setNotice({ message: res.error || 'The AI returned nothing usable.' });
+      return;
+    }
+    const blocks = res.content
+      .split(/\n+/)
+      .map(t => t.trim())
+      .filter(Boolean)
+      .map(t => ({ type: 'paragraph', content: [{ type: 'text', text: t }] }));
+    if (!blocks.length) return;
+    if (action === 'simplify') {
+      editor.chain().focus().deleteRange({ from, to }).insertContentAt(from, blocks).run();
+    } else {
+      editor.chain().focus().insertContentAt(to, blocks).run();
+    }
+  };
+
   return (
     <div className={clsx('relative', typewriter && 'typewriter')}>
       {editable && (
@@ -498,6 +532,37 @@ export const RichEditor: React.FC<RichEditorProps> = ({
               </span>
             </>
           )}
+          <span className="relative">
+            <Btn
+              active={aiOpen || aiBusy !== null}
+              onClick={() => { setSendOpen(false); setAiOpen(v => !v); }}
+              icon={Sparkles}
+              title={aiBusy ? `AI ${aiBusy}…` : 'AI — work on the selection'}
+            />
+            {aiOpen && (
+              <div
+                className="absolute top-full right-0 mt-2 w-44 py-1 bg-ink rounded-md shadow-pop border border-paper/10 z-[90]"
+                onMouseDown={e => e.preventDefault()}
+              >
+                <p className="px-3 pt-1.5 pb-1 font-mono text-2xs text-paper/40">ai · the selection</p>
+                {([
+                  { a: 'summarize' as AiAction, label: 'Summarize' },
+                  { a: 'simplify' as AiAction, label: 'Simplify' },
+                  { a: 'keypoints' as AiAction, label: 'Key points' },
+                  { a: 'expand' as AiAction, label: 'Expand' },
+                ]).map(t => (
+                  <button
+                    key={t.a}
+                    disabled={aiBusy !== null}
+                    onClick={() => void runAi(t.a)}
+                    className="w-full text-left px-3 py-1.5 font-serif text-[13px] text-paper/70 hover:text-paper hover:bg-paper/10 transition-colors disabled:opacity-50"
+                  >
+                    {aiBusy === t.a ? '…' : t.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </span>
         </BubbleMenu>
       )}
 

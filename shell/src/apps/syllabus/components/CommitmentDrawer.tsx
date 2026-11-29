@@ -61,6 +61,15 @@ export function CommitmentDrawer({ commitment, onClose }: { commitment: Commitme
     .filter(Boolean);
 
   const update = (patch: Partial<Commitment>) => s.updateCommitment(commitment.id, patch);
+  const updateHac = (patch: Partial<NonNullable<Commitment['hacGrade']>>) => {
+    if (!commitment.hacGrade) return;
+    const hac = { ...commitment.hacGrade, ...patch };
+    const factor = hac.assignmentWeight;
+    hac.weightedScore = factor === undefined ? undefined : hac.score * factor;
+    hac.weightedTotal = factor === undefined || hac.total === null ? undefined : hac.total * factor;
+    const percent = hac.total && hac.total > 0 ? hac.score / hac.total * 100 : undefined;
+    update({ hacGrade: hac, grade: percent !== undefined && percent <= 100 ? Math.round(percent * 100) / 100 : undefined });
+  };
 
   const runReversePlan = () => {
     const proposals = reversePlan(commitment, {
@@ -194,7 +203,7 @@ export function CommitmentDrawer({ commitment, onClose }: { commitment: Commitme
             <FInput
               type="date"
               value={dueDateISO(commitment.dueAt)}
-              onChange={(e) => e.target.value && update({ dueAt: isoAtTime(e.target.value, '23:59') })}
+              onChange={(e) => e.target.value && update({ dueAt: isoAtTime(e.target.value, '23:59'), ...(commitment.hacGrade ? { hacGrade: { ...commitment.hacGrade, due: e.target.value } } : {}) })}
             />
           </Field>
           <Field label="Weight">
@@ -216,17 +225,22 @@ export function CommitmentDrawer({ commitment, onClose }: { commitment: Commitme
               <option value="weekly">Weekly</option>
             </FSelect>
           </Field>
-          <Field label="Grade" hint="score of 100 — drives §1 scenarios">
-            <FInput
-              type="number"
-              min={0}
-              max={100}
-              value={commitment.grade ?? ''}
-              onChange={(e) => update({ grade: e.target.value === '' ? undefined : Math.min(100, Math.max(0, Number(e.target.value))) })}
-              placeholder="—"
-              className="mono"
-            />
-          </Field>
+          {commitment.hacGrade ? <>
+            <Field label="HAC score" hint="Points earned; extra credit is allowed">
+              <FInput type="number" min={0} step="any" value={commitment.hacGrade.score} onChange={e => { const value = Number(e.target.value); if (e.target.value !== '' && Number.isFinite(value) && value >= 0) updateHac({ score: value }); }} />
+            </Field>
+            <Field label="Possible points" hint="Leave blank for N/A">
+              <FInput type="number" min={0.01} step="any" value={commitment.hacGrade.total ?? ''} onChange={e => { const value = Number(e.target.value); if (e.target.value === '') updateHac({ total: null }); else if (Number.isFinite(value) && value > 0) updateHac({ total: value }); }} />
+            </Field>
+            <Field label="HAC assignment weight" hint="Blank assumes 1">
+              <FInput type="number" min={0} step="any" value={commitment.hacGrade.assignmentWeight ?? ''} onChange={e => { const value = Number(e.target.value); if (e.target.value === '') updateHac({ assignmentWeight: undefined }); else if (Number.isFinite(value) && value >= 0) updateHac({ assignmentWeight: value }); }} />
+            </Field>
+            <Field label="HAC category">
+              <FInput value={commitment.hacGrade.category} onChange={e => updateHac({ category: e.target.value })} />
+            </Field>
+          </> : <Field label="Grade" hint="score of 100 — drives §1 scenarios">
+            <FInput type="number" min={0} max={100} value={commitment.grade ?? ''} onChange={(e) => update({ grade: e.target.value === '' ? undefined : Math.min(100, Math.max(0, Number(e.target.value))) })} placeholder="—" className="mono" />
+          </Field>}
           <Field label="Estimated effort" hint={`${fmtMinutes(commitment.loggedMinutes)} logged`}>
             <FInput
               type="number"

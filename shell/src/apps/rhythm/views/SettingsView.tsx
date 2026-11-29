@@ -48,7 +48,7 @@ export function SettingsView() {
           <p className="text-[12.5px] text-ink-faint">None yet — patch the first channel.</p>
         )}
         {Object.values(s.routines).map((r) => (
-          <div key={r.id} className="chan flex items-center justify-between py-1.5 text-[13px]">
+          <div key={r.id} className="chan chan--accent flex items-center justify-between py-1.5 text-[13px]" style={{ ['--chan-rgb' as never]: `var(--acc-${r.accent}-rgb)` }}>
             <span className="flex items-center gap-2">
               <i className="inline-block h-3 w-3 rounded-full" style={{ background: `var(--color-acc-${r.accent})` }} />
               {r.name}

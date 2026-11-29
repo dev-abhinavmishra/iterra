@@ -492,7 +492,7 @@ export function SheetBuilder() {
             {includeStudentId && p === 0 && (
               <div className="border-2 border-[#14604A] rounded-sm w-[300px] h-[75px] p-3 flex flex-col justify-between shrink-0 relative">
                 <div className="flex items-end gap-2">
-                  <span className="font-bold text-[10px] text-[#14604A]">STUDENT NAME:</span>
+                  <span className="font-bold text-[10px] text-[#14604A]">NAME:</span>
                   <div className="flex-1 border-b border-gray-400"></div>
                 </div>
                 <div className="flex items-end gap-2">
@@ -552,7 +552,7 @@ export function SheetBuilder() {
             <div className="p-8 text-center border-b border-hairline">
               <BubbleMark size={9} className="text-mark mx-auto mb-5" />
               <h2 className="text-headline-md">Restore a sheet</h2>
-              <p className="text-pencil mt-2">Upload a GradeStack PDF to recover its layout — sections, formats, and student-ID block.</p>
+              <p className="text-pencil mt-2">Upload a GradeStack PDF to recover its layout — sections, formats, and name block.</p>
             </div>
 
             <div className="p-8">
@@ -595,8 +595,8 @@ export function SheetBuilder() {
       <section className="w-full md:w-80 lg:w-[360px] flex-shrink-0 bg-form border-r border-hairline overflow-y-auto p-6 flex flex-col gap-8 z-10 relative">
         <header className="flex justify-between items-start">
           <div>
-            <h2 className="text-headline-md" id="sheet-designer-title">Sheet Builder</h2>
-            <p className="text-sm text-pencil mt-0.5">Design the sheet your class will fill in.</p>
+            <h2 className="text-headline-md" id="sheet-designer-title">Practice Sheet Builder</h2>
+            <p className="text-sm text-pencil mt-0.5">Design the answer sheet you will practice on.</p>
           </div>
           {!editingTest && (
             <button
@@ -612,13 +612,13 @@ export function SheetBuilder() {
         </header>
 
         <div className="space-y-4">
-          <div className="ledger-label">Assessment Details</div>
+          <div className="ledger-label">Sheet Details</div>
           <div className="grid gap-4">
             <Field label="Test name">
               <Input
                 id="test-name" type="text"
                 value={testName}
-                placeholder="e.g. Quarter 1 final"
+                placeholder="e.g. Tonight's chemistry sprint"
                 onChange={(e) => setTestName(e.target.value)}
               />
             </Field>
@@ -729,7 +729,7 @@ export function SheetBuilder() {
           <Toggle
             checked={includeStudentId}
             onChange={setIncludeStudentId}
-            label="Student ID block"
+            label="Name & ID block"
             description="Name and date fields in the sheet header"
           />
           <Toggle
@@ -766,7 +766,7 @@ export function SheetBuilder() {
             title={cleanSections.length === 0 ? 'Every section is at 0 questions — nothing to file' : undefined}
             className="h-11"
           >
-            {editingTest ? 'Save changes' : 'Save assessment'}
+            {editingTest ? 'Save changes' : 'Save practice sheet'}
           </Button>
         </div>
       </section>

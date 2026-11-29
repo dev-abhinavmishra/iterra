@@ -22,6 +22,7 @@ import { sendTo } from '../hub';
 import { isDemoLoaded, seedDemoSemester } from '../integration/demo';
 import { readFollowUpTasks, saveFollowUpTask } from '../integration/identity';
 import { PlanFromToday } from '../integration/StudySessionPlan';
+import { AskIterra } from '../Ask';
 import { canDraftNoteDeck, openNoteDeckDraft } from '../integration/ModalsHost';
 import { studyCourses } from '../integration/studyPlan';
 import { todayISO } from '../apps/rhythm/lib/dates';
@@ -1068,6 +1069,10 @@ export function TodayWorkspace({
         {!focusLive && !proofSessionLive && (
           <PlanFromToday entities={entities} courseFilter={activeCourseFilter} onGo={onGo} />
         )}
+
+        {/* ── Ask iterra — the terrain's own assistant, grounded in the
+            shared doc index + canonical store ── */}
+        <AskIterra entities={entities} indexes={indexes} shared={shared} />
 
         {/* ── Pinned Shelf Strip (when items are pinned) ── */}
         {pins.length > 0 && (

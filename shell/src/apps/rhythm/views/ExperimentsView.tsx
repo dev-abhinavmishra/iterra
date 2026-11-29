@@ -12,7 +12,9 @@ import { addDaysISO, diffDaysISO, fmtDay, todayISO, weekStartISO } from '../lib/
 import { Field } from '../components/Field';
 import { Sheet } from '../components/Sheet';
 import { Lamp } from '../components/Lamp';
+import { Pad } from '../components/Pad';
 import { useMotionEnabled } from '../lib/motionPreference';
+import { cx } from '../lib/utils';
 
 export function ExperimentsView({ focusId }: { focusId?: string | null }) {
   const s = useRegister();
@@ -51,6 +53,11 @@ export function ExperimentsView({ focusId }: { focusId?: string | null }) {
 
       {experiments.length === 0 && (
         <div className="py-10 text-center">
+          <div className="mb-4 flex justify-center gap-1.5" aria-hidden="true">
+            {Array.from({ length: 7 }, (_, i) => (
+              <Pad key={i} state="future" size={22} />
+            ))}
+          </div>
           <p className="disp text-lg text-ink-soft">No experiments on file.</p>
           <p className="mt-1 text-sm text-ink-faint">
             When a routine feels off, test a change for two weeks instead of guessing.
@@ -78,12 +85,17 @@ export function ExperimentsView({ focusId }: { focusId?: string | null }) {
         <section aria-label="finished experiments">
           <div className="kicker mb-2">Filed</div>
           <div className="border-y border-rule">
-            {finished.map((e) => (
+            {finished.map((e) => {
+              const acc = s.routines[e.routineId]?.accent;
+              return (
               <div
                 key={e.id}
-                className="chan px-2 py-2.5"
+                className={cx('chan px-2 py-2.5', acc && 'chan--accent')}
                 data-experiment-id={e.id}
-                style={e.id === focusId ? { outline: '2px solid var(--color-indigo)', outlineOffset: '1px' } : undefined}
+                style={{
+                  ...(acc ? { ['--chan-rgb' as never]: `var(--acc-${acc}-rgb)` } : {}),
+                  ...(e.id === focusId ? { outline: '2px solid var(--color-indigo)', outlineOffset: '1px' } : {}),
+                }}
               >
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="disp text-[14px]">{s.routines[e.routineId]?.name ?? 'archived routine'}</span>
@@ -95,7 +107,8 @@ export function ExperimentsView({ focusId }: { focusId?: string | null }) {
                 <p className="text-[12px] text-ink-soft">change: {e.change}</p>
                 {e.outcome && <p className="mt-1 text-[12.5px]">outcome: {e.outcome}</p>}
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
@@ -181,6 +194,13 @@ function ExperimentCard({ experiment: e, focused, onResolve }: { experiment: Exp
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
+            {routine?.accent && (
+              <i
+                className="inline-block h-2.5 w-2.5 rounded-full"
+                style={{ background: `var(--color-acc-${routine.accent})`, boxShadow: `0 0 6px rgb(var(--acc-${routine.accent}-rgb) / 0.6)` }}
+                aria-hidden="true"
+              />
+            )}
             <span className="disp text-[15px]">{routine?.name ?? 'archived routine'}</span>
             <Lamp band="experimenting" />
           </div>

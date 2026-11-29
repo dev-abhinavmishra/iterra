@@ -120,3 +120,11 @@ describe('persistence', () => {
   });
 });
 
+
+ it('assigns a course and restores it with undo', () => {
+  const { ids } = board.addTasks([{ title: 'Read' }]);
+  board.setCourse(ids[0], { id: 'syllabus:course:1', name: 'English' });
+  expect(board.getState().days[todayKey()].tasks[ids[0]]).toMatchObject({ courseId: 'syllabus:course:1', course: 'English' });
+  board.undo();
+  expect(board.getState().days[todayKey()].tasks[ids[0]].courseId).toBeUndefined();
+});

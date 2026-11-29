@@ -555,3 +555,5 @@
   .bx-task, .bx-capture, .bx-block-title-btn { transition: none; }
   .bx-task.is-returned { animation: none; }
 }
+
+.bx-course-select { min-width: 0; max-width: 115px; padding: 4px; border: 1px solid var(--bx-line); border-radius: 4px; color: var(--bx-mute); background: var(--color-paper); font: 10px var(--font-sans); }

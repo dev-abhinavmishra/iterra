@@ -94,13 +94,18 @@ export function ReviewView({ openRoutine }: { openRoutine: (id: string) => void 
                 : `${card.hits} of ${card.scored} routines met their target · ${card.totalSessions} sessions${card.totalMinutes ? ` · ${fmtMinutes(card.totalMinutes)} actual` : ''}`}
             </span>
           </div>
+          {card.hitRate !== null && (
+            <div className="meter mb-3" style={{ color: card.hitRate >= 0.7 ? 'var(--color-ok)' : card.hitRate >= 0.4 ? 'var(--color-amber)' : 'var(--color-bad)' }} aria-hidden="true">
+              <i style={{ width: `${Math.round(card.hitRate * 100)}%` }} />
+            </div>
+          )}
           {card.weeks.map((w) => {
             const r = s.routines[w.routineId];
             if (!r) return null;
             const band = bandFor(r, s.entries, s.exceptions, s.experiments, today, s.settings.weekStartsOn);
             const unitLabel = r.measure === 'duration' ? 'min' : r.unit || r.measure;
             return (
-              <div key={w.routineId} className="chan flex items-center gap-3 py-2">
+              <div key={w.routineId} className="chan chan--accent flex items-center gap-3 py-2" style={{ ['--chan-rgb' as never]: `var(--acc-${r.accent}-rgb)` }}>
                 <Pad state={w.exempt ? 'exception' : w.hit ? 'full' : 'missed'} accent={r.accent} size={22} />
                 <div className="min-w-0 flex-1">
                   <button className="disp text-[14px] hover:underline" onClick={() => openRoutine(r.id)}>
@@ -196,7 +201,7 @@ export function ReviewView({ openRoutine }: { openRoutine: (id: string) => void 
             {weeksWithHistory.slice(0, 10).map((w) => (
               <button
                 key={w}
-                className={cx('chan flex w-full items-center justify-between px-2 py-2 text-left', w === weekStart && 'bg-black/5')}
+                className={cx('chan flex w-full items-center justify-between px-2 py-2 text-left', w === weekStart && 'bg-[rgb(var(--ink-rgb)/0.06)]')}
                 onClick={() => setWeekStart(w)}
               >
                 <span className="mono text-[11.5px]">week of {fmtWeekRange(w)}</span>

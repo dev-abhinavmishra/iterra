@@ -35,6 +35,7 @@ import {
 import {
   useWorkflowContext,
 } from './context';
+import { runAiAction, parseJsonArray } from '../ai';
 
 function useEscapeClose(open: boolean, onClose: () => void) {
   useEffect(() => {
@@ -149,6 +150,8 @@ export const CreateDeckModal: React.FC<CreateDeckModalProps> = ({
   const [cards, setCards] = useState<CandidateCard[]>([]);
   const [hiddenCards, setHiddenCards] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiNote, setAiNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [createdResult, setCreatedResult] = useState<{ deckId: string; deckRef: string; url: string; count: number } | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -177,6 +180,7 @@ export const CreateDeckModal: React.FC<CreateDeckModalProps> = ({
         ? extracted.slice(0, 12)
         : [{ id: 'cand-1', q: `${sourceTitle || 'Note'} — key concept`, a: (selectedText || '').trim(), ex: '' }],
     );
+    setAiNote(null);
     let active = true;
     void listAvailableCourses().then(list => { if (active) setCourses(list); }).catch(() => {});
     return () => { active = false; };
@@ -194,6 +198,43 @@ export const CreateDeckModal: React.FC<CreateDeckModalProps> = ({
 
   const addBlankCard = () => {
     setCards((prev) => [...prev, { id: `cand-${Date.now()}`, q: '', a: '', ex: '' }]);
+  };
+
+  /* AI drafting — the model reads the source and proposes real front/back
+     pairs; the user still reviews, edits, and saves. Falls back to the
+     deterministic extractor's result with an honest note on failure. */
+  const draftWithAI = async () => {
+    if (aiBusy) return;
+    const source = (selectedText || sourceFullText || '').trim();
+    if (!source) {
+      setAiNote('Nothing to draft from — select some text first.');
+      return;
+    }
+    setAiBusy(true);
+    setAiNote(null);
+    try {
+      const res = await runAiAction('flashcards', source);
+      if (res.error || !res.content) {
+        setAiNote(res.error || 'The AI returned nothing usable.');
+        return;
+      }
+      const drafted = parseJsonArray<{ front?: string; back?: string; note?: string }>(res.content)
+        .filter(c => c && typeof c.front === 'string' && typeof c.back === 'string' && c.front.trim() && c.back.trim())
+        .map((c, i) => ({
+          id: `ai-${Date.now()}-${i}`,
+          q: String(c.front).trim(),
+          a: String(c.back).trim(),
+          ex: typeof c.note === 'string' && c.note.trim() ? c.note.trim() : undefined,
+        }));
+      if (!drafted.length) {
+        setAiNote('The AI answer didn’t parse into cards — try again or edit by hand.');
+        return;
+      }
+      setCards(drafted);
+      setAiNote(`Drafted ${drafted.length} card${drafted.length === 1 ? '' : 's'} with AI — review before saving.`);
+    } finally {
+      setAiBusy(false);
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -384,15 +425,31 @@ export const CreateDeckModal: React.FC<CreateDeckModalProps> = ({
                 <span className="text-xs font-semibold text-[var(--color-ink)]">
                   Cards ({cards.length})
                 </span>
-                <button
-                  type="button"
-                  onClick={addBlankCard}
-                  className="rounded border border-[var(--color-line)] bg-[var(--color-sheet)] px-2.5 py-1 text-xs font-medium text-[var(--color-mute)] hover:bg-[var(--color-sheet-hover)]"
-                >
-                  + Add card
-                </button>
+                <span className="flex items-center gap-2">
+                  {(selectedText || sourceFullText || '').trim() && (
+                    <button
+                      type="button"
+                      onClick={() => void draftWithAI()}
+                      disabled={aiBusy || saving}
+                      className="rounded border border-[var(--color-accent)]/50 bg-[var(--color-accent-soft)] px-2.5 py-1 text-xs font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent)] hover:text-[var(--color-accent-fg)] disabled:opacity-50"
+                      title="Have the AI read the source and draft front/back cards"
+                    >
+                      {aiBusy ? 'Drafting…' : 'Draft with AI'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={addBlankCard}
+                    className="rounded border border-[var(--color-line)] bg-[var(--color-sheet)] px-2.5 py-1 text-xs font-medium text-[var(--color-mute)] hover:bg-[var(--color-sheet-hover)]"
+                  >
+                    + Add card
+                  </button>
+                </span>
               </div>
-              {hiddenCards > 0 && <p className="mb-2 text-xs text-[var(--color-mute)]">Showing the first 12 suggestions. Add more cards if you need them.</p>}
+              {hiddenCards > 0 && !aiNote && <p className="mb-2 text-xs text-[var(--color-mute)]">Showing the first 12 suggestions. Add more cards if you need them.</p>}
+              {aiNote && (
+                <p className="mb-2 text-xs text-[var(--color-accent)]" role="status">{aiNote}</p>
+              )}
               <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                 {cards.map((c, idx) => (
                   <div

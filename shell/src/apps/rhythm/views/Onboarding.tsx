@@ -13,11 +13,11 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
     <div className="mx-auto max-w-lg py-6">
       <div className="mb-6 text-center">
         <div className="mb-3 flex justify-center gap-1.5" aria-hidden="true">
-          <Pad state="full" size={22} />
-          <Pad state="minimum" size={22} />
-          <Pad state="partial" size={22} />
-          <Pad state="missed" size={22} />
-          <Pad state="exception" size={22} />
+          <span className="pad-intro inline-flex" style={{ animationDelay: '0ms' }}><Pad state="full" size={22} /></span>
+          <span className="pad-intro inline-flex" style={{ animationDelay: '110ms' }}><Pad state="minimum" size={22} /></span>
+          <span className="pad-intro inline-flex" style={{ animationDelay: '220ms' }}><Pad state="partial" size={22} /></span>
+          <span className="pad-intro inline-flex" style={{ animationDelay: '330ms' }}><Pad state="missed" size={22} /></span>
+          <span className="pad-intro inline-flex" style={{ animationDelay: '440ms' }}><Pad state="exception" size={22} /></span>
         </div>
         <div className="kicker mb-1">Rhythm — the weekly sequencer</div>
         <h1 className="disp text-[26px] leading-tight">Power it up</h1>
@@ -28,7 +28,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         </p>
       </div>
 
-      <div className="panel p-5">
+      <div className="panel panel--in p-5">
         <div className="kicker mb-3">{count === 0 ? 'Patch the first channel' : `Channel ${count + 1}`}</div>
         <RoutineForm submitLabel={count === 0 ? 'Patch it in' : 'Patch another'} onDone={onDone} autofocusName />
       </div>

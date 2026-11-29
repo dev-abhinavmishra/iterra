@@ -11,27 +11,29 @@ import {
   addDaysISO,
   diffDaysISO,
   todayISO,
-  weekStartISO,
   isoAtTime,
   dueDateISO,
   cn,
 } from '../lib/utils';
 import { remainingMinutes, atRisk } from '../lib/schedule';
-import type { Course, CourseColor, Term } from '../lib/types';
+import type { Course, CourseColor, ISODate, Term } from '../lib/types';
 import { ImportSheet } from '../components/ImportSheet';
+import { MonthCalendar } from '../components/MonthCalendar';
 import { Archive, ArchiveRestore, FileDown, Plus, BookOpen } from 'lucide-react';
 
 /**
- * Semester folio — the term's course ledger, workload-by-week density strip,
+ * Semester folio — the term's course ledger, monthly schedule,
  * and per-course dossier cards. Add/archive courses and file new commitments
  * here.
  */
 export function SemesterView({
   onOpenCourse,
   onInspect,
+  today,
 }: {
   onOpenCourse: (id: string) => void;
   onInspect: (id: string) => void;
+  today: ISODate;
 }) {
   const s = useFolio();
   const term = useFolio(selectActiveTerm);
@@ -48,29 +50,6 @@ export function SemesterView({
 
   const active = courses.filter((c) => !c.archived);
   const archived = courses.filter((c) => c.archived);
-
-  // ── workload by week: due-commitment count + remaining minutes per week ──
-  const weeks = useMemo(() => {
-    if (!term) return [];
-    const start = weekStartISO(term.startDate, s.settings.weekStartsOn);
-    const out: { week: string; due: number; mins: number; past: boolean }[] = [];
-    const open = Object.values(s.commitments).filter(
-      (c) => c.status === 'open' && courses.some((co) => co.id === c.courseId),
-    );
-    for (let w = start; w <= term.endDate && out.length < 24; w = addDaysISO(w, 7)) {
-      const wEnd = addDaysISO(w, 7);
-      const inWeek = open.filter((c) => dueDateISO(c.dueAt) >= w && dueDateISO(c.dueAt) < wEnd);
-      out.push({
-        week: w,
-        due: inWeek.length,
-        mins: inWeek.reduce((sum, c) => sum + remainingMinutes(c), 0),
-        past: wEnd < todayISO(),
-      });
-    }
-    return out;
-  }, [term, s.commitments, s.settings.weekStartsOn, courses]);
-
-  const maxMins = Math.max(60, ...weeks.map((w) => w.mins));
 
   return (
     <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6">
@@ -141,31 +120,7 @@ export function SemesterView({
         )}
       </section>
 
-      {/* workload strip — deadline density across the term */}
-      {weeks.length > 0 && (
-        <section aria-label="Workload by week" className="mb-8">
-          <div className="hrule kicker mb-3">DEADLINE DENSITY BY WEEK</div>
-          <div className="flex items-end gap-[3px] h-20" role="img" aria-label="Bar chart of remaining effort per week">
-            {weeks.map((w) => {
-              const isCur = todayISO() >= w.week && todayISO() < addDaysISO(w.week, 7);
-              return (
-                <div key={w.week} className="flex-1 flex flex-col items-center gap-1 min-w-0" title={`Week of ${stampDate(w.week)} — ${w.due} due, ${fmtMinutes(w.mins)} remaining`}>
-                  <div
-                    className={cn(
-                      'w-full rounded-t-[2px] transition-all',
-                      w.past ? 'bg-[rgb(var(--ink-rgb)/0.12)]' : isCur ? 'bg-[rgb(var(--ink-rgb)/0.62)]' : 'bg-[rgb(var(--ink-rgb)/0.3)]',
-                    )}
-                    style={{ height: `${Math.max(3, (w.mins / maxMins) * 52)}px` }}
-                  />
-                  <span className={cn('mono text-[8.5px] truncate', isCur ? 'text-[color:var(--color-ink)] font-semibold' : 'text-[color:var(--color-ink-faint)]')}>
-                    {stampDate(w.week).replace(' ', '/')}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      {term && <SemesterMonth key={term.id} term={term} today={today} onInspect={onInspect} />}
 
       {/* course ledger */}
       <section aria-label="Courses">
@@ -221,6 +176,11 @@ export function SemesterView({
       </section>
     </div>
   );
+}
+
+function SemesterMonth({ term, today, onInspect }: { term: Term; today: ISODate; onInspect: (id: string) => void }) {
+  const [anchor, setAnchor] = useState(today >= term.startDate && today <= term.endDate ? today : term.startDate);
+  return <div className="mb-8"><MonthCalendar anchor={anchor} onAnchorChange={setAnchor} today={today} onInspect={onInspect} navigation /></div>;
 }
 
 function NewCourseForm({ onDone }: { onDone: () => void }) {

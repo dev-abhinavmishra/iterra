@@ -59,7 +59,7 @@ export function Settings() {
     setRegrading(true);
     await regradeAll();
     setRegrading(false);
-    flash('Scale saved — every stored sheet re-graded.');
+    flash('Scale saved — every stored attempt re-graded.');
   };
 
   const handleImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -70,7 +70,7 @@ export function Settings() {
       const text = await file.text();
       const n = importData(text);
       flash(n === 0
-        ? 'Nothing new in that file — every record is already on the register.'
+        ? 'Nothing new in that file — every record is already on the desk.'
         : `Imported ${n} new item${n === 1 ? '' : 's'}.`);
     } catch {
       flash("That file isn't a GradeStack backup.");
@@ -186,10 +186,10 @@ export function Settings() {
               setRegrading(true);
               await regradeAll();
               setRegrading(false);
-              flash(v ? 'Partial credit on — every stored sheet re-graded.' : 'Partial credit off — every stored sheet re-graded.');
+              flash(v ? 'Partial credit on — every stored attempt re-graded.' : 'Partial credit off — every stored attempt re-graded.');
             }}
             label="Partial credit on multi-mark questions"
-            description="A 'mark all that apply' answer scores the fraction of correct options chosen. Toggling re-grades stored sheets."
+            description="A 'mark all that apply' answer scores the fraction of correct options chosen. Toggling re-grades stored attempts."
           />
         </div>
         <div className="flex justify-end gap-3 mt-4">
@@ -198,9 +198,9 @@ export function Settings() {
             icon="restart_alt"
             disabled={regrading || scans.length === 0}
             className="h-10"
-            onClick={async () => { setRegrading(true); await regradeAll(); setRegrading(false); flash('Every stored sheet re-graded with the current rules.'); }}
+            onClick={async () => { setRegrading(true); await regradeAll(); setRegrading(false); flash('Every stored attempt re-graded with the current rules.'); }}
           >
-            Re-grade all sheets
+            Re-grade all attempts
           </Button>
           <Button variant="solid" onClick={() => void saveScale()} disabled={!scaleDirty || regrading} className="h-10 px-6">
             {regrading ? 'Re-grading…' : 'Save scale + re-grade all'}
@@ -242,7 +242,7 @@ export function Settings() {
       <section className="doc p-6 mb-6">
         <h2 className="font-display text-lg font-semibold mb-1">Your Data</h2>
         <p className="text-sm text-pencil mb-5">
-          {tests.length} assessment{tests.length === 1 ? '' : 's'} · {scans.length} sheet{scans.length === 1 ? '' : 's'} in this register.
+          {tests.length} practice sheet{tests.length === 1 ? '' : 's'} · {scans.length} attempt{scans.length === 1 ? '' : 's'} on this desk.
         </p>
         <div className="flex flex-wrap gap-3">
           <Button
@@ -256,7 +256,7 @@ export function Settings() {
           </Button>
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => void handleImport(e)} />
         </div>
-        <p className="text-xs text-faint mt-3">Backups include settings and all register data — sheet photos are left out to keep files small.</p>
+        <p className="text-xs text-faint mt-3">Backups include settings and all saved data — sheet photos are left out to keep files small.</p>
       </section>
 
       {/* Sync */}
@@ -279,7 +279,7 @@ export function Settings() {
           ) : (
             <div className="mt-3">
               <div className="flex items-center justify-between">
-                <p className="text-sm text-pencil">Sign in to keep the register in sync across devices.</p>
+                <p className="text-sm text-pencil">Sign in to keep your practice sheets and attempts in sync across devices.</p>
                 <Button variant="outline" icon="login" onClick={() => void handleSignIn()} className="h-10 shrink-0">Sign in with Google</Button>
               </div>
               {signInError && (
@@ -298,7 +298,7 @@ export function Settings() {
       {/* Danger */}
       <section className="doc p-6 border-red/25">
         <h2 className="font-display text-lg font-semibold text-red mb-1">Factory reset</h2>
-        <p className="text-sm text-pencil mb-4">Wipes every assessment, every graded sheet, and all settings — local and (if signed in) synced.</p>
+        <p className="text-sm text-pencil mb-4">Wipes every assessment, every attempt, and all settings — local and (if signed in) synced.</p>
         {confirmReset ? (
           <div className="flex items-center gap-3">
             <Button variant="danger" icon="delete_forever" onClick={() => void handleReset()} className="h-10">Yes, wipe everything</Button>

@@ -160,6 +160,25 @@ export function buildPrecachePolicy(manifest) {
     const features = {};
     const pending = dynamicEntriesIn(startKeys);
     const visited = new Set();
+    // Generated chunks can share generic names such as "index". Their
+    // source-backed importers distinguish them without depending on hashes.
+    const chunkNames = new Map();
+    for (const [key, record] of Object.entries(manifest)) {
+      const id = logicalModuleId(key, record);
+      if (id?.startsWith('chunk:')) chunkNames.set(id, (chunkNames.get(id) || 0) + 1);
+    }
+    function sourceImporters(target, seen = new Set()) {
+      if (seen.has(target)) return [];
+      seen.add(target);
+      const sources = new Set();
+      for (const [key, record] of Object.entries(manifest)) {
+        if (!(record.dynamicImports || []).includes(target)) continue;
+        const identity = logicalModuleId(key, record);
+        if (identity?.startsWith('src/')) sources.add(identity);
+        else for (const ancestor of sourceImporters(key, seen)) sources.add(ancestor);
+      }
+      return sorted(sources);
+    }
     while (pending.length) {
       const featureKey = pending.shift();
       if (visited.has(featureKey)) continue;
@@ -169,7 +188,11 @@ export function buildPrecachePolicy(manifest) {
       if (toolIdForEntry(featureKey)) continue;
 
       const closure = staticClosure(featureKey);
-      const sourceId = logicalModuleId(featureKey, manifest[featureKey]);
+      let sourceId = logicalModuleId(featureKey, manifest[featureKey]);
+      if (sourceId?.startsWith('chunk:') && chunkNames.get(sourceId) > 1) {
+        const importers = sourceImporters(featureKey);
+        sourceId = importers.length ? `${sourceId}@${importers.join('+')}` : null;
+      }
       const featureId = sourceId || `unmapped:${normalizedSourceKey(featureKey)}`;
       const feature = {
         sourceKey: normalizedSourceKey(featureKey),

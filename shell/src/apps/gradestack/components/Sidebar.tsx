@@ -10,11 +10,13 @@ import { isIntegrated } from '../../theme';
 /* settings live in the terrain's central surface when integrated — the
    /settings route still deep-links via #/p/gradestack?p=settings */
 const navItems = [
-  { path: '/', icon: 'home', label: 'Dashboard' },
-  { path: '/builder', icon: 'edit_note', label: 'Sheet Builder' },
-  { path: '/scan', icon: 'document_scanner', label: 'Scan Sheets' },
-  { path: '/history', icon: 'library_books', label: 'Test History' },
-  { path: '/analytics', icon: 'monitoring', label: 'Score Analytics' },
+  { path: '/', icon: 'home', label: 'My Desk' },
+  { path: '/take', icon: 'quiz', label: 'Take Test' },
+  { path: '/results', icon: 'fact_check', label: 'My Results' },
+  { path: '/builder', icon: 'edit_note', label: 'Practice Sheets' },
+  { path: '/scan', icon: 'document_scanner', label: 'Grade My Sheet' },
+  { path: '/history', icon: 'library_books', label: 'Assessments' },
+  { path: '/analytics', icon: 'monitoring', label: 'Assessment Insights' },
   ...(isIntegrated() ? [] : [{ path: '/settings', icon: 'tune', label: 'Settings' }]),
 ];
 
@@ -62,7 +64,7 @@ export function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
                     className="flex flex-col"
                   >
                     <span className="font-display text-[22px] font-bold leading-none text-ink">GradeStack</span>
-                    <span className="text-[11px] text-pencil leading-tight mt-0.5">Bubble sheet grading</span>
+                    <span className="text-[11px] text-pencil leading-tight mt-0.5">Practice + self-grading</span>
                     {activeCourse && (
                       <span className="text-[10px] text-mark-deep font-semibold leading-tight mt-1 tracking-wide" title="Course shared from Syllabus">
                         course {activeCourse.code}
@@ -103,10 +105,10 @@ export function Sidebar({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
             to="/builder"
             onClick={onClose}
             className={`w-full bg-mark text-on-mark py-2.5 rounded-md mb-6 hover:bg-mark-deep transition-colors flex items-center ${isCollapsed ? 'justify-center px-0' : 'justify-center gap-2 px-4'}`}
-            title="New assessment"
+            title="New practice sheet"
           >
             <Icon name="add" size={18} />
-            {!isCollapsed && <span className="whitespace-nowrap font-semibold text-sm">New assessment</span>}
+            {!isCollapsed && <span className="whitespace-nowrap font-semibold text-sm">New practice sheet</span>}
           </Link>
         </div>
 

@@ -125,8 +125,11 @@ Also honored:
   insights|web|trash`); `?p=daily` or `?p=today` → ensure today's journal
   note and open it (an action, not a route — Today is a page within the
   desk, not a separate view)
-- **gradestack**: `?assessment=<id>` → open that test's detail (history/analytics);
-  `?p=<route>` → navigate the book (`builder|scan|analytics|history|settings`),
+- **gradestack**: `?assessment=<id>` → open that test's analytics;
+  `?assessment=<id>&review=1[&reviewScan=<id>]` → same, with the review
+  planner open (a named `reviewScan` resolves across the assessment's
+  attempts — record links are never hidden by the student filter);
+  `?p=<route>` → navigate the book (`take|results|builder|scan|analytics|history|settings`),
   remaining params carry into the page's own query
 - **proof**: `?problem=<id>` → open problem in the desk; `?p=<view>` →
   open a tab directly (`library|session|ledger|progress|import|settings`)
@@ -149,8 +152,11 @@ Also honored:
   (`iterra:toast`); `?p=<view>` → open a tab directly
   (`today|semester|calendar|review`)
 - **gradestack**: `?scanId=<id>` → open that sheet's review modal
-  (one-shot, strips; `testId` stays as the working filter). Dead
-  `assessment`/`scanId` ids strip and toast via `iterra:toast` — every
+  (one-shot, strips; `testId` stays as the working filter). Like
+  `reviewScan`, the named sheet resolves across the assessment's
+  attempts even when the mark-book identity wouldn't list it — the
+  student filter scopes queues and lists, never a record a link names.
+  Dead `assessment`/`scanId` ids strip and toast via `iterra:toast` — every
   app's link surface now answers dead ends aloud (rhythm toasts a missing
   `?routine=` name, proof toasts missing `?problem=`/`?attempt=` ids,
   ink restores a trashed note or notices a deleted one).

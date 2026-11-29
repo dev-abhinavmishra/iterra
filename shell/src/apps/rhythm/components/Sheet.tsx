@@ -68,7 +68,7 @@ export function Sheet({
             <button
               onClick={onClose}
               aria-label="Close"
-              className="rounded p-1 text-ink-soft hover:bg-white/5 hover:text-ink"
+              className="rounded p-1 text-ink-soft transition-colors hover:bg-[rgb(var(--ink-rgb)/0.08)] hover:text-ink"
             >
               <X size={16} />
             </button>

@@ -15,18 +15,19 @@ import {
 import { courseColorVar } from '../lib/colors';
 import type { ISODate } from '../lib/types';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { MonthCalendar } from '../components/MonthCalendar';
 
 type CalMode = 'week' | 'month' | 'agenda';
 
 /**
  * Calendar — the temporal map. Week shows booked slips per day; month shows
- * deadline density; agenda is the narrow-screen list. Blocks can be moved by
+ * deadlines and study blocks; agenda is the narrow-screen list. Blocks can be moved by
  * drag or keyboard (select a slip, arrows move it).
  */
 export function CalendarView({ onInspect, today }: { onInspect: (id: string) => void; today: ISODate }) {
   const s = useFolio();
   const courses = useFolio(useShallow(selectTermCourses));
-  const [mode, setMode] = useState<CalMode>('week');
+  const [mode, setMode] = useState<CalMode>('month');
   const [anchor, setAnchor] = useState<ISODate>(today);
   const [moveBlockId, setMoveBlockId] = useState<string | null>(null);
 
@@ -62,7 +63,6 @@ export function CalendarView({ onInspect, today }: { onInspect: (id: string) => 
   const weekStart = weekStartISO(anchor, s.settings.weekStartsOn);
   const weekDays = Array.from({ length: 7 }, (_, i) => addDaysISO(weekStart, i));
 
-  const monthAnchor = anchor.slice(0, 8) + '01';
   /* month mode steps whole calendar months — ±30 days can skip a month
      entirely (Jan 31 + 30d lands in March) */
   const stepAnchor = (dir: 1 | -1): ISODate => {
@@ -70,9 +70,6 @@ export function CalendarView({ onInspect, today }: { onInspect: (id: string) => 
     const [y, m] = anchor.split('-').map(Number);
     return new Date(Date.UTC(y, m - 1 + dir, 1)).toISOString().slice(0, 10) as ISODate;
   };
-  const monthStart = weekStartISO(monthAnchor, s.settings.weekStartsOn);
-  const monthDays = Array.from({ length: 42 }, (_, i) => addDaysISO(monthStart, i));
-  const inMonth = (d: ISODate) => d.slice(5, 7) === anchor.slice(5, 7);
 
   const moveBlockTo = (blockId: string, date: ISODate) => {
     s.rescheduleBlock(blockId, date);
@@ -106,13 +103,13 @@ export function CalendarView({ onInspect, today }: { onInspect: (id: string) => 
               </button>
             ))}
           </div>
-          <button className="xbtn" onClick={() => setAnchor(stepAnchor(-1))} aria-label="Previous">
+          <button className="xbtn" onClick={() => setAnchor(stepAnchor(-1))} aria-label={`Previous ${mode === 'month' ? 'month' : 'week'}`}>
             <ChevronLeft size={16} />
           </button>
           <button className="btn btn--ghost !py-1 !px-2.5 mono" onClick={() => setAnchor(today)}>
             now
           </button>
-          <button className="xbtn" onClick={() => setAnchor(stepAnchor(1))} aria-label="Next">
+          <button className="xbtn" onClick={() => setAnchor(stepAnchor(1))} aria-label={`Next ${mode === 'month' ? 'month' : 'week'}`}>
             <ChevronRight size={16} />
           </button>
         </div>
@@ -244,52 +241,7 @@ export function CalendarView({ onInspect, today }: { onInspect: (id: string) => 
         </div>
       )}
 
-      {/* ── month view — deadline density ── */}
-      {mode === 'month' && (
-        <div className="grid grid-cols-7 gap-1" role="grid" aria-label="Month">
-          {['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map((d) => (
-            <div key={d} className="kicker !text-[9px] text-center py-1">{d}</div>
-          ))}
-          {monthDays.map((d) => {
-            const dues = dueByDate.get(d) ?? [];
-            const dayBlocks = blocksByDate.get(d) ?? [];
-            const dense = dues.length + dayBlocks.length;
-            return (
-              <button
-                key={d}
-                onClick={() => { setAnchor(d); setMode('week'); }}
-                className={cn(
-                  'cal-cell rounded-[3px] min-h-[74px] p-1.5 text-left align-top',
-                  d === today && 'cal-today',
-                  !inMonth(d) && 'opacity-40',
-                )}
-              >
-                <span className={cn('mono text-[9.5px]', d === today ? 'font-bold' : 'text-[color:var(--color-ink-faint)]')}>
-                  {stampDate(d)}
-                </span>
-                {dense > 0 && (
-                  <div className="mt-1 space-y-0.5">
-                    {dues.slice(0, 2).map((dd) => {
-                      const c = commitments[dd.id];
-                      const course = c ? courseById[c.courseId] : undefined;
-                      return (
-                        <div key={dd.id} className="flex items-center gap-1">
-                          <span className="w-[6px] h-[6px] rounded-[1px] shrink-0" style={{ background: dd.late ? 'var(--color-late)' : course ? courseColorVar(course.color) : 'var(--color-rule-dark)' }} />
-                          <span className={cn('slab text-[9.5px] truncate', dd.late && 'text-[color:var(--color-late)]')}>{dd.title}</span>
-                        </div>
-                      );
-                    })}
-                    {dayBlocks.length > 0 && (
-                      <span className="mono text-[8.5px] text-[color:var(--color-ink-faint)]">{dayBlocks.length} slip{dayBlocks.length === 1 ? '' : 's'}</span>
-                    )}
-                    {dues.length > 2 && <span className="mono text-[8.5px] text-[color:var(--color-ink-faint)]">+{dues.length - 2} due</span>}
-                  </div>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {mode === 'month' && <MonthCalendar anchor={anchor} onAnchorChange={setAnchor} onInspect={onInspect} today={today} onDaySelect={moveBlockId ? (date) => moveBlockTo(moveBlockId, date) : undefined} />}
 
       {/* ── agenda — narrow screens ── */}
       {mode === 'agenda' && (

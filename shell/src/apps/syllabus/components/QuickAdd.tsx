@@ -3,7 +3,8 @@ import { useFolio } from '../store';
 import type { Course, CommitmentType } from '../lib/types';
 import { fmtMinutes, isoAtTime, stampDate, todayISO, modalOpen } from '../lib/utils';
 import { placeActive } from '../../active';
-import { CornerDownLeft } from 'lucide-react';
+import { CornerDownLeft, Sparkles } from 'lucide-react';
+import { runAiAction } from '../../../ai';
 
 /**
  * Quick intake — one line files a commitment without leaving the keyboard.
@@ -15,6 +16,7 @@ export function QuickAdd({ courses, autoFocusKey }: { courses: Course[]; autoFoc
   const [value, setValue] = useState('');
   const [flash, setFlash] = useState('');
   const [open, setOpen] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -36,6 +38,63 @@ export function QuickAdd({ courses, autoFocusKey }: { courses: Course[]; autoFoc
   }, [autoFocusKey]);
 
   const parsed = useMemo(() => parseQuick(value, courses), [value, courses]);
+
+  /* ✦ — the AI reads the loose sentence and rewrites it as this strip's own
+     grammar, so the usual parsed-preview line shows exactly what will file.
+     The human still presses Enter; nothing is committed by the model. */
+  const aiFill = async () => {
+    const raw = value.trim();
+    if (!raw || aiBusy) return;
+    setAiBusy(true);
+    setFlash('');
+    try {
+      const courseList = courses.map((c) => `${c.code} — ${c.name}`).join('; ');
+      const res = await runAiAction(
+        'commitment',
+        raw,
+        courseList ? `Courses on file: ${courseList}` : undefined,
+      );
+      if (res.error || !res.content) {
+        setFlash(res.error || 'The AI returned nothing usable — try the grammar instead.');
+        setTimeout(() => setFlash(''), 4000);
+        return;
+      }
+      const cleaned = res.content.replace(/```(?:json)?/g, '').trim();
+      const m = cleaned.match(/\{[\s\S]*\}/);
+      let obj: any = null;
+      try { obj = m ? JSON.parse(m[0]) : null; } catch { /* falls through to the empty-title guard */ }
+      const title = typeof obj?.title === 'string' ? obj.title.trim() : '';
+      if (!title) {
+        setFlash('The AI couldn’t parse that — try “title @course #type due: ~min”.');
+        setTimeout(() => setFlash(''), 4000);
+        return;
+      }
+      const known: CommitmentType[] = ['assignment', 'exam', 'quiz', 'reading', 'project', 'lab', 'custom'];
+      const type = known.includes(obj.type) ? (obj.type as CommitmentType) : 'assignment';
+      let courseHit: Course | undefined;
+      const cname = typeof obj.course === 'string' ? obj.course.trim().toLowerCase() : '';
+      if (cname) {
+        courseHit =
+          courses.find((c) => c.code.toLowerCase() === cname || c.name.toLowerCase() === cname) ??
+          courses.find((c) => c.code.toLowerCase().includes(cname) || c.name.toLowerCase().includes(cname));
+      }
+      const due =
+        typeof obj.due === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obj.due) && isRealDate(obj.due)
+          ? obj.due
+          : undefined;
+      const minutes = Math.min(2400, Math.max(15, Math.round(Number(obj.minutes) || 60)));
+      const parts = [title];
+      if (courseHit) parts.push(`@${courseHit.code.replace(/[^A-Za-z0-9]/g, '')}`);
+      if (type !== 'assignment') parts.push(`#${type}`);
+      if (due) parts.push(`due:${due}`);
+      parts.push(`~${minutes}m`);
+      setValue(parts.join(' '));
+      setFlash('AI parsed it — check the line, then press Enter to file.');
+      setTimeout(() => setFlash(''), 5000);
+    } finally {
+      setAiBusy(false);
+    }
+  };
 
   const parse = () => {
     const p = parseQuick(value, courses);
@@ -102,6 +161,16 @@ export function QuickAdd({ courses, autoFocusKey }: { courses: Course[]; autoFoc
           className="min-w-0 flex-1 bg-transparent outline-none text-[14px] placeholder:text-[color:var(--color-ink-faint)]"
           aria-label="Coursework or exam title and course"
         />
+        <button
+          className="xbtn"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => void aiFill()}
+          disabled={aiBusy || !value.trim()}
+          title="Let the AI read this and fill in the grammar — you still press Enter to file"
+          aria-label="Parse with AI"
+        >
+          <Sparkles size={15} className={aiBusy ? 'animate-pulse' : ''} />
+        </button>
         <button className="xbtn" onMouseDown={(e) => e.preventDefault()} onClick={parse} title="Add this commitment" aria-label="Add commitment">
           <CornerDownLeft size={15} />
         </button>

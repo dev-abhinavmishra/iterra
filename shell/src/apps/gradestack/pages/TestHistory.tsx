@@ -33,8 +33,8 @@ export function TestHistory() {
   return (
     <div className="p-6 lg:p-10 max-w-7xl mx-auto w-full flex-1">
       <PageHeader
-        title="Assessment Register"
-        description={`${tests.length} assessment${tests.length === 1 ? '' : 's'} on file`}
+        title="Assessments"
+        description={`${tests.length} practice sheet${tests.length === 1 ? '' : 's'} on file`}
       >
         <select
           value={sortBy}
@@ -46,7 +46,7 @@ export function TestHistory() {
         </select>
         <Link to="/builder" className="inline-flex items-center gap-2 bg-mark text-on-mark font-semibold text-sm px-5 h-10 rounded-md hover:bg-mark-deep transition-colors">
           <Icon name="add" size={18} />
-          New assessment
+          New practice sheet
         </Link>
       </PageHeader>
 
@@ -57,7 +57,7 @@ export function TestHistory() {
               <tr className="border-b border-hairline text-pencil bg-surface-container-low">
                 <th className="ledger-label py-3 px-6 font-semibold">Assessment</th>
                 <th className="ledger-label py-3 px-4 font-semibold">Format</th>
-                <th className="ledger-label py-3 px-4 font-semibold">Sheets</th>
+                <th className="ledger-label py-3 px-4 font-semibold">Attempts</th>
                 <th className="ledger-label py-3 px-4 font-semibold">Created</th>
                 <th className="ledger-label py-3 px-6 font-semibold text-right">Actions</th>
               </tr>
@@ -68,12 +68,12 @@ export function TestHistory() {
                   <td colSpan={5} className="py-20">
                     <EmptyState
                       icon="library_books"
-                      title="The register is empty"
-                      body="Create an assessment in the builder — then print it, scan it, and grade it here."
+                      title="No assessments yet"
+                      body="Build a practice sheet, mark the key, then take it digitally or scan the finished PDF."
                     >
                       <Link to="/builder" className="inline-flex items-center gap-2 px-6 py-2.5 bg-mark text-on-mark rounded-md font-semibold text-sm hover:bg-mark-deep transition-colors">
                         <Icon name="add" size={18} />
-                        Open the builder
+                        Open practice builder
                       </Link>
                     </EmptyState>
                   </td>
@@ -114,6 +114,13 @@ export function TestHistory() {
                     </td>
                     <td className="py-4 px-6 text-right">
                       <div className="flex items-center justify-end gap-1">
+                        <button
+                          onClick={(e) => { e.stopPropagation(); navigate(`/take?testId=${t.id}`); }}
+                          className="text-faint hover:text-mark p-2 rounded-md transition-colors sm:opacity-0 group-hover:opacity-100"
+                          title="Take test"
+                        >
+                          <Icon name="quiz" size={17} />
+                        </button>
                         <button
                           onClick={(e) => { e.stopPropagation(); navigate(`/builder?testId=${t.id}`); }}
                           className="text-faint hover:text-ink p-2 rounded-md transition-colors sm:opacity-0 group-hover:opacity-100"
@@ -172,7 +179,7 @@ export function TestHistory() {
               <>
                 <Button variant="ghost" onClick={() => setTestToDelete(null)}>Keep it</Button>
                 <Button variant="danger" icon="delete" onClick={() => void handleDelete(testToDelete)} className="px-6 h-10">
-                  Delete{deletingCount > 0 ? ` + ${deletingCount} sheet${deletingCount === 1 ? '' : 's'}` : ''}
+                  Delete{deletingCount > 0 ? ` + ${deletingCount} attempt${deletingCount === 1 ? '' : 's'}` : ''}
                 </Button>
               </>
             }
@@ -181,7 +188,7 @@ export function TestHistory() {
               <p className="text-sm text-ink leading-relaxed">
                 <span className="font-semibold">{deletingTest?.name || 'This assessment'}</span> will be removed
                 {deletingCount > 0 && (
-                  <> along with its <span className="font-semibold text-red">{deletingCount} graded sheet{deletingCount === 1 ? '' : 's'}</span></>
+                  <> along with its <span className="font-semibold text-red">{deletingCount} graded attempt{deletingCount === 1 ? '' : 's'}</span></>
                 )}.
                 {' '}This can't be undone.
               </p>

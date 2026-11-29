@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type PointerEvent } from 'react';
 import {
   ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, Check, ChevronLeft, ChevronRight,
-  Clock3, GripVertical, Info, Play, Plus, RotateCw, Timer, Trash2, Undo2, X,
+  Clock3, GripVertical, Info, Play, Plus, RotateCw, Trash2, Undo2, X,
 } from 'lucide-react';
 import './boxed.css';
 import './iterra';
@@ -81,6 +81,7 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
     return planningPriorities.filter((t) => !included.has(t.id)).slice(0, 4);
   }, [dayBoard.tasks, planningPriorities]);
 
+  const courses = useMemo(() => entities.filter((entity) => entity.app === 'syllabus' && entity.type === 'course' && !entity.data?.archived), [entities]);
   const dayStart = state.dayStart;
   const dayEnd = state.dayEnd;
   const dumpItems = dayBoard.dumpOrder.map((id) => dayBoard.tasks[id]).filter(Boolean) as Task[];
@@ -234,12 +235,6 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
   const updateTask = (taskId: string, title: string) => {
     say(board.updateTask(taskId, title));
     setEditingId(null);
-  };
-  const cycleEstimate = (task: Task) => {
-    const presets = [...ESTIMATE_PRESETS];
-    const cur = task.estimateMin ?? 0;
-    const next = presets.find((p) => p > cur);
-    say(board.setEstimate(task.id, next ?? null));
   };
   const moveTask = (taskId: string, zone: Zone, index?: number) =>
     say(board.moveTask(taskId, zone, index));
@@ -480,20 +475,21 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
             {task.title}
           </button>
         )}
-        {task.estimateMin ? (
-          <button
-            className="bx-est"
-            title="Estimate — click to change"
-            onClick={() => cycleEstimate(task)}
-          >
-            <Timer size={10} aria-hidden="true" />
-            {formatEstimate(task.estimateMin)}
-          </button>
-        ) : (
-          <button className="bx-est bx-est-empty" title="Add an estimate" onClick={() => cycleEstimate(task)}>
-            <Timer size={10} aria-hidden="true" /> est
-          </button>
-        )}
+        <select className="bx-course-select" disabled={Boolean(task.commitmentId)} title={task.commitmentId ? "This task uses its Planning course" : "Assign a course"} aria-label={`Course for ${task.title}`} value={task.courseId ?? ''}
+          onChange={(event) => {
+            const course = courses.find((item) => item.key === event.target.value);
+            say(board.setCourse(task.id, course ? { id: course.key, name: course.course ?? course.title ?? 'Course' } : undefined));
+          }}>
+          <option value="">{task.course && !task.courseId ? task.course : 'No course'}</option>
+          {task.courseId && !courses.some((course) => course.key === task.courseId) && <option value={task.courseId}>{task.course ?? 'Linked course'}</option>}
+          {courses.map((course) => <option key={course.key} value={course.key}>{course.course ? `${course.course} · ${course.title}` : course.title}</option>)}
+        </select>
+        <select className="bx-est" aria-label={`Estimate for ${task.title}`} value={task.estimateMin ?? ''}
+          onChange={(event) => say(board.setEstimate(task.id, event.target.value ? Number(event.target.value) : null))}>
+          <option value="">Estimate</option>
+          {task.estimateMin && !ESTIMATE_PRESETS.some((minutes) => minutes === task.estimateMin) && <option value={task.estimateMin}>{formatEstimate(task.estimateMin)}</option>}
+          {ESTIMATE_PRESETS.map((minutes) => <option key={minutes} value={minutes}>{formatEstimate(minutes)}</option>)}
+        </select>
         {block && <span className="bx-time-chip"><Clock3 size={11} />{formatRange(block)}</span>}
         {zone === 'top' && !block && <span className="bx-unscheduled">unscheduled</span>}
         <div className="bx-row-actions">
@@ -1065,7 +1061,7 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
           </label>
           <div className="bx-duration-picker">
             <span>Duration</span>
-            {[15, 30, 45, 60, 90, 120].map((d) => (
+            {ESTIMATE_PRESETS.map((d) => (
               <button
                 key={d}
                 type="button"
@@ -1073,7 +1069,7 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
                 className={scheduleLength === d ? 'active' : ''}
                 onClick={() => setScheduleLength(d)}
               >
-                {d < 60 ? `${d}m` : `${d / 60}h`}
+                {formatEstimate(d)}
               </button>
             ))}
           </div>

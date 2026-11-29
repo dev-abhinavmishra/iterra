@@ -176,8 +176,13 @@ function RoutineGrid({
   const todayInWeek = todayDiff >= 0 && todayDiff < 7 ? todayDiff : -1;
 
   return (
-    <section className="mb-6" aria-label={`${routine.name} — pattern`}>
+    <section className="chan-block mb-6" style={{ ['--chan-rgb' as never]: `var(--acc-${routine.accent}-rgb)` }} aria-label={`${routine.name} — pattern`}>
       <div className="mb-1.5 flex items-baseline gap-2">
+        <i
+          className="inline-block h-2.5 w-2.5 self-center rounded-full"
+          style={{ background: `var(--color-acc-${routine.accent})`, boxShadow: `0 0 6px rgb(var(--acc-${routine.accent}-rgb) / 0.7)` }}
+          aria-hidden="true"
+        />
         <button onClick={onOpen} className="disp text-[14px] hover:underline">
           {routine.name}
         </button>
@@ -190,7 +195,7 @@ function RoutineGrid({
         aria-label={`${routine.name} days for the last ${weeks} weeks`}
         className="max-w-xl"
       >
-        <div className="mb-0.5 grid items-center" style={{ gridTemplateColumns: '58px repeat(7, minmax(0,1fr))' }} role="row">
+        <div className="mb-0.5 grid items-center rounded-[4px] border border-[var(--color-rule-dark)] bg-[var(--color-recess)] px-1 py-0.5 shadow-[inset_0_1px_3px_rgb(0_0_0/0.2)]" style={{ gridTemplateColumns: '58px repeat(7, minmax(0,1fr))' }} role="row">
           <span />
           {Array.from({ length: 7 }, (_, i) => (settings.weekStartsOn + i) % 7).map((wd) => (
             <span key={wd} className="mono text-center text-[9px] uppercase text-ink-faint" role="columnheader">
@@ -203,7 +208,7 @@ function RoutineGrid({
           return (
             <div
               key={ws}
-              className={cx('grid items-center border-b border-rule/60 last:border-none', isCurrent && 'rounded-sm bg-white/[0.025]')}
+              className={cx('grid items-center border-b border-rule/60 last:border-none', isCurrent && 'rounded-sm bg-[rgb(var(--ink-rgb)/0.05)]')}
               style={{ gridTemplateColumns: '58px repeat(7, minmax(0,1fr))' }}
               role="row"
             >
@@ -217,12 +222,12 @@ function RoutineGrid({
                   <button
                     key={date}
                     role="gridcell"
-                    className={cx('step mx-auto w-[26px]', isCurrent && d === play && 'step--play', isCurrent && d === todayInWeek && 'step--now')}
+                    className={cx('step mx-auto rounded-[4px]', isCurrent && d === play && 'step--play', isCurrent && d === todayInWeek && 'step--now')}
                     aria-label={label}
                     title={label}
                     onClick={() => onDay(date)}
                   >
-                    <Pad state={state} accent={routine.accent} size={20} />
+                    <Pad state={state} accent={routine.accent} size={22} />
                   </button>
                 );
               })}
@@ -272,7 +277,7 @@ function RoutineLedger({
   rows.reverse();
 
   return (
-    <section className="mb-6" aria-label={`${routine.name} — day ledger`}>
+    <section className="chan-block mb-6" style={{ ['--chan-rgb' as never]: `var(--acc-${routine.accent}-rgb)` }} aria-label={`${routine.name} — day ledger`}>
       <button onClick={onOpen} className="disp mb-1.5 block text-[14px] hover:underline">
         {routine.name}
       </button>
@@ -341,7 +346,7 @@ function DaySheet({ routine, date, onClose }: { routine: Routine; date: ISODate;
             const ev = e.eventId ? events[e.eventId] : undefined;
             const evUrl = ev ? evidenceUrl(ev, settings) : null;
             return (
-              <div key={e.id} className="chan flex items-baseline justify-between gap-2 py-1.5 text-[12.5px]">
+              <div key={e.id} className="chan chan--accent flex items-baseline justify-between gap-2 py-1.5 text-[12.5px]" style={{ ['--chan-rgb' as never]: `var(--acc-${routine.accent}-rgb)` }}>
                 <span className="mono">
                   {e.value} {routine.measure === 'duration' ? 'min' : routine.unit || ''}
                   {e.isMinimum ? ' · minimum' : ''}
@@ -376,7 +381,7 @@ function DaySheet({ routine, date, onClose }: { routine: Routine; date: ISODate;
         <div className="mb-4">
           <div className="kicker mb-1">Why it didn't happen</div>
           {dayFriction.map((f) => (
-            <div key={f.id} className="chan py-1.5 text-[12.5px]">
+            <div key={f.id} className="chan chan--accent py-1.5 text-[12.5px]" style={{ ['--chan-rgb' as never]: `var(--acc-${routine.accent}-rgb)` }}>
               {FRICTION_LABEL[f.kind] ?? f.kind}
               {f.note && <span className="text-ink-soft"> — {f.note}</span>}
             </div>

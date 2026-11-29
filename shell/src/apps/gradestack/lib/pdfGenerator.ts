@@ -66,7 +66,7 @@ export const generatePDF = async (test: Partial<Test>, onComplete?: () => void, 
          const idBoxY = detailsTopY - 50;
          page.drawRectangle({ x: idBoxX, y: idBoxY, width: 220, height: 50, borderColor: brandColor, borderWidth: 1.5 });
 
-         page.drawText('STUDENT NAME:', { x: idBoxX + 10, y: idBoxY + 32, size: 7, font: helveticaBold, color: brandColor });
+         page.drawText('NAME:', { x: idBoxX + 10, y: idBoxY + 32, size: 7, font: helveticaBold, color: brandColor });
          try {
            const nameField = form.createTextField('student_name');
            nameField.addToPage(page, {

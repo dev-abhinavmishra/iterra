@@ -1,4 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { HacImport } from '../components/HacImport';
+import { GradeInsights } from '../components/GradeInsights';
 import { useShallow } from 'zustand/react/shallow';
 import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { useFolio, selectTermCourses } from '../store';
@@ -10,14 +12,15 @@ export function GradesView({ onOpenCourse, onInspect }: {
   onOpenCourse: (id: string) => void;
   onInspect: (id: string) => void;
 }) {
+  const [period, setPeriod] = useState('all');
   const courses = useFolio(useShallow(selectTermCourses));
   const commitments = useFolio((state) => state.commitments);
   const books = useMemo(() => courses
     .filter((course) => !course.archived)
     .map((course) => buildCourseGradebook(
       course,
-      Object.values(commitments).filter((commitment) => commitment.courseId === course.id),
-    )), [courses, commitments]);
+      Object.values(commitments).filter((commitment) => commitment.courseId === course.id && (period === 'all' || !commitment.hacGrade || String(commitment.hacGrade.gradingPeriod ?? 'unassigned') === period)),
+    )), [courses, commitments, period]);
 
   return (
     <div className="syllabus-grades max-w-4xl mx-auto px-4 sm:px-6 py-6">
@@ -30,6 +33,9 @@ export function GradesView({ onOpenCourse, onInspect }: {
         </p>
       </header>
 
+      <HacImport />
+      <label className="hac-period-filter">Grading period <select value={period} onChange={e => setPeriod(e.target.value)}><option value="all">All periods</option><option value="1">Period 1 · Semester 1</option><option value="2">Period 2 · Semester 1</option><option value="3">Period 3 · Semester 2</option><option value="4">Period 4 · Semester 2</option><option value="unassigned">Earlier imports · unassigned</option></select></label>
+      <GradeInsights courses={courses.filter(course => !course.archived)} commitments={Object.values(commitments)} period={period} />
       {books.length === 0 ? (
         <div className="gradebook-empty" role="status">
           No courses are filed in this term yet. File a course in Semester to start a grade ledger.
@@ -167,7 +173,7 @@ function GradeEntryRow({ entry, onInspect }: { entry: GradebookEntry; onInspect:
   }[state];
   const grade = typeof commitment.grade === 'number' && Number.isFinite(commitment.grade)
     ? `${commitment.grade} / 100`
-    : '—';
+    : commitment.hacGrade ? `${commitment.hacGrade.score} / ${commitment.hacGrade.total ?? 'N/A'}` : '—';
 
   return (
     <li className="gradebook-entry">
@@ -175,10 +181,10 @@ function GradeEntryRow({ entry, onInspect }: { entry: GradebookEntry; onInspect:
         <button className="gradebook-record-link" onClick={() => onInspect(commitment.id)} aria-label={`Open grade editor for ${commitment.title}`}>
           {commitment.title}
         </button>
-        <p className="gradebook-record-meta">{commitment.type} · due {stampDate(commitment.dueAt.slice(0, 10))}</p>
+        <p className="gradebook-record-meta">{commitment.hacGrade ? `${commitment.hacGrade.category} · ${commitment.hacGrade.gradingPeriod ? `Period ${commitment.hacGrade.gradingPeriod}` : 'Period unassigned'} · HAC: ${commitment.hacGrade.score} / ${commitment.hacGrade.total ?? 'N/A'}` : commitment.type} · due {stampDate(commitment.hacGrade?.due ?? commitment.dueAt.slice(0, 10))}</p>
       </div>
       <span className={`gradebook-record-state gradebook-record-state--${state}`}>{status}</span>
-      <span className="gradebook-record-score" aria-label={state === 'scored' ? `Grade ${grade}` : status}>{grade}</span>
+      <span className="gradebook-record-score" aria-label={state === 'scored' || commitment.hacGrade ? `Grade ${grade}, ${status}` : status}>{grade}</span>
       <span className="gradebook-record-weight">{commitment.weight} wt</span>
     </li>
   );

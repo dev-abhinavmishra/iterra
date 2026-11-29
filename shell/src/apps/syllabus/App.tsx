@@ -319,7 +319,7 @@ export default function App({ query = '' }: { query?: string }) {
 
           <main className="flex-1 min-h-0 overflow-y-auto">
             {route.view === 'today' && <TodayView onInspect={inspect} today={today} />}
-            {route.view === 'semester' && <SemesterView onOpenCourse={openCourse} onInspect={inspect} />}
+            {route.view === 'semester' && <SemesterView onOpenCourse={openCourse} onInspect={inspect} today={today} />}
             {route.view === 'grades' && <GradesView onOpenCourse={openCourse} onInspect={inspect} />}
             {route.view === 'calendar' && <CalendarView onInspect={inspect} today={today} />}
             {route.view === 'review' && <ReviewView today={today} />}

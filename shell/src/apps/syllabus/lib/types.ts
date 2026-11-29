@@ -24,6 +24,7 @@ export interface Course {
   meetingPattern?: string; // free text, e.g. 'MWF 09:10–10:00 · Rm 214'
   targetGrade?: string; // 'A', '93', etc. — display only
   archived: boolean;
+  hacGradeSettings?: Record<string, { weights: Record<string, number>; bonus?: 'auto' | 'ap' | 'advanced' | 'standard'; target?: number }>;
   createdAt: ISODateTime;
 }
 
@@ -60,6 +61,7 @@ export interface Commitment {
   loggedMinutes: number; // effort actually recorded against it
   status: CommitmentStatus;
   grade?: number; // 0–100 score, entered when the work is filed/returned
+  hacGrade?: { score: number; total: number | null; category: string; due: string; assignmentWeight?: number; weightedScore?: number; weightedTotal?: number; gradingPeriod?: 1 | 2 | 3 | 4 };
   recurrence?: 'weekly'; // filing done spawns the next instance at due+7d
   pinned: boolean; // user-marked urgency
   dependencies: string[]; // commitment ids that must be done first

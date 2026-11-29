@@ -67,11 +67,18 @@ export interface Scan {
   createdAt?: number;
   batchName?: string;
   pdfProvenance?: 'matched' | 'unverified-legacy';
+  /* Where the responses came from — digital submissions are exact, while
+     camera/PDF intake can carry reader uncertainty. */
+  source?: 'digital' | 'scan' | 'pdf';
 }
 
 interface AppState {
   user: any | null;
   setUser: (user: any | null) => void;
+  /* The signed-in browser owner's mark-book identity. Student-facing
+     surfaces use it to separate "my sheets" from a teacher's roster. */
+  studentProfile: { name: string; id: string };
+  setStudentProfile: (profile: { name?: string; id?: string }) => void;
   /* uid that owns the persisted data, or null while working signed-out.
      Guards against uploading one account's records into another's. */
   dataOwnerUid: string | null;
@@ -94,7 +101,7 @@ interface AppState {
   addTest: (test: Omit<Test, 'id' | 'date' | 'createdAt' | 'userId'>) => Promise<Test>;
   duplicateTest: (id: string) => Promise<Test | null>;
   deleteTest: (id: string) => Promise<void>;
-  addScan: (scan: Omit<Scan, 'id' | 'createdAt' | 'userId'>) => Promise<void>;
+  addScan: (scan: Omit<Scan, 'id' | 'createdAt' | 'userId'>) => Promise<Scan>;
   deleteScan: (id: string) => Promise<void>;
   deleteScans: (ids: string[]) => Promise<void>;
   updateScan: (id: string, updates: Partial<Scan>) => Promise<void>;
@@ -110,6 +117,13 @@ export const useStore = create<AppState>()(
     (set, get) => ({
       user: null,
       setUser: (user) => set({ user }),
+      studentProfile: { name: '', id: '' },
+      setStudentProfile: (profile) => set((state) => ({
+        studentProfile: {
+          name: profile.name !== undefined ? profile.name.trim() : state.studentProfile.name,
+          id: profile.id !== undefined ? profile.id.trim() : state.studentProfile.id,
+        },
+      })),
       dataOwnerUid: null,
       tests: [],
       scans: [],
@@ -241,6 +255,7 @@ export const useStore = create<AppState>()(
         if (user && db) {
           try { await setDoc(doc(db, 'scans', id), stripUndefined(newScan)); } catch(e) {}
         }
+        return newScan;
       },
 
       deleteScan: async (id) => {
@@ -376,12 +391,12 @@ export const useStore = create<AppState>()(
       },
 
       exportData: () => {
-        const { tests, scans, gradingScale, partialCredit, theme } = get();
+        const { tests, scans, gradingScale, partialCredit, theme, studentProfile } = get();
         return JSON.stringify({
           app: 'gradestack',
           version: 1,
           exportedAt: new Date().toISOString(),
-          settings: { gradingScale, partialCredit, theme },
+          settings: { gradingScale, partialCredit, theme, studentProfile },
           tests,
           scans: scans.map(s => ({ ...s, imageData: undefined })),
         }, null, 2);
@@ -408,12 +423,16 @@ export const useStore = create<AppState>()(
             .filter(s => s && s.id && !scanIds.has(s.id))
             .map(s => ({ ...s, userId: user?.uid ?? s.userId }));
           const theme = data.settings?.theme;
+          const importedProfile = data.settings?.studentProfile;
           set({
             tests: [...newTests, ...state.tests],
             scans: [...newScans, ...state.scans],
             ...(data.settings?.gradingScale ? { gradingScale: data.settings.gradingScale } : {}),
             ...(typeof data.settings?.partialCredit === 'boolean' ? { partialCredit: data.settings.partialCredit } : {}),
             ...(theme === 'system' || theme === 'light' || theme === 'dark' ? { theme } : {}),
+            ...(importedProfile && typeof importedProfile === 'object'
+              ? { studentProfile: { name: String(importedProfile.name ?? ''), id: String(importedProfile.id ?? '') } }
+              : {}),
             // imported ids ride the same suppression channel as cloud merges —
             // 'register restored' announces the wave; per-record stirs held
             _mergedIds: new Set([...newTests, ...newScans].map((x) => x.id)),
@@ -444,6 +463,7 @@ export const useStore = create<AppState>()(
           gradingScale: { ...DEFAULT_SCALE },
           partialCredit: false,
           geminiKey: '',
+          studentProfile: { name: '', id: '' },
           dataOwnerUid: user?.uid ?? null,
         });
         if (had) stir(`register struck: ${had} record${had === 1 ? '' : 's'}`, '/apps/gradestack/');
@@ -467,6 +487,7 @@ export const useStore = create<AppState>()(
         gradingScale: state.gradingScale,
         partialCredit: state.partialCredit,
         geminiKey: state.geminiKey,
+        studentProfile: state.studentProfile,
         dataOwnerUid: state.dataOwnerUid,
       }),
     }

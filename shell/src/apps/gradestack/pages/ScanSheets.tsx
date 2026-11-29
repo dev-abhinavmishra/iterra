@@ -12,6 +12,7 @@ import 'react-image-crop/dist/ReactCrop.css';
 import { Icon, Button, Input, Select, Chip, Modal, BubbleMark, Field } from '../components/ui';
 import { gradeResponses, optionsFor, isMultiple, formatsForTest, normalizeAnswer, letterFor } from '../lib/grading';
 import { shrinkImage } from '../store';
+import { studentScans } from '../lib/student';
 import { placeActive } from '../../active';
 import { PlacePortal } from '../../portal';
 
@@ -25,6 +26,8 @@ export function ScanSheets() {
   const gradingScale = useStore(state => state.gradingScale);
   const partialCredit = useStore(state => state.partialCredit);
   const geminiKey = useStore(state => state.geminiKey);
+  const studentProfile = useStore(state => state.studentProfile);
+  const user = useStore(state => state.user);
 
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
@@ -115,8 +118,20 @@ export function ScanSheets() {
   };
 
   const selectedTest = tests.find(t => t.id === selectedTestId);
-  const currentScans = scans.filter(s => s.testId === selectedTestId);
-  const scanToReview = scans.find(s => s.id === reviewScanId);
+  const fallbackName = user?.displayName || (user?.email ? user.email.split('@')[0] : '');
+  const hasProfile = Boolean(studentProfile.name || studentProfile.id);
+  const profile = hasProfile ? studentProfile : { name: fallbackName, id: '' };
+  const hasIdentity = Boolean(profile.name || profile.id);
+  const identityName = profile.name || 'Me';
+  const identityId = profile.id;
+  const currentScans = (hasIdentity ? studentScans(scans, profile) : scans)
+    .filter(s => s.testId === selectedTestId);
+  /* ?scanId / grade-entity links name a record explicitly — resolve it across
+     the assessment's sheets, not just the student's filtered queue, or the
+     deep link dead-ends whenever the identity doesn't match that sheet. */
+  const scanToReview = reviewScanId
+    ? scans.find(s => s.id === reviewScanId && s.testId === selectedTestId) || null
+    : null;
   const testFormats = selectedTest ? formatsForTest(selectedTest.sections, selectedTest.numQuestions, selectedTest.format) : [];
 
   const [batchName, setBatchName] = useState<string>('');
@@ -288,8 +303,8 @@ export function ScanSheets() {
 
       await addScan({
         testId: selectedTest.id,
-        studentId: result.studentId || String(Math.floor(10000 + Math.random() * 90000)),
-        studentName: result.studentName || "Unnamed sheet",
+        studentId: result.studentId || identityId || `AI-${Date.now().toString(36).toUpperCase()}`,
+        studentName: result.studentName || identityName,
         rawScore: grade.rawScore,
         maxScore: grade.maxScore,
         percentage: grade.percentage,
@@ -297,6 +312,7 @@ export function ScanSheets() {
         needsReview: grade.needsReview,
         responses: aiResponses,
         imageData: image,
+        source: 'scan',
         batchName: batchName || undefined
       });
     } catch (err) {
@@ -505,8 +521,8 @@ export function ScanSheets() {
 
       await addScan({
         testId: selectedTest.id,
-        studentId: studentId || "PDF-" + Math.floor(1000 + Math.random() * 9000),
-        studentName: studentName || file.name.replace(/\.pdf$/i, ''),
+        studentId: studentId || identityId || "PDF-" + Math.floor(1000 + Math.random() * 9000),
+        studentName: studentName || identityName,
         rawScore: grade.rawScore,
         maxScore: grade.maxScore,
         percentage: grade.percentage,
@@ -514,6 +530,7 @@ export function ScanSheets() {
         needsReview: grade.needsReview || unverified,
         pdfProvenance: unverified ? 'unverified-legacy' : 'matched',
         responses: studentResponses,
+        source: 'pdf',
         batchName: batchName || undefined
       });
       return 'ok';
@@ -605,10 +622,10 @@ export function ScanSheets() {
       )}
       {/* Mobile header */}
       <header className="md:hidden flex items-center justify-between px-5 h-14 bg-form border-b border-hairline z-40 w-full shrink-0">
-        <h1 className="font-display text-xl font-semibold text-ink">Scan Sheets</h1>
+        <h1 className="font-display text-xl font-semibold text-ink">Grade My Sheet</h1>
         <button onClick={() => setShowDrawer(!showDrawer)} className="p-2 rounded-md text-pencil hover:text-ink hover:bg-surface-container-low transition-colors flex items-center gap-1.5">
           <Icon name={showDrawer ? 'close' : 'list_alt'} size={20} />
-          <span className="text-xs font-semibold">Queue</span>
+          <span className="text-xs font-semibold">Attempts</span>
         </button>
       </header>
 
@@ -734,7 +751,7 @@ export function ScanSheets() {
               ? canScan
                 ? 'Or drop a photo or filled PDF anywhere on this surface'
                 : 'Set the answer key first — it lives with the assessment'
-              : 'Choose an assessment in the queue panel'}
+              : 'Choose an assessment in the attempts panel'}
           </p>
         </div>
       </div>
@@ -753,12 +770,12 @@ export function ScanSheets() {
             </Select>
           </Field>
 
-          <Field label="Batch or class period" hint="Tagged on every sheet you grade this session">
+          <Field label="Attempt label" hint="Optional — tagged on attempts you grade this session">
             <Input
               type="text"
               value={batchName}
               onChange={(e) => setBatchName(e.target.value)}
-              placeholder="e.g. Period 1"
+              placeholder="e.g. Practice set 1"
             />
           </Field>
 
@@ -776,7 +793,7 @@ export function ScanSheets() {
 
         <div className="px-5 py-3.5 border-b border-hairline flex justify-between items-center bg-surface-container-low shrink-0">
           <div className="flex items-center gap-3">
-            <h2 className="font-display text-lg font-semibold">Queue</h2>
+            <h2 className="font-display text-lg font-semibold">Attempts</h2>
             <span className="font-mono text-xs font-semibold text-pencil">{currentScans.length}</span>
           </div>
           {selectedScansForDelete.size > 0 && (
@@ -825,8 +842,8 @@ export function ScanSheets() {
           {currentScans.length === 0 && (
             <div className="text-center py-16 px-6">
               <BubbleMark size={8} className="text-faint mx-auto mb-4" />
-              <p className="text-sm font-semibold text-pencil">Nothing graded yet</p>
-              <p className="text-xs text-faint mt-1">Graded sheets land in this queue as they finish.</p>
+              <p className="text-sm font-semibold text-pencil">No attempts yet</p>
+              <p className="text-xs text-faint mt-1">Graded attempts land here as they finish.</p>
             </div>
           )}
         </div>
@@ -837,7 +854,7 @@ export function ScanSheets() {
         {scanToReview && (
           <Modal
             onClose={() => { setReviewScanId(null); setEditingScore(null); }}
-            title="Sheet review"
+            title="Attempt review"
             subtitle={`${selectedTest?.name || ''}${scanToReview.batchName ? ` · ${scanToReview.batchName}` : ''}`}
             wide
             footer={
@@ -869,7 +886,7 @@ export function ScanSheets() {
               {/* Controls */}
               <div className="w-full lg:w-[340px] border-l border-hairline p-6 flex flex-col gap-6 shrink-0">
                 <div className="grid grid-cols-2 gap-3">
-                  <Field label="Student">
+                  <Field label="Name">
                     <Input value={editName} onChange={e => setEditName(e.target.value)} />
                   </Field>
                   <Field label="ID">
@@ -1015,7 +1032,7 @@ export function ScanSheets() {
                     className="text-red hover:bg-red-mist self-start"
                     onClick={() => setConfirmSheetDelete(true)}
                   >
-                    Delete this sheet
+                    Delete this attempt
                   </Button>
                 )}
               </div>
@@ -1028,7 +1045,7 @@ export function ScanSheets() {
       {confirmBatchDelete && (
         <Modal
           onClose={() => setConfirmBatchDelete(false)}
-          title={`Delete ${selectedScansForDelete.size} sheet${selectedScansForDelete.size === 1 ? '' : 's'}?`}
+          title={`Delete ${selectedScansForDelete.size} attempt${selectedScansForDelete.size === 1 ? '' : 's'}?`}
           subtitle={selectedTest?.name}
           footer={
             <>
@@ -1041,9 +1058,8 @@ export function ScanSheets() {
         >
           <div className="px-6 py-5">
             <p className="text-sm text-ink leading-relaxed">
-              The selected graded sheets are struck from the register — scores,
-              responses, and any captured images are gone for good. The
-              assessment itself is untouched.
+              The selected attempts are removed — scores, responses, and any
+              captured images are gone for good. The assessment itself is untouched.
             </p>
           </div>
         </Modal>
@@ -1063,7 +1079,7 @@ export function ScanSheets() {
               </span>
               <Button variant="ghost" onClick={() => setIsEditingKey(false)}>Cancel</Button>
               <Button variant="solid" onClick={handleSaveKey} disabled={missingKeyCount > 0} className="px-6 h-10">
-                Save key — regrades existing sheets
+                Save key — regrades existing attempts
               </Button>
             </>
           }

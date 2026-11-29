@@ -3,25 +3,34 @@ import { useStore } from '../store';
 import { generatePDF } from '../lib/pdfGenerator';
 import { Icon, BubbleMark } from '../components/ui';
 import { DueCardsChip, DossierChip } from '../components/terrain';
+import { studentScans } from '../lib/student';
 
 const steps = [
-  { icon: 'edit_note', title: 'Design a sheet', body: 'Set the question count and formats, then download a fillable PDF to print or share.' },
-  { icon: 'fact_check', title: 'Mark the key', body: 'Tap the right answers on the sheet itself — that becomes your answer key.' },
-  { icon: 'document_scanner', title: 'Scan and grade', body: 'Upload sheet photos or filled PDFs. GradeStack reads the bubbles and does the math.' },
+  { icon: 'quiz', title: 'Choose a practice sheet', body: 'Pick an assessment already on the desk, or build a fresh bubble sheet for tonight\u2019s review.' },
+  { icon: 'edit_note', title: 'Answer it your way', body: 'Take it digitally for an instant score, or print the PDF and scan the finished sheet.' },
+  { icon: 'fact_check', title: 'Review the misses', body: 'See the questions you missed and turn weak spots into flashcards or a study block.' },
 ];
 
 export function Dashboard() {
   const tests = useStore(state => state.tests);
   const scans = useStore(state => state.scans);
+  const studentProfile = useStore(state => state.studentProfile);
+  const user = useStore(state => state.user);
   const navigate = useNavigate();
 
-  const pendingReview = scans.filter(s => s.needsReview);
-  const gradedScans = scans.length - pendingReview.length;
+  const fallbackName = user?.displayName || (user?.email ? user.email.split('@')[0] : '');
+  const profile = studentProfile.name || studentProfile.id
+    ? studentProfile
+    : { name: fallbackName, id: '' };
+  const ownScans = studentScans(scans, profile);
 
-  // Class-average trend across recent assessments
+  const pendingReview = ownScans.filter(s => s.needsReview);
+  const gradedScans = ownScans.length - pendingReview.length;
+
+  // Personal score trend across recent assessments
   const recentTestsWithScans = tests
     .map(test => {
-      const testScans = scans.filter(s => s.testId === test.id);
+      const testScans = ownScans.filter(s => s.testId === test.id);
       const avg = testScans.length > 0 ? testScans.reduce((acc, s) => acc + s.percentage, 0) / testScans.length : null;
       return { ...test, avg, scanned: testScans.length };
     })
@@ -40,7 +49,7 @@ export function Dashboard() {
             <p className="text-sm text-pencil mb-1">
               {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
             </p>
-            <h2 className="text-display">Mark Book</h2>
+            <h2 className="text-display">Practice Desk</h2>
           </div>
           <div className="flex items-center gap-6 text-sm">
             <div className="flex flex-col items-end">
@@ -49,13 +58,13 @@ export function Dashboard() {
             </div>
             <div className="w-px h-8 bg-hairline" />
             <div className="flex flex-col items-end">
-              <span className="font-mono text-2xl font-semibold text-ink leading-none">{scans.length}</span>
-              <span className="ledger-label mt-1">sheet{scans.length === 1 ? '' : 's'} graded</span>
+              <span className="font-mono text-2xl font-semibold text-ink leading-none">{ownScans.length}</span>
+              <span className="ledger-label mt-1">attempt{ownScans.length === 1 ? '' : 's'}</span>
             </div>
             {pendingReview.length > 0 && (
               <>
                 <div className="w-px h-8 bg-hairline" />
-                <Link to="/scan" className="flex flex-col items-end group">
+                <Link to="/results" className="flex flex-col items-end group">
                   <span className="font-mono text-2xl font-semibold text-red leading-none group-hover:underline">{pendingReview.length}</span>
                   <span className="ledger-label mt-1 text-red">to review</span>
                 </Link>
@@ -70,19 +79,22 @@ export function Dashboard() {
         <div className="doc overflow-hidden">
           <div className="px-8 pt-10 pb-8 border-b border-hairline">
             <BubbleMark size={9} className="text-mark mb-6" />
-            <h3 className="text-headline-md max-w-md">The sheet is the product — everything else is paperwork.</h3>
+            <h3 className="text-headline-md max-w-md">Turn answer sheets into practice you can actually review.</h3>
             <p className="text-pencil mt-2 max-w-lg">
-              GradeStack designs printable answer sheets, reads completed ones back in, and keeps the gradebook. Start with a blank sheet or restore one you exported before.
+              Take a keyed assessment digitally, scan a filled sheet, or build your own practice sheet. GradeStack keeps your attempts and pulls the misses into study work.
             </p>
             <div className="flex flex-wrap gap-3 mt-7">
-              <Link to="/builder" className="inline-flex items-center gap-2 bg-mark text-on-mark font-semibold text-sm px-5 py-2.5 rounded-md hover:bg-mark-deep transition-colors">
-                <Icon name="add" size={18} /> New assessment
+              <Link to="/take" className="inline-flex items-center gap-2 bg-mark text-on-mark font-semibold text-sm px-5 py-2.5 rounded-md hover:bg-mark-deep transition-colors">
+                <Icon name="quiz" size={18} /> Take an assessment
+              </Link>
+              <Link to="/builder" className="inline-flex items-center gap-2 border border-hairline-strong text-ink font-semibold text-sm px-5 py-2.5 rounded-md hover:border-ink transition-colors">
+                <Icon name="add" size={18} /> Build practice sheet
               </Link>
               <button
                 onClick={() => navigate('/builder', { state: { importPdf: true } })}
                 className="inline-flex items-center gap-2 border border-hairline-strong text-ink font-semibold text-sm px-5 py-2.5 rounded-md hover:border-ink transition-colors"
               >
-                <Icon name="upload_file" size={18} /> Restore from PDF
+                <Icon name="upload_file" size={18} /> Restore sheet
               </button>
             </div>
           </div>
@@ -147,13 +159,16 @@ export function Dashboard() {
                         </td>
                         <td className="py-3.5 px-6">
                           <div className="flex items-center justify-end gap-1 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                            <Link to={`/scan?testId=${test.id}`} className="p-1.5 text-pencil hover:text-mark hover:bg-mark-mist rounded-md transition-colors" title="Scan sheets">
+                            <Link to={`/take?testId=${test.id}`} className="p-1.5 text-pencil hover:text-mark hover:bg-mark-mist rounded-md transition-colors" title="Take test">
+                              <Icon name="quiz" size={17} />
+                            </Link>
+                            <Link to={`/scan?testId=${test.id}`} className="p-1.5 text-pencil hover:text-mark hover:bg-mark-mist rounded-md transition-colors" title="Grade my sheet">
                               <Icon name="document_scanner" size={17} />
                             </Link>
                             <Link to="/builder" state={{ editingTestId: test.id }} className="p-1.5 text-pencil hover:text-mark hover:bg-mark-mist rounded-md transition-colors" title="Edit">
                               <Icon name="edit" size={17} />
                             </Link>
-                            <button onClick={() => generatePDF(test)} className="p-1.5 text-pencil hover:text-mark hover:bg-mark-mist rounded-md transition-colors" title="Download sheet PDF">
+                            <button onClick={() => generatePDF(test)} className="p-1.5 text-pencil hover:text-mark hover:bg-mark-mist rounded-md transition-colors" title="Download practice sheet">
                               <Icon name="download" size={17} />
                             </button>
                           </div>
@@ -169,8 +184,8 @@ export function Dashboard() {
                 <span className="text-xs text-pencil">
                   Latest: <span className="font-semibold text-ink">{mostRecent.name}</span>
                 </span>
-                <Link to={`/scan?testId=${mostRecent.id}`} className="text-xs font-semibold text-mark hover:text-mark-deep">
-                  Continue grading
+                <Link to={`/take?testId=${mostRecent.id}`} className="text-xs font-semibold text-mark hover:text-mark-deep">
+                  Take it again
                 </Link>
               </div>
             )}
@@ -179,7 +194,7 @@ export function Dashboard() {
           {/* Right rail — trend + review queue */}
           <div className="flex flex-col gap-6">
             <div className="doc p-6">
-              <h3 className="font-display text-lg font-semibold mb-1">Class Average</h3>
+              <h3 className="font-display text-lg font-semibold mb-1">Your Average</h3>
               <p className="text-sm text-pencil mb-6">Across your last {recentTestsWithScans.length} assessment{recentTestsWithScans.length === 1 ? '' : 's'}</p>
 
               <div className="relative h-[180px] border-b border-l border-hairline-strong">
@@ -188,7 +203,7 @@ export function Dashboard() {
                 </div>
                 {recentTestsWithScans.length < 2 ? (
                   <div className="absolute inset-0 flex items-center justify-center text-center text-faint text-sm px-6">
-                    Grade two assessments to see a trend.
+                    Complete two assessments to see a trend.
                   </div>
                 ) : (
                   <svg className="absolute inset-0 w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 100">
@@ -215,7 +230,7 @@ export function Dashboard() {
                         className="fill-form stroke-mark cursor-pointer"
                         strokeWidth="2.5"
                       >
-                        <title>{t.name}: {Math.round(t.avg as number)}% avg · {t.scanned} sheets</title>
+                        <title>{t.name}: {Math.round(t.avg as number)}% avg · {t.scanned} attempt{t.scanned === 1 ? '' : 's'}</title>
                       </circle>
                     ))}
                   </svg>
@@ -231,21 +246,21 @@ export function Dashboard() {
             {/* Review queue — the sheets that still need a human */}
             <div className="doc overflow-hidden">
               <div className="px-5 py-3.5 border-b border-hairline flex justify-between items-center">
-                <h3 className="font-display text-lg font-semibold">Awaiting Review</h3>
+                <h3 className="font-display text-lg font-semibold">Needs a Look</h3>
                 {pendingReview.length > 0 && (
                   <span className="font-mono text-xs font-semibold text-red">{pendingReview.length}</span>
                 )}
               </div>
               {pendingReview.length === 0 ? (
                 <div className="px-5 py-6 text-sm text-pencil">
-                  {gradedScans > 0 ? 'Everything scanned is graded. Nothing needs a second look.' : 'Sheets the reader can\u2019t make out land here for a manual check.'}
+                  {gradedScans > 0 ? 'Every attempt is clean. Nothing needs a second look.' : 'Attempts the reader can\u2019t make out land here for a manual check.'}
                 </div>
               ) : (
                 <ul className="divide-y divide-hairline max-h-64 overflow-y-auto">
                   {pendingReview.slice(0, 8).map(scan => (
                     <li key={scan.id}>
                       <Link
-                        to={`/scan?testId=${scan.testId}&scanId=${scan.id}`}
+                        to={`/results?scanId=${scan.id}`}
                         className="flex items-center gap-3 px-5 py-3 hover:bg-red-mist/40 transition-colors"
                       >
                         <Icon name="error" size={18} className="text-red shrink-0" />
@@ -267,8 +282,8 @@ export function Dashboard() {
                   <Icon name="document_scanner" size={22} />
                 </span>
                 <div>
-                  <p className="font-semibold text-ink text-sm">Scan sheets</p>
-                  <p className="text-xs text-pencil">Camera, photo, or filled PDF</p>
+                  <p className="font-semibold text-ink text-sm">Grade my sheet</p>
+                  <p className="text-xs text-pencil">Photo or filled PDF</p>
                 </div>
               </div>
               <Icon name="arrow_forward" size={18} className="text-faint group-hover:text-mark transition-colors" />

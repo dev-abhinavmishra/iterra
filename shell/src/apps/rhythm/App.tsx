@@ -227,6 +227,9 @@ function ChassisShell({
             <span className="mono silk hidden text-[9.5px] uppercase tracking-[0.26em] sm:inline" style={{ color: 'var(--color-ink-faint)' }}>
               weekly sequencer
             </span>
+            <span className="mono hidden text-[8px] uppercase tracking-[0.3em] lg:inline" style={{ color: 'var(--color-ink-faint)' }} aria-hidden="true">
+              model rh-7
+            </span>
           </div>
           {!bare && (
             <div className="flex items-center gap-3">

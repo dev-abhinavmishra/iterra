@@ -114,7 +114,11 @@ export function ConnectionsView() {
               const r = s.routines[m.routineId];
               const covered = events.filter((e) => m.eventType === e.type || (m.eventType.endsWith('.*') && e.type.startsWith(m.eventType.slice(0, -1))));
               return (
-                <div key={m.id} className="chan flex flex-wrap items-center gap-x-3 gap-y-1 px-2 py-2">
+                <div
+                  key={m.id}
+                  className={cx('chan flex flex-wrap items-center gap-x-3 gap-y-1 px-2 py-2', r && 'chan--accent')}
+                  style={r ? { ['--chan-rgb' as never]: `var(--acc-${r.accent}-rgb)` } : undefined}
+                >
                   <span className="mono text-[11.5px]">{m.eventType}</span>
                   <span className="text-ink-faint">→</span>
                   <span className="disp text-[13px]">{r?.name ?? '(removed routine)'}</span>

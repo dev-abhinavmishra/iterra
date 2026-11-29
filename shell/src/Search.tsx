@@ -109,6 +109,17 @@ export function Search({
 
     const commands: Hit[] = [
       {
+        app: 'terrain',
+        kind: 'command',
+        label: 'Ask iterra — chat with everything on the terrain',
+        sub: 'Command · Assistant',
+        url: '#/today',
+        run: () => {
+          window.dispatchEvent(new CustomEvent('iterra:ask-open'));
+          onGo('#/today');
+        },
+      },
+      {
         app: 'timer',
         kind: 'command',
         label: 'Start 25-minute focus session',

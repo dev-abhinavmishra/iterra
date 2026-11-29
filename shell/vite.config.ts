@@ -89,6 +89,22 @@ function devMarketingPages(): Plugin {
     };
 }
 
+// Serve the OCR language model from the installed package, both in dev and production.
+function ocrModel(): Plugin {
+    const model = path.resolve(__dirname, 'node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz');
+    return {
+        name: 'local-ocr-model',
+        configureServer(server) {
+            server.middlewares.use((req, res, next) => {
+                if ((req.url || '').split('?')[0] !== '/ocr/eng.traineddata.gz') return next();
+                res.setHeader('Content-Type', 'application/octet-stream');
+                fs.createReadStream(model).pipe(res);
+            });
+        },
+        generateBundle() { this.emitFile({ type: 'asset', fileName: 'ocr/eng.traineddata.gz', source: fs.readFileSync(model) }); },
+    };
+}
+
 export default defineConfig(({ mode }) => {
     /* env can live at the repo root (.env for the whole terrain) or in
        shell/ — root wins so one file configures apps AND api handlers. */
@@ -107,7 +123,7 @@ export default defineConfig(({ mode }) => {
     }
 
     return {
-        plugins: [react(), tailwindcss(), devApiPlugin(), devMarketingPages()],
+        plugins: [react(), tailwindcss(), devApiPlugin(), devMarketingPages(), ocrModel()],
         build: {
             // The release build uses this source-keyed graph to generate the
             // service-worker's core/tool/feature precache policy. Keep hashed

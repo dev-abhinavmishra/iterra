@@ -164,7 +164,7 @@ export function parseCaptureLine(line: string): { title: string; estimateMin?: n
   return { title: rest, estimateMin, promote };
 }
 
-export const ESTIMATE_PRESETS = [15, 30, 45, 60, 90, 120] as const;
+export const ESTIMATE_PRESETS = [15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240] as const;
 
 export function formatEstimate(min?: number): string {
   if (!min || !Number.isFinite(min)) return '';
@@ -330,6 +330,16 @@ class BoardStore {
           [old.date]: { ...board, tasks: { ...board.tasks, [taskId]: { ...task, title: next } } },
         },
       };
+    });
+  }
+
+  setCourse(taskId: string, course?: { id: string; name: string }): string | null {
+    return this.commit(course ? 'Course assigned' : 'Course cleared', (old) => {
+      const day = old.days[old.date];
+      const task = day?.tasks[taskId];
+      if (!task || !day) return old;
+      return { ...old, days: { ...old.days, [old.date]: { ...day, tasks: { ...day.tasks,
+        [taskId]: { ...task, courseId: course?.id, course: course?.name } } } } };
     });
   }
 

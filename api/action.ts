@@ -20,6 +20,10 @@ const PROMPTS: Record<string, (text: string) => string> = {
     keypoints: (t) => `Extract the key points from the following text as a tight bulleted list (one line each, no numbering, no preamble). Text: ${t}`,
     flashcards: (t) => `Create study flashcards from the following text. Respond with ONLY a JSON array, no markdown fences: [{"front": "term or question", "back": "concise answer"}]. 5-12 cards, ordered most important first. Text: ${t}`,
     quiz: (t) => `Create a multiple-choice quiz from the following text. Respond with ONLY a JSON array, no markdown fences: [{"question": "...", "options": ["A","B","C","D"], "answer": "the correct option text, copied exactly"}]. 4-8 questions. Text: ${t}`,
+    /* Syllabus quick-intake: free text → one structured commitment. The
+       caller validates every field before filing — the model proposes,
+       the folio disposes. */
+    commitment: (t) => `Parse this study-work request into ONE JSON object, no markdown fences: {"title": "short imperative title", "type": one of ["assignment","exam","quiz","reading","project","lab","custom"], "course": "course code or name if one is implied, else null", "due": "YYYY-MM-DD or null", "minutes": estimated effort in minutes (15-2400), "weight": 0-100 importance}. Infer sensible defaults; use null due/course only when none is implied. Request: ${t}`,
 };
 
 export default async function handler(req: any, res: any) {

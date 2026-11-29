@@ -191,6 +191,11 @@ export function TodayView({ openRoutine }: { openRoutine: (id: string) => void }
       {/* ── Live channels ────────────────────────────────────────── */}
       {list.scheduled.length === 0 && list.open.length === 0 && list.paused.length === 0 && (
         <div className="py-10 text-center">
+          <div className="mb-4 flex justify-center gap-1.5" aria-hidden="true">
+            {Array.from({ length: 7 }, (_, i) => (
+              <Pad key={i} state="future" size={22} />
+            ))}
+          </div>
           <p className="disp text-lg text-ink-soft">No routines yet.</p>
           <p className="mt-1 text-sm text-ink-faint">Add your first one from Settings or the welcome sheet.</p>
         </div>
@@ -273,7 +278,7 @@ export function TodayView({ openRoutine }: { openRoutine: (id: string) => void }
           <div className="kicker mb-2">Paused — parked for now</div>
           <div className="divide-y-0 border-y border-rule">
             {list.paused.map((r) => (
-              <div key={r.id} className="chan flex items-center gap-3 px-2 py-2.5">
+              <div key={r.id} className="chan chan--accent flex items-center gap-3 px-2 py-2.5" style={{ ['--chan-rgb' as never]: `var(--acc-${r.accent}-rgb)` }}>
                 <Pad state="paused" accent={r.accent} title="paused" />
                 <div className="min-w-0 flex-1">
                   <button onClick={() => openRoutine(r.id)} className="disp truncate text-[15px] hover:underline">
@@ -516,7 +521,7 @@ function RoutineRow({
       : `${wk.actual}/${r.target.perWeek} ${unitLabel} this week`;
 
   return (
-    <div className="chan px-2 py-2.5">
+    <div className="chan chan--accent px-2 py-2.5" style={{ ['--chan-rgb' as never]: `var(--acc-${r.accent}-rgb)` }}>
       <div className="flex items-center gap-3">
         {/* the hit pad — one press records the day; for check routines a lit
             pad toggles back off, for measured ones it logs another session */}
@@ -657,7 +662,7 @@ export function MeasureStrip({ routine, weekStart, today, size = 15 }: { routine
   }, [weekStart, today]);
 
   return (
-    <div className="hidden items-center gap-[3px] sm:flex" aria-hidden="true" title="this week's days">
+    <span className="measure-track" aria-hidden="true" title="this week's days">
       {Array.from({ length: 7 }, (_, i) => {
         const d = addDaysISO(weekStart, i);
         const st = dayState(routine, d, entries, exceptions, today);
@@ -672,7 +677,7 @@ export function MeasureStrip({ routine, weekStart, today, size = 15 }: { routine
           </span>
         );
       })}
-    </div>
+    </span>
   );
 }
 
@@ -682,7 +687,7 @@ function IconBtn({ label, onClick, children }: { label: string; onClick: () => v
       onClick={onClick}
       title={label}
       aria-label={label}
-      className="rounded p-1.5 text-ink-faint hover:bg-white/5 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-indigo)]"
+      className="rounded p-1.5 text-ink-faint transition-colors hover:bg-[rgb(var(--ink-rgb)/0.08)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-indigo)]"
     >
       {children}
     </button>

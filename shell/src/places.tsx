@@ -167,10 +167,10 @@ export const PLACES: Place[] = [
   {
     id: 'gradestack',
     label: 'Assessments',
-    place: 'the Mark Book',
+    place: 'the Practice Book',
     app: 'GradeStack',
-    shortDesc: 'Scan answer sheets, grade, and track score trends',
-    tagline: 'Assessment builder, answer-sheet scanning, and score analytics.',
+    shortDesc: 'Take practice tests, scan sheets, and review misses',
+    tagline: 'Digital assessments, answer-sheet scanning, and personal score review.',
     glyph: (
       <svg viewBox="0 0 32 32" {...S}>
         <rect x="7" y="4" width="18" height="24" rx="1.5" />

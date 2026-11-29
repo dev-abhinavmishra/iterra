@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from 'react';
 import { useStore } from '../store';
+import { studentScans } from './student';
 
 /* window.iterra declared in shell/src/hub.ts */
 
@@ -16,15 +17,21 @@ interface GradeSummary {
 function summary(): GradeSummary | null {
   if (!useStore.persist?.hasHydrated?.()) return null;
 
-  const { tests, scans } = useStore.getState();
+  const state = useStore.getState();
+  const { tests, scans, studentProfile, user } = state;
+  const fallbackName = user?.displayName || (user?.email ? user.email.split('@')[0] : '');
+  const profile = studentProfile.name || studentProfile.id
+    ? studentProfile
+    : { name: fallbackName, id: '' };
+  const ownScans = studentScans(scans, profile);
 
-  // The mark most recently touched = the test owning the newest scan.
+  // The student's most recent attempt = the test owning their newest scan.
   let lastMark: GradeSummary['lastMark'] = null;
-  if (scans.length) {
-    const newest = scans.reduce((a, b) => ((b.createdAt || 0) > (a.createdAt || 0) ? b : a));
+  if (ownScans.length) {
+    const newest = ownScans.reduce((a, b) => ((b.createdAt || 0) > (a.createdAt || 0) ? b : a));
     const test = tests.find((t) => t.id === newest.testId);
     if (test) {
-      const its = scans.filter((s) => s.testId === test.id);
+      const its = ownScans.filter((s) => s.testId === test.id);
       const pct = its.length
         ? Math.round((its.reduce((sum, s) => sum + s.percentage, 0) / its.length) * 10) / 10
         : null;
