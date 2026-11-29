@@ -2,13 +2,6 @@ import { expect, it } from 'vitest';
 import { getPlaceComponent } from './index';
 import { loadPlaceSafely, type PlaceLoaderDependencies, type PlaceLoadPhase } from './offlinePlaceLoader';
 
-function deferred() {
-  let resolve!: () => void;
-  let reject!: (error: Error) => void;
-  const promise = new Promise<void>((res, rej) => { resolve = res; reject = rej; });
-  return { promise, resolve, reject };
-}
-
 it('does not import a cold place while offline, then imports only after preparation succeeds', async () => {
   let connected = false;
   let prepared = false;
@@ -83,29 +76,24 @@ it('continues online when only offline storage failed and exposes that limitatio
   expect(phases).toContainEqual(['loading', 'Offline cache quota exceeded.']);
 });
 
-it('bounds online preparation retries and waits for a reset instead of poisoning the lazy import', async () => {
+it('tries the online import when offline preparation fails', async () => {
   let attempts = 0;
   let imported = false;
-  let reachedRetry = deferred();
+  const phases: Array<[PlaceLoadPhase, string | undefined]> = [];
   const controller = new AbortController();
   const dependencies: PlaceLoaderDependencies<string> = {
     isOnline: () => true,
     prepare: async () => { attempts += 1; return { ok: false, error: 'server unavailable' }; },
     importPlace: async () => { imported = true; return 'loaded'; },
     waitForOnline: async () => {},
-    waitForRetry: signal => {
-      reachedRetry.resolve();
-      return new Promise((_, reject) => signal.addEventListener('abort', () => reject(new DOMException('canceled', 'AbortError')), { once: true }));
-    },
+    waitForRetry: async () => {},
     delay: async () => {},
-    onPhase: () => {},
+    onPhase: (phase, message) => phases.push([phase, message]),
   };
-  const pending = loadPlaceSafely(controller.signal, dependencies);
-  await reachedRetry.promise;
-  expect(attempts).toBe(3);
-  expect(imported).toBe(false);
-  controller.abort();
-  await expect(pending).rejects.toMatchObject({ name: 'AbortError' });
+  await expect(loadPlaceSafely(controller.signal, dependencies)).resolves.toBe('loaded');
+  expect(attempts).toBe(1);
+  expect(imported).toBe(true);
+  expect(phases).toContainEqual(['loading', expect.stringContaining('offline')]);
 });
 
 it('creates a new React.lazy type for an explicit retry generation', () => {

@@ -60,6 +60,17 @@ test('core is the entry static closure and excludes lazy tools and features', ()
   assert(policy.dynamicFeatures.core['src/integration/ImportPreview.tsx'].entry === '/assets/import-preview-a1.js');
 });
 
+test('discovers a shared app entry through its source-keyed nested feature', () => {
+  const manifest = manifestFor();
+  manifest['src/apps/index.ts'].dynamicImports = ['src/apps/ink/App.tsx', '_entry-hash.js'];
+  delete manifest['src/apps/syllabus/App.tsx'];
+  manifest['_entry-hash.js'] = { file: 'assets/entry-hash.js', name: 'entry', isDynamicEntry: true, imports: ['src/shared.ts'], dynamicImports: ['src/apps/syllabus/lib/hacPdf.ts'] };
+  manifest['src/apps/syllabus/lib/hacPdf.ts'] = { file: 'assets/pdf-hash.js', src: 'src/apps/syllabus/lib/hacPdf.ts', imports: ['_entry-hash.js'] };
+  const policy = buildPrecachePolicy(manifest);
+  assert.equal(policy.toolEntries.syllabus, '/assets/entry-hash.js');
+  assert.equal(policy.dynamicFeatures.tools.syllabus['src/apps/syllabus/lib/hacPdf.ts'].entry, '/assets/pdf-hash.js');
+});
+
 test('main.tsx fallback identifies itself as the HTML module URL', () => {
   const manifest = manifestFor();
   manifest['index.html'].isEntry = false;

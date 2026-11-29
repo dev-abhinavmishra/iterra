@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const DEFAULT_DIST = fileURLToPath(new URL('../dist', import.meta.url));
 const INVENTORY_FILE_PATTERN = /\.(js|css|woff2?|svg|png|webp)$/i;
-const TOOL_ENTRY_PATTERN = /^(?:\.\/)?src\/apps\/([^/]+)\/App\.(?:tsx?|jsx?)$/i;
+const TOOL_ENTRY_PATTERN = /^(?:\.\/)?src\/apps\/([^/]+)\/(?:App|entry)\.(?:tsx?|jsx?)$/i;
 const BUILD_ID_SHELL_FILES = ['index.html', 'iterra-hub.js', 'site.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 function sorted(values) {
@@ -211,7 +211,15 @@ export function buildPrecachePolicy(manifest) {
   const coreKeys = staticClosure(mainEntry);
   const discoveredTools = new Map();
   for (const dynamicKey of dynamicEntriesIn(coreKeys)) {
-    const id = toolIdForEntry(dynamicKey, manifest[dynamicKey]);
+    let id = toolIdForEntry(dynamicKey, manifest[dynamicKey]);
+    // Rollup may turn a source-backed entry into an anonymous shared chunk
+    // when a nested feature imports code from it. The deliberately named
+    // entry facade still owns its source-keyed, app-local dynamic features.
+    if (!id && manifest[dynamicKey]?.name === 'entry') {
+      const owners = new Set((manifest[dynamicKey].dynamicImports || []).map(key =>
+        normalizedSourceKey(manifest[key]?.src || key).match(/^src\/apps\/([^/]+)\//i)?.[1]?.toLowerCase()).filter(Boolean));
+      if (owners.size === 1) id = [...owners][0];
+    }
     if (!id) continue;
     if (discoveredTools.has(id) && discoveredTools.get(id) !== dynamicKey) {
       throw new Error(`Duplicate logical tool ID "${id}" in Vite entries: ${discoveredTools.get(id)} and ${dynamicKey}`);

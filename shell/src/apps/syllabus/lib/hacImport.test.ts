@@ -48,3 +48,18 @@ it('uses OCR positions across page breaks and preserves an N/A possible score', 
   expect(result.rows).toHaveLength(2);
   expect(result.rows[1]).toMatchObject({ course: '1234 - 2 AP Math', title: 'Bonus', total: null });
 });
+
+it('reads full-view OCR assignment and category weights', () => {
+  const word = (x: number, y: number, text: string) => ['5','1','1','1','1','1',x,y,'30','20','95',text].join('\t');
+  const page = ['level\tpage',
+    word(100,100,'1234-1'), word(250,100,'Math'), word(1400,100,'AVG'),
+    word(300,150,'Assignment'), word(600,150,'Category'), word(800,150,'Score'), word(900,150,'Total'), word(1000,150,'Weight'),
+    word(1100,150,'Weighted'), word(1200,150,'Weighted'), word(1300,150,'Average'),
+    word(100,200,'11/02/2026'), word(300,200,'Quiz'), word(600,200,'Formative'), word(800,200,'95'), word(900,200,'100'), word(1000,200,'2'), word(1100,200,'190'), word(1200,200,'200'), word(1300,200,'90'),
+    word(100,250,'Categories'),
+    word(100,300,'Formative'), word(400,300,'190'), word(500,300,'2'), word(600,300,'95%'), word(700,300,'40'), word(800,300,'3800'),
+  ].join('\n');
+  const result = parseHacOcrPages([page]);
+  expect(result.rows[0]).toMatchObject({ total: 100, assignmentWeight: 2, weightedScore: 190, weightedTotal: 200 });
+  expect(result.categoryWeights['1234 - 1 Math']).toEqual({ formative: 40 });
+});

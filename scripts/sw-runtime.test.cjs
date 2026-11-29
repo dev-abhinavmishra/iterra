@@ -109,6 +109,20 @@ function createWorld({ buildPolicy, expectedBuildId = buildPolicy?.buildId, html
 
 async function has(cache, url) { return !!await cache.match(new URL(url, origin).href); }
 
+test('tool preparation always sends an identifiable terminal reply on policy errors', async () => {
+  const missingPolicy = createWorld({ buildPolicy: policy('a') });
+  const missingReplies = [];
+  await missingPolicy.dispatch('message', { data: { type: 'iterra:prepare-tool', tool: 'ink', id: 'missing-policy' }, ports: [{ postMessage: value => missingReplies.push(value) }] });
+  assert(missingReplies.some(reply => reply.type === 'iterra:tool-ready' && reply.id === 'missing-policy' && reply.ok === false));
+
+  const missingTool = createWorld({ buildPolicy: policy('a') });
+  await missingTool.dispatch('install');
+  await missingTool.dispatch('activate');
+  const toolReplies = [];
+  await missingTool.dispatch('message', { data: { type: 'iterra:prepare-tool', tool: 'unknown', id: 'missing-tool' }, ports: [{ postMessage: value => toolReplies.push(value) }] });
+  assert(toolReplies.some(reply => reply.type === 'iterra:tool-ready' && reply.id === 'missing-tool' && reply.ok === false));
+});
+
 test('fresh install precaches only core and keeps legacy and unrelated caches untouched', async () => {
   const storage = new TestCacheStorage();
   await storage.open('unrelated-app-cache');

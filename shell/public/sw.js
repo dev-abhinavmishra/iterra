@@ -288,13 +288,13 @@ async function respondHashedAsset(request, policy) {
 async function prepareTool(tool, event, reply) {
   const policy = await getActivePolicy();
   if (!policy) {
-    const result = { ok: false, offline: !self.navigator?.onLine, error: 'The active offline asset policy is unavailable.' };
+    const result = { type: 'iterra:tool-ready', id: event.data.id, ok: false, offline: !self.navigator?.onLine, error: 'The active offline asset policy is unavailable.' };
     reply(result);
     return result;
   }
   const assets = policy.tools[tool];
   if (!assets) {
-    const result = { ok: false, offline: false, error: `Tool ${tool} is not present in this build.` };
+    const result = { type: 'iterra:tool-ready', id: event.data.id, ok: false, offline: false, error: `Tool ${tool} is not present in this build.` };
     reply(result);
     return result;
   }

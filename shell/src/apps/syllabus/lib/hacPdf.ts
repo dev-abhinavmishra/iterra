@@ -10,20 +10,33 @@ export async function readHacPdf(file: File, progress: (message: string) => void
   const document = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
   try {
     const textPages: string[] = [];
+    const positionedPages: string[] = [];
     for (let i = 1; i <= document.numPages; i++) {
       const page = await document.getPage(i);
       const content = await page.getTextContent();
       const lines = new Map<number, { x: number; text: string }[]>();
+      const positioned = ['level\tpage'];
       for (const item of content.items) {
         if (!('str' in item) || !item.str.trim()) continue;
         const y = Math.round(item.transform[5] / 3) * 3;
         lines.set(y, [...(lines.get(y) ?? []), { x: item.transform[4], text: item.str }]);
+        // Use the same column-aware parser as OCR so an empty Date Assigned
+        // column does not shift the scores in a printed PDF.
+        for (const match of item.str.matchAll(/\S+/g)) {
+          const x = (item.transform[4] + item.width * (match.index ?? 0) / item.str.length) * 3;
+          positioned.push(['5', '1', '1', '1', '1', '1', Math.round(x), Math.round(-item.transform[5] * 3), '0', '0', '100', match[0]].join('\t'));
+        }
       }
       textPages.push([...lines].sort((a, b) => b[0] - a[0]).map(([, items]) => items.sort((a,b) => a.x-b.x).map(item => item.text).join('  ')).join('\n'));
+      positionedPages.push(positioned.join('\n'));
     }
     const text = textPages.join('\n');
     const parsed = parseHac(text);
-    if (parsed.rows.length) return { ...parsed, text, usedOcr: false };
+    const positioned = parseHacOcrPages(positionedPages);
+    if (parsed.rows.length || positioned.rows.length) {
+      const best = positioned.rows.length > parsed.rows.length ? positioned : parsed;
+      return { ...best, categoryWeights: { ...parsed.categoryWeights, ...positioned.categoryWeights }, text, usedOcr: false };
+    }
     progress('Preparing OCR on this device…');
     const { createWorker, PSM } = await import('tesseract.js');
     const worker = await createWorker('eng', 1, { workerPath: workerUrl, corePath: coreUrl, langPath: new URL(import.meta.env.BASE_URL + 'ocr', window.location.origin).href, cacheMethod: 'none' });
@@ -43,7 +56,7 @@ export async function readHacPdf(file: File, progress: (message: string) => void
         pages.push(result.data.tsv ?? '');
         canvas.width = 0; canvas.height = 0;
       }
-      return { ...parseHacOcrPages(pages), categoryWeights: {}, text: '', usedOcr: true };
+      return { ...parseHacOcrPages(pages), text: '', usedOcr: true };
     } finally { await worker.terminate(); }
   } finally { await document.destroy(); }
 }

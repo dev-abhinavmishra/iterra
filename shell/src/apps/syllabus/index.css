@@ -1029,6 +1029,7 @@
 .it-place-syllabus .hac-import-head p:not(.kicker), .it-place-syllabus .hac-import-help { margin-top:5px; font-size:12px; color:var(--color-ink-soft); line-height:1.5; }
 .it-place-syllabus .hac-import-body { display:grid; gap:10px; margin-top:18px; font-size:13px; }
 .it-place-syllabus .hac-import-body textarea, .it-place-syllabus .hac-review select { width:100%; padding:10px; border:1px solid var(--color-line); border-radius:6px; background:var(--color-paper); color:var(--color-ink); }
+.it-place-syllabus .hac-review select option, .it-place-syllabus .hac-review select optgroup { background:var(--color-paper); color:var(--color-ink); }
 .it-place-syllabus .hac-import-actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
 .it-place-syllabus .hac-file { cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
 .it-place-syllabus .hac-file input { width:1px; height:1px; position:absolute; opacity:0; }

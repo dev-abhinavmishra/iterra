@@ -22,7 +22,7 @@ const importers: Record<string, PlaceImporter> = {
   ink: () => import('./ink/App'),
   rhythm: () => import('./rhythm/App'),
   proof: () => import('./proof/App'),
-  syllabus: () => import('./syllabus/App'),
+  syllabus: () => import('./syllabus/entry'),
   gradestack: () => import('./gradestack/App'),
   margin: () => import('./margin/App'),
   flashcards: () => import('./flashcards/App'),
@@ -158,7 +158,7 @@ function prepareTool(id: string, signal: AbortSignal): Promise<ToolPrepareResult
         online()
           ? { ok: true, offlineReady: false, warning: 'This tool can open online, but we couldn’t confirm offline saving.' }
           : { ok: false, offline: true, error: 'This tool isn’t saved for offline use yet.' },
-      ), 120_000);
+      ), online() ? 10_000 : 120_000);
       startTimeout = window.setTimeout(() => finish(
         online()
           ? { ok: true, offlineReady: false, warning: 'This tool needs internet right now — offline saving isn’t available yet.' }

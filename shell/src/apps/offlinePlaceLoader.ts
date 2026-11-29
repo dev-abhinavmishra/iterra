@@ -30,7 +30,6 @@ function throwIfAborted(signal: AbortSignal): void {
 }
 
 export async function loadPlaceSafely<T>(signal: AbortSignal, deps: PlaceLoaderDependencies<T>): Promise<T> {
-  let consecutiveFailures = 0;
   let onlineOnlyWarning: string | undefined;
   while (true) {
     throwIfAborted(signal);
@@ -51,18 +50,12 @@ export async function loadPlaceSafely<T>(signal: AbortSignal, deps: PlaceLoaderD
     if (!deps.isOnline()) {
       deps.onPhase('offline', ready.error);
       await deps.waitForOnline(signal);
-      consecutiveFailures = 0;
       continue;
     }
-
-    consecutiveFailures += 1;
-    if (consecutiveFailures < 3) {
-      await deps.delay(300 * consecutiveFailures, signal);
-      continue;
-    }
-    deps.onPhase('error', ready.error || 'This tool couldn\u2019t be opened.');
-    await deps.waitForRetry(signal);
-    consecutiveFailures = 0;
+    // A cache preparation failure does not mean the app cannot be fetched.
+    // Try the normal online import; its own error path still offers a retry.
+    onlineOnlyWarning = 'This opened online, but it isn\u2019t ready to work offline yet.';
+    break;
   }
 
   throwIfAborted(signal);
