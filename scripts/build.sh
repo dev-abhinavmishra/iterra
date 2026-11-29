@@ -12,7 +12,7 @@ if [[ ! -f shell/node_modules/typescript/bin/tsc || ! -f shell/node_modules/vite
 fi
 
 echo "── service-worker graph policy tests"
-node --test scripts/emit-sw-manifest.test.mjs scripts/sw-runtime.test.cjs
+node --test scripts/emit-sw-manifest.test.mjs scripts/sw-runtime.test.cjs scripts/prerender-sync.test.mjs
 
 # rm -rf the dir outright; if a Windows process has a handle on it (Explorer,
 # indexer, a stale watcher), empty it in place instead — same result.
@@ -42,6 +42,6 @@ node scripts/emit-sw-manifest.mjs
 # SEO pass: static marketing pages + sitemap always; landing prerender
 # snapshot when a Chromium is available (skips gracefully on bare CI).
 echo "── seo prerender"
-node scripts/prerender.mjs || echo "seo prerender failed — dist still valid"
+ITERRA_PREPARED_DIST=1 node scripts/prerender.mjs || echo "seo prerender failed — dist still valid"
 
 echo "── terrain built → dist/"

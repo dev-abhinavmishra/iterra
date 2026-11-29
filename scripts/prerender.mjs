@@ -13,6 +13,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { writeSeoPages } from './seo-pages.mjs';
+import { syncPrerenderInputs } from './prerender-sync.mjs';
 
 const DIST = path.resolve(process.argv[2] || 'dist');
 const SITE = 'https://iterrapp.vercel.app';
@@ -262,17 +263,9 @@ async function snapshotPages(base) {
   }
   // `npm run seo` skips the vite build, so shell/public assets (iterra-pages.js,
   // icons, og cards) can go stale in dist/. Sync them so previews match deploys.
-  const pub = path.resolve('shell/public');
-  if (fs.existsSync(pub)) {
-    fs.cpSync(pub, DIST, { recursive: true });
-  }
-  // Same for the app shell itself: without this, dist/index.html keeps whatever
-  // the last snapshot wrote and the landing prerender serves its own stale
-  // output forever (old meta description, old hashed assets).
-  const sh = path.resolve('shell/dist');
-  if (fs.existsSync(sh)) {
-    fs.cpSync(sh, DIST, { recursive: true });
-  }
+  // A production build has already stamped index.html and sw.js. Copying
+  // the unstamped shell over them here would break offline updates.
+  syncPrerenderInputs(DIST, process.cwd(), process.env.ITERRA_PREPARED_DIST === '1');
   writeSeoPages(DIST);
 
   const srv = await serve(DIST);
