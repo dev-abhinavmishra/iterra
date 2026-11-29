@@ -9,6 +9,10 @@ How Iterra gets found on Google, what the build emits, and the ongoing plan.
   in `shell/index.html` if a custom domain is added).
 - `/` — the landing page, **prerendered to real HTML** at build time by
   `scripts/prerender.mjs` (headless Chromium snapshot of the rendered SPA).
+- `/marketing` — the "About Iterra" overview page (`shell/src/Marketing.tsx`),
+  also snapshotted to `dist/marketing/index.html` by the same prerender pass
+  with its own title/description/canonical. Every marketing page's breadcrumb
+  and nav link here.
 - `/tools` — static index of all nine tools.
 - `/tools/<place>` — one static, keyword-targeted page per tool
   (`boxed`, `syllabus`, `rhythm`, `flashcards`, `ink`, `margin`,
@@ -59,10 +63,10 @@ How Iterra gets found on Google, what the build emits, and the ongoing plan.
    `iterra-assets/pages.*`, `feed.xml`, `llms.txt`, and `sitemap.xml`
    (pure Node, no browser needed — works on any CI). It also syncs
    `shell/public/` into `dist/` first so `npm run seo` stays fresh.
-2. Landing snapshot — serves `dist/` locally, loads `/` in headless
-   Chromium, writes the serialized DOM back to `dist/index.html`.
-   Skips gracefully if no browser exists; the SPA shell still ships full
-   meta/OG/JSON-LD from `shell/index.html`.
+2. Page snapshots — serves `dist/` locally, loads `/` and `/marketing` in
+   headless Chromium, writes the serialized DOM back to `dist/index.html`
+   and `dist/marketing/index.html`. Skips gracefully if no browser exists;
+   the SPA shells still ship full meta/OG/JSON-LD from `shell/index.html`.
 
 The service worker validates `iterra-build-id` in the HTML before caching
 navigations — the snapshot keeps that meta, so offline caching is unaffected.

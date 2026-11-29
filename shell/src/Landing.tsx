@@ -105,6 +105,7 @@ export function LandingPage({ onEnter, onGo }: { onEnter: (id: string) => void; 
         <div className="atlas-horizon" aria-hidden="true"><i /></div>
         <div className="atlas-signature">Iterra<span aria-hidden="true">✧</span></div>
         <div className="atlas-end-links"><p><HardDrive size={16} /> Your workspace saves on this device.</p><nav className="atlas-end-nav" aria-label="Resources">
+          <a href="/marketing">About Iterra</a>
           <a href="/guides">Study guides</a>
           <a href="/tools">Tools</a>
           <a href="/compare">Comparisons</a>

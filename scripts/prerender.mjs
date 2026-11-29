@@ -91,12 +91,56 @@ function findBrowser() {
   return null;
 }
 
-async function snapshotLanding(base) {
+/* Pages snapshotted into static HTML after the SPA loads them. The
+   /marketing route renders the same bundle (main.tsx branches on
+   pathname), so one browser pass covers both. */
+const SNAPSHOTS = [
+  {
+    route: '/',
+    file: 'index.html',
+    wait: '.atlas-hero, main, #root > *',
+  },
+  {
+    route: '/marketing',
+    file: 'marketing/index.html',
+    wait: '.marketing-page',
+    meta: {
+      title: 'Iterra — Your Studies, All Together',
+      description:
+        'Iterra is a free, local-first study workspace: planning, course-aware notes, spaced-repetition flashcards, a focus timer, and practice testing in one calm place. No account required.',
+    },
+  },
+];
+
+/* Replace one <head> tag wholesale — serialized DOM attribute order and
+   quoting vary, so match the whole tag rather than a substring. */
+function swapTag(html, re, tag) {
+  return re.test(html) ? html.replace(re, tag) : html;
+}
+
+function applyMetaOverrides(html, { title, description }, route) {
+  if (title) html = swapTag(html, /<title>[\s\S]*?<\/title>/, `<title>${title}</title>`);
+  if (description) {
+    html = swapTag(html, /<meta[^>]*name="description"[^>]*>/, `<meta name="description" content="${description}" />`);
+    html = swapTag(html, /<meta[^>]*property="og:description"[^>]*>/, `<meta property="og:description" content="${description}" />`);
+    html = swapTag(html, /<meta[^>]*name="twitter:description"[^>]*>/, `<meta name="twitter:description" content="${description}" />`);
+  }
+  const url = `${SITE}${route === '/' ? '/' : route}`;
+  html = swapTag(html, /<link[^>]*rel="canonical"[^>]*>/, `<link rel="canonical" href="${url}" />`);
+  html = swapTag(html, /<meta[^>]*property="og:url"[^>]*>/, `<meta property="og:url" content="${url}" />`);
+  if (title) {
+    html = swapTag(html, /<meta[^>]*property="og:title"[^>]*>/, `<meta property="og:title" content="${title}" />`);
+    html = swapTag(html, /<meta[^>]*name="twitter:title"[^>]*>/, `<meta name="twitter:title" content="${title}" />`);
+  }
+  return html;
+}
+
+async function snapshotPages(base) {
   let chromium;
   try {
     ({ chromium } = await import('playwright-core'));
   } catch {
-    console.log('prerender: playwright-core not installed — skipping landing snapshot');
+    console.log('prerender: playwright-core not installed — skipping page snapshots');
     return;
   }
   const exe = findBrowser();
@@ -143,7 +187,7 @@ async function snapshotLanding(base) {
       try { cli = require.resolve('playwright-core/cli.js'); } catch { /* give up below */ }
     }
     if (!cli || !fs.existsSync(cli)) {
-      console.log('prerender: playwright cli not resolvable — skipping landing snapshot');
+      console.log('prerender: playwright cli not resolvable — skipping page snapshots');
       return;
     }
     try {
@@ -167,7 +211,7 @@ async function snapshotLanding(base) {
     }
   }
   if (!browser) {
-    console.log('prerender: no usable browser — skipping landing snapshot');
+    console.log('prerender: no usable browser — skipping page snapshots');
     return;
   }
   try {
@@ -176,29 +220,36 @@ async function snapshotLanding(base) {
       deviceScaleFactor: 1,
       serviceWorkers: 'block',
     });
-    const page = await ctx.newPage();
-    await page.goto(`${base}/`, { waitUntil: 'load', timeout: 60000 });
-    // wait for the landing hero, then settle fonts/lazy chunks/animations
-    await page.waitForSelector('.atlas-hero, main, #root > *', { timeout: 30000 });
-    await page.waitForTimeout(4500);
-    let html = await page.content();
+    for (const snap of SNAPSHOTS) {
+      const page = await ctx.newPage();
+      await page.goto(`${base}${snap.route}`, { waitUntil: 'load', timeout: 60000 });
+      // wait for the page's hero, then settle fonts/lazy chunks/animations
+      await page.waitForSelector(snap.wait, { timeout: 30000 });
+      await page.waitForTimeout(4500);
+      let html = await page.content();
+      await page.close();
 
-    // The SPA will hydrate over this snapshot on load. Keep the
-    // iterra-build-id meta — the service worker validates it before
-    // caching navigations for offline use.
-    html = html.replace(/ data-moving="(?:true|false)"/, '');
+      // The SPA will hydrate over this snapshot on load. Keep the
+      // iterra-build-id meta — the service worker validates it before
+      // caching navigations for offline use.
+      html = html.replace(/ data-moving="(?:true|false)"/, '');
 
-    // Make sure crawlers get absolute social URLs even if the source
-    // index.html drifts — idempotent: only inject what's missing.
-    const head = [];
-    if (!html.includes('rel="canonical"')) head.push(`<link rel="canonical" href="${SITE}/" />`);
-    if (!html.includes('application/ld+json')) {
-      head.push(`<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Iterra","url":"${SITE}/"}</script>`);
+      if (snap.meta) html = applyMetaOverrides(html, snap.meta, snap.route);
+
+      // Make sure crawlers get absolute social URLs even if the source
+      // index.html drifts — idempotent: only inject what's missing.
+      const head = [];
+      if (!html.includes('rel="canonical"')) head.push(`<link rel="canonical" href="${SITE}${snap.route}" />`);
+      if (!html.includes('application/ld+json')) {
+        head.push(`<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Iterra","url":"${SITE}/"}</script>`);
+      }
+      if (head.length) html = html.replace('</head>', `${head.join('\n')}\n</head>`);
+
+      const out = path.join(DIST, snap.file);
+      fs.mkdirSync(path.dirname(out), { recursive: true });
+      fs.writeFileSync(out, html);
+      console.log(`prerender: snapshot written → dist/${snap.file}`);
     }
-    if (head.length) html = html.replace('</head>', `${head.join('\n')}\n</head>`);
-
-    fs.writeFileSync(path.join(DIST, 'index.html'), html);
-    console.log('prerender: landing snapshot written → dist/index.html');
   } finally {
     await browser.close();
   }
@@ -226,7 +277,7 @@ async function snapshotLanding(base) {
 
   const srv = await serve(DIST);
   try {
-    await snapshotLanding(`http://127.0.0.1:${PORT}`);
+    await snapshotPages(`http://127.0.0.1:${PORT}`);
   } finally {
     srv.close();
   }

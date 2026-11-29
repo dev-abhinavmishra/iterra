@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import './ui/place-colors.css';
 import App, { ShellBoundary } from './App';
+import { MarketingNav, MarketingPage } from './Marketing';
 import { placeHashFromAppUrl } from './route';
 import { registerIntegrationCommands } from './integration/commands';
 import { ensureIntegrationMigrations, installCrossTabSync } from './integration/migration';
@@ -138,7 +139,9 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ShellBoundary>
-      <App />
+      {window.location.pathname.replace(/\/$/, '') === '/marketing' ? (
+        <><MarketingNav /><MarketingPage onGo={url => { window.location.href = '/' + url; }} /></>
+      ) : <App />}
     </ShellBoundary>
   </StrictMode>,
 );

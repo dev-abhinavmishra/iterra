@@ -4,13 +4,15 @@
    routes. Styled to match the landing page's atlas look: deep-green sky,
    gold hairlines, Newsreader display type, IBM Plex Mono labels. */
 import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, unlinkSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { transformSync } from 'esbuild';
 import { GUIDES, GUIDE_BY_SLUG } from './seo-guides-data.mjs';
 import { COMPARE_PAGES } from './seo-compare-data.mjs';
 
 export const SITE = 'https://iterrapp.vercel.app';
+const REPO_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 
 /* Real pixel dimensions for /shots/*.webp so width/height attributes reserve
    the correct aspect ratio (they were hardcoded 1440x900 while most shots are
@@ -36,7 +38,7 @@ function webpSize(file) {
 function shotDims(src) {
   if (!src.startsWith('/shots/')) return { w: 1440, h: 900 };
   if (!_dimCache.has(src)) {
-    _dimCache.set(src, webpSize(join('shell/public', src)) || webpSize(join('dist', src)) || { w: 1440, h: 900 });
+    _dimCache.set(src, webpSize(join(REPO_ROOT, 'shell/public', src)) || webpSize(join(REPO_ROOT, 'dist', src)) || { w: 1440, h: 900 });
   }
   return _dimCache.get(src);
 }
@@ -759,7 +761,6 @@ h2.sec{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:11.5px;le
 .compare-table thead .us{color:var(--accent)}
 .compare-table tbody tr.us td{background:#f4f8f2}
 .compare-table tbody tr.us td.us{background:#e2edde}
-@media(prefers-reduced-motion:no-preference){.compare-table tbody tr{transition:background .15s}.compare-table tbody tr:not(.us):hover td{background:#faf6ea}}
 .matchup{display:flex;align-items:center;gap:.7rem;margin-top:1.4rem;flex-wrap:wrap}
 .matchup .chip{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:.5rem 1.05rem;border:1px solid var(--line2);border-radius:999px;background:var(--sheet);color:var(--ink);transition:transform .2s,box-shadow .2s,border-color .2s}
 .matchup .chip:hover{transform:translateY(-2px);box-shadow:0 10px 20px -12px rgba(31,36,31,.4);border-color:rgba(43,84,64,.4)}
@@ -925,9 +926,9 @@ body.reader .guide-article{max-width:46rem}
 .read-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--sage));transform:scaleX(0);transform-origin:left}
 .guide-layout{display:block}
 @media(min-width:1200px){
-  .guide-layout{display:grid;grid-template-columns:minmax(0,44rem) minmax(14rem,17rem);gap:3.5rem;justify-content:center;max-width:64rem}
-  .guide-article{max-width:none}
-  .toc{display:none}
+  .guide-layout.has-rail{display:grid;grid-template-columns:minmax(0,44rem) minmax(14rem,17rem);gap:3.5rem;justify-content:center;max-width:64rem}
+  .guide-layout.has-rail .guide-article{max-width:none}
+  .guide-layout.has-rail .toc{display:none}
 }
 .toc-rail{display:none}
 @media(min-width:1200px){
@@ -999,9 +1000,9 @@ body.reader .guide-article{max-width:46rem}
 .fact{transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s,border-color .22s}
 .fact:hover{transform:translateY(-2px);border-color:rgba(43,84,64,.45);box-shadow:0 12px 24px -14px rgba(43,84,64,.5)}
 .compare-table td,.compare-table th{transition:background .15s}
-.compare-table .col,.prose-table .col{background:#f5eedd!important}
-.compare-table thead th.col{background:#eee2c6!important}
-.prose-table thead th.col{background:#e8dfc4!important}
+.compare-table .colhi,.prose-table .colhi{background:#f5eedd}
+.compare-table thead th.colhi{background:#eee2c6}
+.prose-table thead th.colhi{background:#e8dfc4}
 
 /* ── data & text representations inside articles ──────── */
 .steps{list-style:none;padding:0;margin:1.6rem 0;counter-reset:step;display:grid;gap:.9rem}
@@ -1033,7 +1034,6 @@ body.reader .guide-article{max-width:46rem}
 .prose-table tbody tr:last-child td{border-bottom:none}
 .prose-table tbody tr{transition:background .15s}
 .prose-table td,.prose-table th{transition:background .15s}
-.prose-table tbody tr:hover td{background:#faf6ea}
 .prose-table td:first-child{font-weight:600;color:var(--ink);position:sticky;left:0;background:var(--sheet);box-shadow:1px 0 0 var(--line)}
 .prose-table thead th:first-child{background:#f4f1e6;z-index:2}
 @media(max-width:640px){.prose-table td:first-child{background:#fffdf6}.prose-table thead th:first-child{background:#f4f1e6}}
@@ -1219,6 +1219,131 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .prose h2:target,.prose h3:target,.sec:target,.block:target{animation:tgt 1.9s ease;border-radius:8px}
 @media(prefers-reduced-motion:reduce){.prose h2:target,.prose h3:target,.sec:target,.block:target{animation:none;outline:2px solid var(--gold);outline-offset:4px}}
 details.faq:target{border-color:var(--gold)}
+
+/* ── marketing rehaul: wider canvas, calmer docs rail, richer modules ── */
+:root{--side-w:272px;--content-max:76rem}
+.side{top:0;bottom:0;left:0;width:var(--side-w);padding:22px 14px 16px;border:0;border-right:1px solid var(--line);border-radius:0;background:linear-gradient(180deg,#f8f6ec,#f1eee0);box-shadow:inset -1px 0 0 rgba(255,255,255,.7),18px 0 44px -40px rgba(31,36,31,.5)}
+.side::before{opacity:.04}
+.brand{padding:2px 10px 16px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.searchbox{margin:14px 3px 4px}
+.navg{margin-top:14px}
+.navg:first-of-type{margin-top:10px}
+.navg .gh{padding:10px 10px 5px}
+.side nav{gap:2px}
+.side nav a{min-height:34px;padding:7px 10px;border:1px solid transparent;color:var(--mute);font-size:13px}
+.side nav a:hover{background:rgba(255,255,255,.65);padding-left:12px;border-color:rgba(255,255,255,.55);box-shadow:none}
+.side nav a.on{background:#fffdf8;color:var(--accent);border-color:rgba(43,84,64,.18);box-shadow:inset 0 1px 0 #fff,0 8px 18px -14px rgba(43,84,64,.45)}
+.nav-fold{margin:1px 0 3px}
+.nav-fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:9px;color:var(--mute);font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background .15s,color .15s}
+.nav-fold>summary::-webkit-details-marker{display:none}
+.nav-fold>summary::after{content:"+";font-size:14px;line-height:1;color:var(--gold)}
+.nav-fold[open]>summary::after{content:"–"}
+.nav-fold>summary:hover{background:rgba(255,255,255,.6);color:var(--ink)}
+.nav-fold .count{font-size:9px;letter-spacing:.08em;border:1px solid var(--line2);border-radius:999px;padding:1px 6px;color:var(--faint);background:rgba(255,255,255,.5)}
+.nav-fold-body{display:grid;gap:2px;padding:2px 0 6px 10px;margin:1px 0 4px 9px;border-left:1px solid rgba(120,115,90,.22)}
+.nav-fold-body a{padding-left:10px}
+.side .end{padding:14px 10px 2px;border-top:1px solid rgba(120,115,90,.25)}
+.main{margin-left:288px}
+.wrap{max-width:var(--content-max);padding:0 clamp(20px,3vw,48px)}
+@media(max-width:1100px){.wrap{padding:0 20px}}
+.hero{border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.36),rgba(255,255,255,0) 78%)}
+.hero::after{display:none}
+h1{font-size:clamp(2.15rem,4.4vw,3.9rem);max-width:24ch}
+.lede{max-width:62ch}
+.prose{max-width:46rem}
+.guide-article{max-width:58rem}
+@media(min-width:1100px){
+  .guide-layout.has-rail{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,18rem);gap:clamp(2rem,4vw,4rem);align-items:start;max-width:76rem}
+  .guide-layout.has-rail .guide-article{max-width:none}
+  .guide-layout.has-rail .toc{display:none}
+  .guide-layout.has-rail .toc-rail{display:block;position:sticky;top:24px;align-self:start;height:fit-content;max-height:calc(100vh - 48px);overflow-y:auto;scrollbar-width:thin;padding:1.2rem 1.3rem;border-radius:16px;border:1px solid rgba(255,255,255,.6);background:linear-gradient(160deg,rgba(255,253,246,.72),rgba(240,244,230,.52));-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 18px 42px -26px rgba(31,36,31,.38)}
+  .guide-layout.has-rail .guide-article .prose{max-width:48rem}
+}
+.hero{padding:clamp(42px,6vw,88px) 0 clamp(30px,4vw,48px)}
+section.block{padding:clamp(40px,5.5vw,84px) 0}
+.prose .gsec{margin-top:3rem}
+.prose p{margin-bottom:1.28rem}
+.prose ul:not([class]),.prose ol:not([class]){margin:0 0 1.45rem}
+.prose ul:not([class])>li,.prose ol:not([class])>li{margin-bottom:.55rem}
+.byline{margin-top:1.75rem}
+.takeaways{padding:1.25rem 1.45rem;margin-top:2rem}
+.related{margin-top:3.5rem;padding-top:2rem}
+.pager{margin-top:3.5rem;padding-top:2rem}
+.foot{padding:2.6rem 0 3rem}
+.plate,.article-cover{max-width:68rem;margin-inline:auto}
+.stats{gap:.8rem;background:transparent;border:none;overflow:visible}
+.hero-stats{max-width:52rem}
+.stat{position:relative;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,#fffdf8,#fbf8ef);padding:1.35rem 1.35rem 1.25rem;box-shadow:0 1px 2px rgba(31,36,31,.04),0 14px 30px -24px rgba(31,36,31,.35);overflow:hidden}
+.stat::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--sage));opacity:.8}
+.stat .v{font-size:clamp(1.8rem,2.4vw,2.45rem)}
+.stat .l{padding-right:.2rem}
+.fact{background:#fffdf8;box-shadow:0 1px 2px rgba(31,36,31,.04)}
+.prose blockquote.pull{max-width:46rem;margin:2.8rem auto;padding:2.35rem 2.6rem 2.1rem;background:linear-gradient(145deg,#fffdf8,#f2efe0);border:1px solid var(--line2);border-radius:18px;box-shadow:0 24px 50px -34px rgba(31,36,31,.45)}
+.pull::before{font-size:4rem;margin-bottom:1rem}
+.pull::after{font-size:4rem;margin-top:1rem}
+.prose .callout{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;background:linear-gradient(115deg,#fbf7ea,#eef3e4);padding:1.15rem 1.4rem 1.1rem 1.3rem;box-shadow:0 12px 30px -24px rgba(31,36,31,.25)}
+.prose .callout::before{display:inline-block;margin-bottom:.55rem;padding:.18rem .55rem;border-radius:999px;background:rgba(217,200,151,.38);letter-spacing:.14em}
+.table-wrap{border:1px solid var(--line2);border-radius:16px;background:#fffdf8;box-shadow:0 18px 42px -30px rgba(31,36,31,.32)}
+.prose-table th,.prose-table td{padding:.8rem 1rem}
+.compare-table th,.compare-table td{padding:.75rem 1rem}
+.prose-table thead th{background:#edf2e6;color:#3c4a3d;border-bottom:1px solid var(--line2)}
+.prose-table td:first-child{background:#fffdf8}
+.prose-table td:first-child.colhi{background:#efe6cf}
+.prose-table tbody tr:hover td{background:#f3ecd9}
+.prose-table tbody tr:hover td:first-child{background:#e7dcc0;box-shadow:2px 0 0 var(--gold2)}
+.compare-table thead th{background:var(--night);color:#eef4dc;border-bottom:1px solid rgba(255,255,255,.14)}
+.compare-table thead th.us.colhi{background:#d7e7ca}
+.compare-table tbody th{background:#f8f6ec}
+.compare-table tbody tr:hover td{background:#f3ecd9}
+.compare-table tbody tr:hover th{background:#efe8d6}
+.compare-table tbody tr.us:hover td{background:#e7efdf}
+.compare-table tbody tr.us:hover td.us{background:#d7e7ca}
+.compare-table tbody tr:not(.us):hover td.us{background:#dcead2}
+.compare-table td.us.colhi{background:#dcead2}
+.tscroll{border:1px solid var(--line2);border-radius:16px;background:#fffdf8;box-shadow:0 18px 42px -30px rgba(31,36,31,.3);overflow-x:auto}
+.mistakes{display:grid;gap:.75rem;border-top:none}
+.mistakes li{grid-template-columns:1.4rem 1fr 1fr;gap:1rem;padding:1.05rem 1.2rem;border:1px solid var(--line);border-radius:14px;background:var(--sheet);box-shadow:0 1px 2px rgba(31,36,31,.04)}
+.faq-list{gap:.7rem}
+details.faq{border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:0;margin:0;box-shadow:0 1px 2px rgba(31,36,31,.04)}
+details.faq:first-child{border-top:1px solid var(--line)}
+details.faq summary{padding:1.05rem 1.3rem}
+details.faq .a{margin-top:.8rem;padding:0 1.3rem 1.2rem}
+details.faq[open] summary{border-bottom:1px solid var(--line)}
+.wins-grid .win-card{border:1px solid var(--line);border-top:none;border-radius:16px;background:var(--sheet);padding:1.35rem 1.4rem;box-shadow:0 14px 34px -26px rgba(31,36,31,.28)}
+.win-card.us{border-color:rgba(43,84,64,.32);background:linear-gradient(160deg,#f2f7ec,#fffdf8)}
+.win-card.them{background:#faf7ec}
+.rows{display:grid;gap:.8rem;border-top:none}
+.rows>li{border-bottom:none;margin:0}
+.rows a{padding:1.05rem 3rem 1.05rem 1.1rem;border:1px solid transparent;border-radius:14px}
+.rows a:hover{border-color:var(--line);background:var(--sheet);box-shadow:0 14px 34px -26px rgba(31,36,31,.28)}
+.rows a::after{right:1rem;top:1.2rem}
+.rows .t{font-size:1.18rem}
+.picks .pick{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:16px;background:var(--sheet);padding:1.35rem 1.4rem 1.25rem;box-shadow:0 14px 34px -26px rgba(31,36,31,.22)}
+.picks .pick:hover{transform:translateY(-3px);box-shadow:0 20px 42px -28px rgba(43,84,64,.4)}
+.pager a{border:1px solid var(--line);border-radius:14px;background:var(--sheet);padding:1rem 1.15rem;box-shadow:0 10px 26px -22px rgba(31,36,31,.3)}
+.pager .next{border-color:rgba(43,84,64,.25);background:linear-gradient(160deg,#f3f7ec,#fffdf8)}
+@media(max-width:960px){
+  .side{top:10px;bottom:10px;left:10px;right:10px;width:auto;max-width:360px;border:1px solid rgba(255,255,255,.6);border-radius:18px;transform:translateX(calc(-100% - 30px));transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s}
+  body.nav-open .side{transform:none}
+  .main{margin-left:0}
+  .mistakes li{grid-template-columns:1.4rem 1fr}
+  .m-r{grid-column:2;margin-top:.4rem;padding-top:.7rem;border-top:1px dashed var(--line)}
+}
+@media(max-width:720px){.pager{gap:1rem}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.stats{grid-template-columns:1fr}}
+@media(prefers-reduced-transparency:reduce){.side,.toc-rail{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.side,.toc-rail{background:#fbf8ef}}
+@media(forced-colors:active){.side{border:1px solid CanvasText}.side,.toc-rail,.nav-fold,details.faq,.rows a,.pager a,.stat,.win-card{border-color:CanvasText}}
+/* Shared editorial finish for the resource pages. */
+body{background:#f5f3eb} body::before,body::after{display:none}
+.side{background:#ecefe4;box-shadow:none;border-color:#d4ddcf;backdrop-filter:none;-webkit-backdrop-filter:none}
+.side::before{display:none}.side nav a{border-radius:3px}.side nav a.on{background:#dce8d8;box-shadow:none;border-color:#c5d5c3}
+.hero{background:#f5f3eb;border-color:#d4ddcf}.hero h1{font-weight:400;letter-spacing:-.055em}.hero h1 em{color:#6c8c68}
+.kicker{color:#67816a;letter-spacing:.13em}.kicker::before{background:#8aa386}
+.frame,.hero-fig .frame{border-radius:3px;box-shadow:0 18px 40px -28px #213c2b66}.frame:hover img{transform:none}
+.cta a{border-radius:3px;font-size:.9rem}.cta .primary{background:#d0e2a9;color:#173b2d}
+.rows{gap:0;border-top:1px solid #d4ddcf}.rows>li{border-bottom:1px solid #d4ddcf}.rows a{padding:1.35rem 3rem 1.35rem .25rem;border:0;border-radius:0}.rows a:hover{background:#e9eee3;box-shadow:none}.rows a::after{right:.75rem;opacity:1;transform:none;color:#52745a}.rows .t{font-size:1.3rem;font-weight:400}
+.foot{background:#173b2d;color:#d6e3d5;border:0;padding:3rem 0}.foot a,.foot .fk,.foot .fm{color:#c7d8c7}.foot a:hover{color:#fff}
+
 `;
 
 /* String/comment-aware CSS minifier: collapses whitespace runs and trims
@@ -1261,10 +1386,10 @@ function minifyCss(css) {
   return out;
 }
 
-const CSS_MIN = minifyCss(CSS);
+const CSS_MIN = minifyCss(CSS + '\n' + readFileSync(join(REPO_ROOT, 'scripts/seo-design.css'), 'utf8'));
 const CSS_NAME = `iterra-assets/pages.${createHash('sha1').update(CSS_MIN).digest('hex').slice(0, 10)}.css`;
 
-const JS_SRC = existsSync('shell/public/iterra-pages.js') ? readFileSync('shell/public/iterra-pages.js', 'utf8') : '';
+const JS_SRC = existsSync(join(REPO_ROOT, 'shell/public/iterra-pages.js')) ? readFileSync(join(REPO_ROOT, 'shell/public/iterra-pages.js'), 'utf8') : '';
 const JS_MIN = JS_SRC
   ? transformSync(JS_SRC, { minify: true, target: 'es2019' }).code
   : '';
@@ -1289,6 +1414,14 @@ function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/* Titles in the content files use <em> as an authoring marker for the sage
+   accent. Keep that marker out of plain-text contexts, and render it safely
+   wherever a heading actually needs markup. */
+const stripEm = (s) => String(s).replace(/<\/?em>/g, '');
+function emHtml(s) {
+  return esc(s).replace(/&lt;em&gt;([\s\S]*?)&lt;\/em&gt;/g, '<em>$1</em>');
+}
+
 function metaDesc(s, max = 158) {
   s = String(s).replace(/\s+/g, ' ').trim();
   if (s.length <= max) return s;
@@ -1309,6 +1442,9 @@ const topicSlug = (k) => k.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-
    Content is authored in seo-guides-data.mjs — no user input reaches this. */
 function inline(s) {
   let out = esc(s);
+  /* Authored prose may contain <em> markers; restore only that one tag after
+     escaping so the rest of the string remains inert. */
+  out = out.replace(/&lt;em&gt;/g, '<em>').replace(/&lt;\/em&gt;/g, '</em>');
   out = out.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt, url) => {
     if (/^https?:\/\//.test(url)) return `<a href="${url}" rel="noopener" class="ext">${txt}</a>`;
     if (/^(\/|#|mailto:|tel:)/.test(url)) return `<a href="${url}">${txt}</a>`;
@@ -1391,7 +1527,7 @@ function renderBlocks(blocks) {
           .map((d) => `<div class="def"><dt>${inline(d.t)}</dt><dd>${inline(d.d)}</dd></div>`)
           .join('')}</dl>`;
       if (b.k === 'table')
-        return `<div class="table-wrap" tabindex="0" role="region" aria-label="${esc(b.caption || 'Table — scrollable')}"><table class="prose-table">${b.caption ? `<caption class="vh">${esc(b.caption)}</caption>` : ''}<thead><tr>${b.head
+        return `<p class="table-hint" data-table-hint hidden>Scroll horizontally to see the full table <span aria-hidden="true">→</span></p><div class="table-wrap" tabindex="0" role="region" aria-label="${esc(b.caption || 'Table — scrollable')}"><table class="prose-table">${b.caption ? `<caption class="vh">${esc(b.caption)}</caption>` : ''}<thead><tr>${b.head
           .map((h) => `<th scope="col">${inline(h)}</th>`)
           .join('')}</tr></thead><tbody>${b.rows
           .map((r) => `<tr>${r.map((c) => `<td>${inline(c)}</td>`).join('')}</tr>`)
@@ -1452,24 +1588,24 @@ function header(activePath) {
     `<a href="${href}"${act(href)}><span class="lbl">${label}</span>${extra}</a>`;
   const placeLinks = TOOLS.map((t) => navLink(t.path, esc(t.name))).join('\n');
   const guideArr = GUIDES.map((g) =>
-    navLink(`/guides/${g.slug}`, esc(g.title.replace(/<\/?em>/g, ''))),
+    navLink(`/guides/${g.slug}`, esc(stripEm(g.title))),
   );
-  const guideLinks =
-    guideArr.length > 12
-      ? `${guideArr.slice(0, 10).join('\n')}\n<div class="nav-more" hidden>${guideArr.slice(10).join('\n')}</div>\n<button type="button" class="nav-more-btn" data-more aria-expanded="false">Show all guides</button>`
-      : guideArr.join('\n');
-  const compareLinks = COMPARE_PAGES.map((p) =>
-    navLink(`/${p.section}/${p.slug}`, esc(String(p.h1).replace(/<\/?em>/g, ''))),
-  ).join('\n');
+  const guideLinks = `<details class="nav-fold"${activePath.startsWith('/guides/') ? ' open' : ''}><summary><span>All guide articles</span><span class="count">${GUIDES.length}</span></summary><div class="nav-fold-body">${guideArr.join('\n')}</div></details>`;
+  const compareArr = COMPARE_PAGES.map((p) =>
+    navLink(`/${p.section}/${p.slug}`, esc(stripEm(String(p.h1)))),
+  );
+  const compareLinks = `<details class="nav-fold"${activePath.startsWith('/compare/') || activePath.startsWith('/alternatives/') ? ' open' : ''}><summary><span>All comparison pages</span><span class="count">${COMPARE_PAGES.length}</span></summary><div class="nav-fold-body">${compareArr.join('\n')}</div></details>`;
   return `<div class="docs">
 <noscript><style>.nav-more[hidden],.rows li[hidden]{display:block}.nav-more-btn,.rows-more{display:none}</style></noscript>
 <a class="skip" href="#content">Skip to content</a>
 <aside class="side" id="docs-nav">
-<a class="brand" href="/"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Iterra</a>
+<button class="side-close" type="button" aria-label="Close resource menu">×</button>
+<a class="brand" href="/marketing"><span class="brand-star" aria-hidden="true">✳</span> iterra</a>
 <label class="searchbox"><span class="sq" aria-hidden="true">⌕</span><input id="navfilter" type="search" placeholder="Filter pages…" aria-label="Filter pages" autocomplete="off" /><kbd>⌘K</kbd></label>
-<nav aria-label="Iterra documentation">
+<nav aria-label="Resource directory">
 <div class="navg"><div class="gh">Workspace</div>
-${navLink('/', 'Overview')}
+${navLink('/marketing', 'About Iterra')}
+${navLink('/', 'Workspace home')}
 ${navLink('/#/today', 'Today', '<span class="ext">app</span>')}
 ${navLink('/#/courses', 'Courses', '<span class="ext">app</span>')}
 ${navLink('/#/library', 'Library', '<span class="ext">app</span>')}
@@ -1496,9 +1632,15 @@ ${compareLinks}
 <div class="scrim" data-nav-close></div>
 <div class="main">
 <header class="topbar">
-<button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="docs-nav">Menu</button>
-<a class="tb-brand" href="/"><span class="emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Iterra</a>
-<a class="tb-open" href="/#/today">Open ↗</a>
+<button type="button" class="nav-toggle" data-nav-toggle aria-label="Browse resources" aria-expanded="false" aria-controls="docs-nav">☰ <span>Browse</span></button>
+<a class="tb-brand" href="/marketing"><span class="brand-star" aria-hidden="true">✳</span> iterra</a>
+<nav class="tb-links" aria-label="Marketing navigation">
+<a href="/tools"${activePath.startsWith('/tools') ? ' aria-current="page"' : ''}>Tools</a>
+<a href="/guides"${activePath.startsWith('/guides') ? ' aria-current="page"' : ''}>Guides</a>
+<a href="/topics"${activePath.startsWith('/topics') ? ' aria-current="page"' : ''}>Topics</a>
+<a href="/compare"${activePath.startsWith('/compare') || activePath.startsWith('/alternatives') ? ' aria-current="page"' : ''}>Compare</a>
+</nav>
+<a class="tb-open" href="/#/today">Open workspace <span aria-hidden="true">↗</span></a>
 </header>
 <main class="content" id="content" tabindex="-1">
 `;
@@ -1511,8 +1653,8 @@ function crumbs(items) {
 }
 
 function footer() {
-  const sectionLinks = ['/', '/tools', '/guides', '/compare', '/alternatives']
-    .map((h) => `<a href="${h}">${{ '/': 'Overview', '/tools': 'All tools', '/guides': 'Guides', '/compare': 'Compare', '/alternatives': 'Alternatives' }[h]}</a>`)
+  const sectionLinks = ['/marketing', '/', '/tools', '/guides', '/compare', '/alternatives']
+    .map((h) => `<a href="${h}">${{ '/marketing': 'About Iterra', '/': 'Workspace home', '/tools': 'All tools', '/guides': 'Guides', '/compare': 'Compare', '/alternatives': 'Alternatives' }[h]}</a>`)
     .join('\n');
   const topGuides = GUIDES.slice(0, 6)
     .map((g) => `<a href="/guides/${g.slug}">${esc(g.title.replace(/<\/?em>/g, ''))}</a>`)
@@ -1535,9 +1677,8 @@ ${topGuides}
 
 export function renderToolPage(tool) {
   const url = `${SITE}${tool.path}`;
-  /* h1 carries one <em> for the sage italic accent — split it out safely */
-  const hm = tool.h1.match(/^(.*?)<em>(.*?)<\/em>(.*)$/s) || [null, tool.h1, '', ''];
-  const h1html = `${esc(hm[1])}${hm[2] ? `<em>${esc(hm[2])}</em>` : ''}${esc(hm[3] || '')}`;
+  /* h1 carries <em> markers for the sage italic accent — render them safely */
+  const h1html = emHtml(tool.h1);
   const feats = tool.features
     .map((f, i) => `<li><span class="n mono">${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(f)}</span></li>`)
     .join('\n');
@@ -1676,11 +1817,12 @@ ${jsonLd(ld)}
 <body class="pt-tool">
 ${header(tool.path)}
 <section class="hero"><div class="wrap">
-${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Tools', href: '/tools' }, { label: tool.name }])}
+${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Tools', href: '/tools' }, { label: tool.name }])}
 <div class="kicker mono">${esc(tool.kicker)} · the ${esc(tool.name)} place</div>
 <h1>${h1html}</h1>
 <p class="lede">${esc(tool.lede)}</p>
 ${factHtml}
+<div class="cta hero-action"><a class="primary" href="/#/p/${tool.id}">Open ${esc(tool.name)} <span aria-hidden="true">↗</span></a><a class="ghost" href="#what">See what it does ↓</a></div>
 <div class="meta-row"><span>Updated ${dateFmt(tool.updated)}</span><span>${toolReadMin} min read</span><span><a href="/tools">All tools</a></span></div>
 </div></section>
 <div class="wrap">
@@ -1802,8 +1944,7 @@ function guideReadMinutes(g) {
 
 export function renderGuidePage(guide) {
   const url = `${SITE}/guides/${guide.slug}`;
-  const hm = guide.title.match(/^(.*?)<em>(.*?)<\/em>(.*)$/s) || [null, guide.title, '', ''];
-  const h1html = `${esc(hm[1])}${hm[2] ? `<em>${esc(hm[2])}</em>` : ''}${esc(hm[3] || '')}`;
+  const h1html = emHtml(guide.title);
   const slugify = (s) =>
     String(s).toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'section';
   const figToolId = guideFigTool(guide);
@@ -1911,7 +2052,6 @@ ${nextGuide ? `<a class="next" href="/guides/${nextGuide.slug}"><span class="dir
   const toolsUsed = (guide.tools || [])
     .map((id) => TOOLS.find((t) => t.id === id))
     .filter(Boolean);
-  const coverTool = toolsUsed[0] || TOOLS[0];
   const takeawaysHtml = guide.takeaways?.length
     ? `<aside class="takeaways"><span class="tk mono">Key takeaways</span><ul>${guide.takeaways
         .map((t) => `<li>${inline(t)}</li>`)
@@ -1919,19 +2059,12 @@ ${nextGuide ? `<a class="next" href="/guides/${nextGuide.slug}"><span class="dir
     : '';
   const articleEndHtml = `<div class="article-end"><div><span class="mono">Put it to work</span><p>The method only matters if it survives the week — Iterra keeps the plan, review, notes, and timer in one place.</p></div><div class="cta"><a class="primary" href="/#/today">Open the workspace →</a><a class="ghost" href="/tools">Browse the tools</a></div></div>`;
   const authorCardHtml = `<div class="author-card"><span class="av" aria-hidden="true">IT</span><div><span class="mono">About the author</span><div class="t">The Iterra terrain team</div><p class="d">Iterra is a free, local-first study workspace — planner, notes, flashcards, timer, and grader sharing one picture of your courses. These guides are written from what actually survives a semester, not what sounds good in a headline.</p><div class="share"><span class="mono">Share</span><a href="https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(guide.title.replace(/<\/?em>/g, ''))}" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}" target="_blank" rel="noopener noreferrer">LinkedIn</a><button type="button" data-copy="${url}">Copy link</button></div></div></div>`;
-  /* three article hero treatments, rotated by guide index */
-  const variant = ((gi % 3) + 3) % 3; /* 0 cover below · 1 split hero · 2 centered */
-  const heroCopy = `${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Guides', href: '/guides' }, ...(TOPIC_PAGE_SLUGS.has(topicSlug(guide.kicker)) ? [{ label: guide.kicker, href: `/topics/${topicSlug(guide.kicker)}` }] : []), { label: guide.title.replace(/<\/?em>/g, '') }])}
+  const heroCopy = `${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Guides', href: '/guides' }, ...(TOPIC_PAGE_SLUGS.has(topicSlug(guide.kicker)) ? [{ label: guide.kicker, href: `/topics/${topicSlug(guide.kicker)}` }] : []), { label: guide.title.replace(/<\/?em>/g, '') }])}
 <div class="kicker mono">Iterra Guides · <a class="klink" href="${topicHref(guide.kicker)}">${esc(guide.kicker)}</a></div>
 <h1>${h1html}</h1>
 <p class="lede">${inline(guide.lede)}</p>
 <div class="byline"><span class="av" aria-hidden="true">IT</span><span class="who">Iterra terrain team</span><span class="dot">·</span><time datetime="${guide.datePublished}">${dateFmt(guide.datePublished)}</time>${guide.dateModified && guide.dateModified !== guide.datePublished ? `<span class="dot">·</span><span>Updated <time datetime="${guide.dateModified}">${dateFmt(guide.dateModified)}</time></span>` : ''}<span class="dot">·</span><span>${guideReadMinutes(guide)} min read</span><span class="dot">·</span><a href="/guides">All guides</a></div>`;
-  const heroFig = `<div class="frame">${shotImg(`/shots/${coverTool.id}.webp`, { alt: `${coverTool.name} inside the Iterra study workspace`, eager: true })}</div>`;
-  const heroHtml =
-    variant === 1
-      ? `<section class="hero hero-split"><div class="wrap"><div class="hero-grid"><div class="hero-copy">${heroCopy}</div><figure class="hero-fig">${heroFig}</figure></div></div></section>`
-      : `<section class="hero${variant === 2 ? ' hero-center' : ''}"><div class="wrap">${heroCopy}</div></section>`;
-  const coverHtml = variant === 1 ? '' : `<figure class="plate article-cover">${heroFig}</figure>`;
+  const heroHtml = `<section class="hero"><div class="wrap">${heroCopy}</div></section>`;
   const toolsHtml = toolsUsed.length
     ? `<section class="block">
 <div class="connect"><div>
@@ -2047,7 +2180,6 @@ ${(guide.keywords || []).slice(0, 3).map((k) => `<meta property="article:tag" co
 <link rel="manifest" href="/site.webmanifest" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
-${preloadImg(`/shots/${coverTool.id}.webp`)}
 
 ${jsonLd(ld)}
 </head>
@@ -2055,9 +2187,8 @@ ${jsonLd(ld)}
 ${header(`/guides/${guide.slug}`)}
 ${heroHtml}
 <div class="wrap">
-${coverHtml}
-<div class="guide-layout">
-<article class="guide-article${variant !== 1 ? ' dc' : ''}">
+<div class="guide-layout${tocRail ? ' has-rail' : ''}">
+<article class="guide-article">
 ${tocHtml}
 ${takeawaysHtml}
 ${sectionsHtml}
@@ -2386,17 +2517,16 @@ export function renderGuidesIndex() {
 <link rel="manifest" href="/site.webmanifest" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
-${preloadImg('/shots/ink.webp')}
 
 ${jsonLd(ld)}
 </head>
 <body class="pt-guides">
 ${header('/guides')}
 <section class="hero"><div class="wrap">
-${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Guides' }])}
+${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Guides' }])}
 <div class="kicker mono">Iterra Guides</div>
-<h1>Study better, <em>with evidence</em></h1>
-<p class="lede">Practical guides to the methods that actually work — planning, memory, focus, and the tools that make them stick. No productivity fluff; just what the research supports and what students actually need.</p>
+<h1>Make more of <em>how you study.</em></h1>
+<p class="lede">Thoughtful, practical guides for planning your time, understanding more, and finding a way to study that works for you.</p>
 <div class="stats hero-stats">
 <div class="stat"><span class="v">${GUIDES.length}</span><span class="l">Guides, all free</span></div>
 <div class="stat"><span class="v">~${Math.round(GUIDES.reduce((a, g) => a + guideReadMinutes(g), 0) / 60 * 10) / 10} hrs</span><span class="l">Total reading time</span></div>
@@ -2404,17 +2534,15 @@ ${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Guides' }])}
 </div>
 </div></section>
 <div class="wrap">
-<figure class="plate">
-<div class="frame">${shotImg('/shots/ink.webp', { alt: "Iterra's Ink place — linked notes behind these study guides", eager: true })}</div>
-</figure>
+
 <section class="block">
-<h2 class="sec mono">Start here</h2>
+<div class="library-intro"><div><span class="library-eyebrow">A PLACE TO BEGIN / 01</span><h2>Start <em>somewhere.</em></h2></div><p>A few thoughtful reads for the work ahead.</p></div>
 <div class="picks">
 ${picksHtml}
 </div>
 </section>
 <section class="block">
-<h2 class="sec mono">Browse the guides</h2>
+<div class="library-intro"><div><span class="library-eyebrow">THE COLLECTION / 02</span><h2>Follow your <em>curiosity.</em></h2></div><p>Find the ideas and techniques you need, one topic at a time.</p></div>
 <p class="read-count mono" data-read-count data-total="${GUIDES.length}" hidden></p>
 ${topicNav}
 ${cards}
@@ -2453,12 +2581,7 @@ export function renderTopicPage(topic) {
       (g) => `<li><a href="/guides/${g.slug}"><span class="k mono"><time datetime="${g.datePublished}">${dateFmt(g.datePublished)}</time> · ${guideReadMinutes(g)} min read</span><span class="t">${esc(g.title.replace(/<\/?em>/g, ''))}</span><span class="d">${esc(g.description.split('.')[0])}.</span></a></li>`,
     )
     .join('\n');
-  /* rotate the same three hero treatments guides use, with the topic's
-     first guide's cover tool as the plate */
-  const tVariant = ((ti % 3) + 3) % 3;
-  const tTool = TOOLS.find((x) => x.id === (topic.guides[0]?.tools || [])[0]) || TOOLS[0];
-  const tFig = `<div class="frame">${shotImg(`/shots/${tTool.id}.webp`, { alt: `${tTool.name} inside the Iterra study workspace`, eager: true })}</div>`;
-  const tCopy = `${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Guides', href: '/guides' }, { label: topic.kicker }])}
+  const tCopy = `${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Guides', href: '/guides' }, { label: topic.kicker }])}
 <div class="kicker mono">Iterra Guides · ${esc(topic.kicker)}</div>
 <h1>${esc(topic.kicker)}${/guide/i.test(topic.kicker) ? '.' : ' <em>guides.</em>'}</h1>
 <p class="lede">${esc(topic.note || `Every Iterra guide filed under ${topic.kicker.toLowerCase()} — practical, research-backed, and free.`)}</p>
@@ -2466,11 +2589,7 @@ export function renderTopicPage(topic) {
 <div class="stat"><span class="v">${topic.guides.length}</span><span class="l">Guides in this topic</span></div>
 <div class="stat"><span class="v">~${Math.round(topic.guides.reduce((a, g) => a + guideReadMinutes(g), 0) / 60 * 10) / 10} hrs</span><span class="l">Total reading time</span></div>
 </div>`;
-  const tHero =
-    tVariant === 1
-      ? `<section class="hero hero-split"><div class="wrap"><div class="hero-grid"><div class="hero-copy">${tCopy}</div><figure class="hero-fig">${tFig}</figure></div></div></section>`
-      : `<section class="hero${tVariant === 2 ? ' hero-center' : ''}"><div class="wrap">${tCopy}</div></section>`;
-  const tPlate = tVariant === 1 ? '' : `<figure class="plate article-cover">${tFig}</figure>`;
+  const tHero = `<section class="hero"><div class="wrap">${tCopy}</div></section>`;
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -2530,7 +2649,6 @@ export function renderTopicPage(topic) {
 <link rel="manifest" href="/site.webmanifest" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
-${preloadImg(`/shots/${tTool.id}.webp`)}
 
 ${jsonLd(ld)}
 </head>
@@ -2538,11 +2656,6 @@ ${jsonLd(ld)}
 ${header(`/topics/${topic.slug}`)}
 ${tHero}
 <div class="wrap">
-${tPlate}
-${TOPIC_SECTIONS[topic.kicker] ? `<section class="block">
-<h2 class="sec mono">${esc(TOPIC_SECTIONS[topic.kicker].h2)}</h2>
-<div class="prose">${renderBlocks(mistakeify(TOPIC_SECTIONS[topic.kicker]))}</div>
-</section>` : ''}
 <section class="block" style="border-bottom:none">
 <ul class="rows">
 ${rows}
@@ -2554,6 +2667,10 @@ ${rows}
 </div>
 ${topicPager}
 </section>
+${TOPIC_SECTIONS[topic.kicker] ? `<section class="block">
+<h2 class="sec mono">${esc(TOPIC_SECTIONS[topic.kicker].h2)}</h2>
+<div class="prose">${renderBlocks(mistakeify(TOPIC_SECTIONS[topic.kicker]))}</div>
+</section>` : ''}
 </div>
 ${footer()}
 </body>
@@ -2615,22 +2732,18 @@ export function renderTopicsIndex() {
 <link rel="alternate" type="application/rss+xml" title="Iterra Guides" href="/feed.xml" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
-${preloadImg('/shots/margin.webp')}
 
 ${jsonLd(ld)}
 </head>
 <body class="pt-topics">
 ${header('/topics')}
 <section class="hero"><div class="wrap">
-${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Guides', href: '/guides' }, { label: 'Topics' }])}
+${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Guides', href: '/guides' }, { label: 'Topics' }])}
 <div class="kicker mono">Iterra Guides</div>
 <h1>Browse by <em>topic.</em></h1>
-<p class="lede">The guides, grouped the way students actually look for them — by the test they’re facing or the subject they’re drowning in.</p>
+<p class="lede">Explore study guides by subject, exam, or skill.</p>
 </div></section>
 <div class="wrap">
-<figure class="plate">
-<div class="frame">${shotImg('/shots/margin.webp', { alt: "Iterra's Margin place — course materials behind the subject guides", eager: true })}</div>
-</figure>
 <section class="block" style="border-bottom:none">
 <ul class="rows">
 ${cards}
@@ -2668,7 +2781,7 @@ export function renderToolsIndex() {
     ],
   };
   const cards = TOOLS.map(
-    (t) => `<li><a href="${t.path}"><span class="k mono">${esc(t.kicker)} · updated ${dateFmt(t.updated)}</span><span class="t">${esc(t.name)}</span><span class="d">${esc(t.lede.split('.')[0])}.</span></a></li>`,
+    (t) => `<li><a href="${t.path}"><span class="k mono">${esc(t.kicker)} · updated ${dateFmt(t.updated)}</span><span class="t">${esc(t.name)}</span><span class="d">${esc(t.lede)}</span></a></li>`,
   ).join('\n');
   return `<!doctype html>
 <html lang="en">
@@ -2699,14 +2812,13 @@ export function renderToolsIndex() {
 <link rel="alternate" type="application/rss+xml" title="Iterra Guides" href="/feed.xml" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
-${preloadImg('/shots/boxed.webp')}
 
 ${jsonLd(ld)}
 </head>
 <body class="pt-tools">
 ${header('/tools')}
 <section class="hero"><div class="wrap">
-${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Tools' }])}
+${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Tools' }])}
 <div class="kicker mono">The terrain</div>
 <h1>Nine tools. <em>One study workspace.</em></h1>
 <p class="lede">Iterra gives every course a place. Plan the week, review the cards, write the notes, run the timer, work the math — all local-first, all connected.</p>
@@ -2717,29 +2829,14 @@ ${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Tools' }])}
 </div>
 </div></section>
 <div class="wrap">
-<figure class="plate">
-<div class="frame">${shotImg('/shots/boxed.webp', { alt: "Iterra's time-blocking planner — the Boxed place", eager: true })}</div>
-</figure>
-<section class="block">
-<h2 class="sec mono">How the pieces fit together</h2>
-<div class="prose">${renderBlocks([
-  { k: 'p', t: 'Most study apps give you one tool and a login wall. Iterra gives you a workspace — the tools share courses, decks, notes and schedules, so the plan you make in the morning is the deck you review at night.' },
-  { k: 'deflist', items: [
-    { t: 'Plan', d: 'Boxed holds the week, Syllabus holds the semester, Rhythm holds the habits — the when and how often.' },
-    { t: 'Learn', d: 'Flashcards holds the recall, Ink holds the understanding, Margin holds the source material — the what.' },
-    { t: 'Measure', d: 'Timer holds the sessions, GradeStack holds the scores, Proof holds the problem-solving — the proof it worked.' },
-  ]},
-  { k: 'p', t: 'Everything lives on your device by default. No account, no subscription, no export anxiety — your study data is a folder, not a hostage.' },
-])}</div>
-</section>
 <section class="block" style="border-bottom:none">
-<h2 class="sec mono">Choose your place</h2>
+<div class="library-intro"><div><span class="library-eyebrow">THE TOOLKIT / 01</span><h2>Find your <em>place.</em></h2></div><p>Choose a tool to see how it works and open it in your workspace.</p></div>
 <ul class="rows">
 ${cards}
 </ul>
 <div class="cta" style="margin-top:2.5rem">
 <a class="primary" href="/#/today">Open the workspace →</a>
-<a class="ghost" href="/">Back to overview</a>
+<a class="ghost" href="/marketing">Back to overview</a>
 </div>
 </section>
 </div>
@@ -2751,23 +2848,7 @@ ${footer()}
 
 /* ── Chunk A: comparison & alternatives pages ─────────── */
 
-const COMPARE_SHOT = '/shots/today.webp';
-/* per-page hero shots: the Iterra tool that answers each comparison */
-const PAGE_SHOT = {
-  'iterra-vs-notion': 'ink',
-  'iterra-vs-quizlet': 'flashcards',
-  'iterra-vs-anki': 'flashcards',
-  'iterra-vs-study-smarter': 'today',
-  'iterra-vs-structured': 'boxed',
-  'quizlet-alternative': 'flashcards',
-  'notion-alternative': 'ink',
-  'anki-alternative': 'flashcards',
-  'study-smarter-alternative': 'today',
-  'free-study-planner': 'boxed',
-  'best-study-apps': 'today',
-};
-
-function compareHead({ title, description, url, image, published, modified, keywords, prevUrl, nextUrl, shot }) {
+function compareHead({ title, description, url, image, published, modified, keywords, prevUrl, nextUrl }) {
   return `<title>${esc(title)}</title>
 <meta name="description" content="${esc(metaDesc(description))}" />
 ${keywords?.length ? `<meta name="keywords" content="${esc(keywords.join(', '))}" />` : ''}
@@ -2796,13 +2877,12 @@ ${published ? `<meta property="article:published_time" content="${published}" />
 <link rel="alternate" type="application/rss+xml" title="Iterra Guides" href="/feed.xml" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
-${preloadImg(shot || COMPARE_SHOT)}`;
+`;
 
 }
 
 function emH1(h1) {
-  const hm = String(h1).match(/^(.*?)<em>(.*?)<\/em>(.*)$/s) || [null, h1, '', ''];
-  return `${esc(hm[1])}${hm[2] ? `<em>${esc(hm[2])}</em>` : ''}${esc(hm[3] || '')}`;
+  return emHtml(h1);
 }
 
 function compareLd(page, url, extra = []) {
@@ -2886,7 +2966,7 @@ export function renderComparePage(page) {
       return `<tr${usRow ? ' class="us"' : ''}><th scope="row">${esc(r[0])}</th>${cells}</tr>`;
     })
     .join('\n');
-  const thead = `<thead><tr><th scope="col"></th>${page.table.headers
+  const thead = `<thead><tr><th scope="col">${esc(page.table.headers[0] || '')}</th>${page.table.headers
     .slice(1)
     .map((h, i) => `<th scope="col"${isVs && i === 0 ? ' class="us"' : ''}>${esc(h)}</th>`)
     .join('')}</tr></thead>`;
@@ -2942,23 +3022,14 @@ ${page.related.map((r) => `<a href="${r.href}">${esc(r.label)}</a>`).join('\n')}
     ((page.lede || '') + (page.verdict || '') + JSON.stringify(page.table || '') + JSON.stringify(page.sections || '') +
       (page.faqs || []).map((f) => f.q + ' ' + f.a).join(' ') + (page.iterraWins || []).join(' ') + (page.rivalWins || []).join(' ')).length / 800,
   ));
-  /* rotate the same three hero treatments used on guide articles */
-  const cIdx = COMPARE_PAGES.indexOf(page);
-  const cVariant = ((cIdx % 3) + 3) % 3;
-  const cCopy = `${crumbs([{ label: 'Iterra', href: '/' }, { label: base === 'compare' ? 'Compare' : 'Alternatives', href: `/${base}` }, { label: String(page.h1).replace(/<\/?em>/g, '') }])}
+  const cCopy = `${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: base === 'compare' ? 'Compare' : 'Alternatives', href: `/${base}` }, { label: String(page.h1).replace(/<\/?em>/g, '') }])}
 <div class="kicker mono">${esc(page.kicker)} · Iterra terrain</div>
 <h1>${emH1(page.h1)}</h1>
 <p class="lede">${esc(page.lede)}</p>
 ${matchupHtml}
 ${factHtml}
 <div class="meta-row"><span>${dateFmt(page.datePublished)}</span>${page.dateModified && page.dateModified !== page.datePublished ? `<span>Updated ${dateFmt(page.dateModified)}</span>` : ''}<span>${cReadMin} min read</span><span><a href="/${base}">All ${base === 'compare' ? 'comparisons' : 'alternatives'}</a></span></div>`;
-  const pageShot = PAGE_SHOT[slug] ? `/shots/${PAGE_SHOT[slug]}.webp` : COMPARE_SHOT;
-  const shotTool = TOOLS.find((t) => t.id === PAGE_SHOT[slug]);
-  const cFig = `<div class="frame">${shotImg(pageShot, { alt: shotTool ? `${shotTool.name} inside the Iterra study workspace` : 'The Iterra study workspace', eager: true })}</div>`;
-  const cHeroHtml =
-    cVariant === 1
-      ? `<section class="hero hero-split"><div class="wrap"><div class="hero-grid"><div class="hero-copy">${cCopy}</div><figure class="hero-fig">${cFig}</figure></div></div></section>`
-      : `<section class="hero${cVariant === 2 ? ' hero-center' : ''}"><div class="wrap">${cCopy}</div></section>`;
+  const cHeroHtml = `<section class="hero"><div class="wrap">${cCopy}</div></section>`;
   /* jump-chip wayfinding for the now-longer decision pages */
   const cChips = [
     ['at-a-glance', 'At a glance'],
@@ -2973,7 +3044,6 @@ ${factHtml}
           .map(([id, label]) => `<a href="#${id}">${esc(String(label).replace(/<[^>]+>/g, ''))}</a>`)
           .join('')}</nav>`
       : '';
-  const cCoverHtml = cVariant === 1 ? '' : `<figure class="plate">${cFig}</figure>`;
 
   return `<!doctype html>
 <html lang="en">
@@ -2998,7 +3068,6 @@ ${compareHead({
         : page.rival && page.rival !== 'roundup'
           ? [`${page.rival.split(' (')[0]} alternative`, 'best study apps', 'free study planner', 'student productivity apps']
           : ['best study apps', 'study app comparison', 'quizlet alternative', 'notion alternative for students'],
-    shot: pageShot,
   })}
 ${jsonLd(ld)}
 </head>
@@ -3006,13 +3075,13 @@ ${jsonLd(ld)}
 ${header(`/${base}/${slug}`)}
 ${cHeroHtml}
 <div class="wrap compare-body">
-${cCoverHtml}
 ${cTocHtml}
 <aside class="tldr"><span class="tk mono">In short</span><p>${esc(tldrOf(page.verdict))}</p></aside>
 <section class="block" id="at-a-glance">
 <h2 class="sec mono">At a glance</h2>
+<p class="table-hint" data-table-hint hidden>Scroll horizontally to see the full table <span aria-hidden="true">→</span></p>
 <div class="tscroll" tabindex="0" role="region" aria-label="Comparison table — scrollable">
-<table class="compare-table">
+<table class="compare-table${page.table.headers[0] === 'Rank' ? ' rank-table' : ''}">
 <caption class="vh">${esc(`Iterra compared with ${rivalLabel}`)}</caption>
 ${thead}
 <tbody>
@@ -3027,13 +3096,13 @@ ${winsHtml}
 </section>
 ${(page.sections || [])
   .map(
-    (s, i) => `<section class="block" id="section-${i + 1}" aria-labelledby="section-${i + 1}-h"><h2 class="sec mono" id="section-${i + 1}-h">${esc(s.h2)}</h2><div class="prose">${renderBlocks(mistakeify(s))}</div></section>`,
+    (s, i) => `<section class="block" id="section-${i + 1}" aria-labelledby="section-${i + 1}-h"><h2 class="sec mono" id="section-${i + 1}-h">${inline(s.h2)}</h2><div class="prose">${renderBlocks(mistakeify(s))}</div></section>`,
   )
   .join('\n')}
 <section class="block" id="verdict">
 <div class="verdict"><div>
 <span class="mono">The verdict</span>
-<p>${page.verdict.replace(/<em>/g, '<strong>').replace(/<\/em>/g, '</strong>')}</p>
+<p>${esc(page.verdict).replace(/&lt;em&gt;/g, '<strong>').replace(/&lt;\/em&gt;/g, '</strong>')}</p>
 <div class="cta">
 <a class="primary" href="/#/today">Open Iterra — free, no account →</a>
 <a class="ghost" href="/${base}">All ${base === 'compare' ? 'comparisons' : 'alternatives'}</a>
@@ -3117,14 +3186,13 @@ export function renderCompareIndex() {
 <link rel="alternate" type="application/rss+xml" title="Iterra Guides" href="/feed.xml" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
-${preloadImg(COMPARE_SHOT)}
 
 ${jsonLd(ld)}
 </head>
 <body class="pt-compare">
 ${header('/compare')}
 <section class="hero"><div class="wrap">
-${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Compare' }])}
+${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Compare' }])}
 <div class="kicker mono">Head-to-head</div>
 <h1>Compare <em>honestly.</em></h1>
 <p class="lede">Every comparison below admits where the other tool wins — because a comparison you can’t trust is just an ad. These are written by the people who make Iterra, and they say so.</p>
@@ -3135,23 +3203,8 @@ ${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Compare' }])}
 </div>
 </div></section>
 <div class="wrap">
-<figure class="plate">
-<div class="frame">${shotImg(COMPARE_SHOT, { alt: 'The Iterra study workspace', eager: true })}</div>
-</figure>
-<section class="block">
-<h2 class="sec mono">How to read these</h2>
-<div class="prose">${renderBlocks([
-  { k: 'p', t: 'Each comparison below follows the same honest structure: what the other tool does well, where Iterra genuinely wins, and a verdict for specific kinds of students — not a universal claim that one tool wins everything.' },
-  { k: 'deflist', items: [
-    { t: 'The wins grid', d: 'Every page lists where the competitor comes out ahead. If a page has nothing in that column, it is not a real comparison.' },
-    { t: 'The verdict', d: 'Written for a reader, not a search engine — "pick Notion if…" is more useful than "Iterra wins."' },
-    { t: 'The caveats', d: 'Price, privacy, offline use and platform limits are called out where they matter, not buried in fine print.' },
-  ]},
-  { k: 'quote', t: 'A comparison you can’t trust is just an ad. These are written by the people who make Iterra — and they say so.' },
-])}</div>
-</section>
 <section class="block" style="border-bottom:none">
-<h2 class="sec mono">Iterra vs the tools you know</h2>
+<div class="library-intro"><div><span class="library-eyebrow">HEAD TO HEAD / 01</span><h2>Find the <em>right fit.</em></h2></div><p>Compare strengths, trade-offs, and who each tool is best for.</p></div>
 <ul class="rows">
 ${indexCards(pages, 'compare')}
 </ul>
@@ -3217,14 +3270,13 @@ export function renderAlternativesIndex() {
 <link rel="alternate" type="application/rss+xml" title="Iterra Guides" href="/feed.xml" />
 ${FONTS}
 <link rel="stylesheet" href="/${CSS_NAME}" />
-${preloadImg('/shots/flashcards.webp')}
 
 ${jsonLd(ld)}
 </head>
 <body class="pt-alt">
 ${header('/alternatives')}
 <section class="hero"><div class="wrap">
-${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Alternatives' }])}
+${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Alternatives' }])}
 <div class="kicker mono">Way out</div>
 <h1>Outgrew the <em>app?</em></h1>
 <p class="lede">Every study app here was built to do one thing well. When one thing isn't enough anymore, these are the honest exits — including ours, and when it isn't the right one.</p>
@@ -3235,23 +3287,8 @@ ${crumbs([{ label: 'Iterra', href: '/' }, { label: 'Alternatives' }])}
 </div>
 </div></section>
 <div class="wrap">
-<figure class="plate">
-<div class="frame">${shotImg('/shots/flashcards.webp', { alt: 'Iterra flashcards — one of the tools covered in these comparisons', eager: true })}</div>
-</figure>
-<section class="block">
-<h2 class="sec mono">How these picks were chosen</h2>
-<div class="prose">${renderBlocks([
-  { k: 'p', t: 'Alternatives pages are where review sites go to hide their affiliate links. These picks were chosen on five criteria that actually matter to students — and Iterra is allowed to lose.' },
-  { k: 'deflist', items: [
-    { t: 'What it does', d: 'Does the alternative actually solve the problem you are leaving the current app for? A prettier interface is not a feature.' },
-    { t: 'What it costs', d: 'Free tier, trial, or subscription — and what happens when the trial ends. The fine print is the product.' },
-    { t: 'Where your data lives', d: 'Cloud-locked, exportable, or local-first. Your notes are years of work; portability is not a nice-to-have.' },
-    { t: 'Who it is for', d: 'Every pick names its ideal user. If none of them fit you, the honest answer is sometimes "stay where you are."' },
-  ]},
-])}</div>
-</section>
 <section class="block" style="border-bottom:none">
-<h2 class="sec mono">Picks by what you’re leaving</h2>
+<div class="library-intro"><div><span class="library-eyebrow">THE COLLECTION / 01</span><h2>Explore your <em>options.</em></h2></div><p>Explore alternatives by the tool or workflow you have in mind.</p></div>
 ${(() => {
   const topics = [];
   for (const p of pages) {
@@ -3322,6 +3359,7 @@ export function renderLlmsTxt() {
 > Iterra is a free, local-first, all-in-one study workspace for students. ${TOOLS.length} tools — time-blocking planner, course planner, habit tracker, spaced-repetition flashcards, linked notes, study material organizer, quiz & bubble-sheet grading, pomodoro/focus timer, and math workbench — unified in one browser-based environment. No account required; data lives on your device unless you choose sync.
 
 Canonical site: https://iterrapp.vercel.app
+About Iterra: https://iterrapp.vercel.app/marketing
 
 ## Tools
 
@@ -3353,6 +3391,7 @@ Sitemap: https://iterrapp.vercel.app/sitemap.xml
 export function renderSitemap(lastmod = new Date().toISOString().slice(0, 10)) {
   const urls = [
     { loc: `${SITE}/`, priority: '1.0', freq: 'weekly' },
+    { loc: `${SITE}/marketing`, priority: '0.6', freq: 'monthly' },
     { loc: `${SITE}/tools`, priority: '0.8', freq: 'weekly' },
     { loc: `${SITE}/guides`, priority: '0.8', freq: 'weekly' },
     { loc: `${SITE}/topics`, priority: '0.7', freq: 'weekly' },
@@ -3387,7 +3426,7 @@ ${body}
 
 export function render404() {
   const popular = GUIDES.slice(0, 4)
-    .map((g) => `<li><a href="/guides/${g.slug}"><span class="k mono">${esc(g.kicker || 'Guide')}</span><span class="t">${esc(g.title)}</span></a></li>`)
+    .map((g) => `<li><a href="/guides/${g.slug}"><span class="k mono">${esc(g.kicker || 'Guide')}</span><span class="t">${esc(stripEm(g.title))}</span></a></li>`)
     .join('\n');
   const hubs = [
     ['Tools', '/tools', 'Nine places for planning, notes, flashcards, grading, and focus.'],
@@ -3441,6 +3480,29 @@ ${footer()}
 </body>
 </html>
 `;
+}
+
+/* Resolve the same generated pages and hashed assets in local development. */
+export function resolveSeoRequest(pathname) {
+  const path = pathname.replace(/\/+$/, '') || '/';
+  if (path === '/feed.xml') return { body: renderFeed(), type: 'application/rss+xml; charset=utf-8', status: 200 };
+  if (path === '/sitemap.xml') return { body: renderSitemap(), type: 'application/xml; charset=utf-8', status: 200 };
+  if (path === '/llms.txt') return { body: renderLlmsTxt(), type: 'text/plain; charset=utf-8', status: 200 };
+  if (path === '/' + CSS_NAME) return { body: CSS_MIN, type: 'text/css; charset=utf-8', status: 200 };
+  if (path === '/' + JS_NAME && JS_MIN) return { body: JS_MIN, type: 'text/javascript; charset=utf-8', status: 200 };
+  const parts = path.split('/').filter(Boolean);
+  const indexes = { tools: renderToolsIndex, guides: renderGuidesIndex, topics: renderTopicsIndex, compare: renderCompareIndex, alternatives: renderAlternativesIndex };
+  if (!indexes[parts[0]]) return null;
+  let body;
+  if (parts.length === 1) body = indexes[parts[0]]();
+  else if (parts.length === 2) {
+    const [section, slug] = parts;
+    if (section === 'tools') { const item = TOOLS.find(t => t.id === slug); if (item) body = renderToolPage(item); }
+    if (section === 'guides') { const item = GUIDE_BY_SLUG[slug]; if (item) body = renderGuidePage(item); }
+    if (section === 'topics') { const item = TOPIC_PAGES.find(t => t.slug === slug); if (item) body = renderTopicPage(item); }
+    if (section === 'compare' || section === 'alternatives') { const item = COMPARE_PAGES.find(p => p.section === section && p.slug === slug); if (item) body = renderComparePage(item); }
+  }
+  return { body: body || render404(), type: 'text/html; charset=utf-8', status: body ? 200 : 404 };
 }
 
 export function writeSeoPages(distDir) {

@@ -1064,6 +1064,7 @@ export const GUIDES = [
             'Estimate coverage needed: how much material, how well do you know it already, what are the highest-yield topics?',
             'Rank courses by urgency × importance: an exam tomorrow in a class you’re failing outranks an exam next week in a class you’re acing.',
           ]},
+          { k: 'ascii', t: '┌──────────┬─────────┬─────────┬────────┬─────────────┐\n│ COURSE   │ EXAM IN │ GRADE   │ GAP    │ TRIAGE      │\n├──────────┼─────────┼─────────┼────────┼─────────────┤\n│ Biology  │ 2 days  │ 30%     │ large  │ daily block │\n│ Math     │ 5 days  │ 20%     │ medium │ alt days    │\n│ History  │ 9 days  │ 25%     │ small  │ maintenance │\n│ Chem     │ 12 days │ 25%     │ medium │ light       │\n└──────────┴─────────┴─────────┴────────┴─────────────┘' },
           { k: 'p', t: 'This matrix is your allocation key. It tells you where the next hour goes — and gives you permission to *not* study the course that needs it least.' },
           { k: 'callout', tone: 'tip', t: 'Strategic neglect is not laziness. It’s the recognition that you can’t optimize every course at once, so you optimize the portfolio.' },
         ],
@@ -2613,7 +2614,7 @@ export const GUIDES = [
     title: 'How to ace <em>multiple-choice tests</em>',
     seoTitle: 'How to Ace Multiple-Choice Tests: Strategy, Tactics, Practice',
     description:
-      'Beat multiple-choice tests with a repeatable system: read first, eliminate aggressively, spot distractor tricks, and use a two-pass strategy under time pressure.',
+      'How to ace multiple-choice tests: read the question first, eliminate aggressively, spot distractor tricks, and use a two-pass strategy under time pressure.',
     kicker: 'Study Skills',
     datePublished: '2026-09-09',
     dateModified: '2026-09-11',
@@ -2715,7 +2716,7 @@ export const GUIDES = [
         h2: 'The condensed version',
         blocks: [
           { k: 'quote', t: 'The content matters, but the process matters more — and the process can be practiced.' },
-          { k: 'p', t: 'Read the question first, formulate your answer, eliminate aggressively, and save the hard ones for a second pass. MC tests are beatable with a system.' },
+          { k: 'p', t: 'Read the question first, formulate your answer, eliminate aggressively, and save the hard ones for a second pass — that sequence is most of the battle.' },
         ],
       },
     ],
@@ -2944,7 +2945,7 @@ export const GUIDES = [
     title: 'How to <em>study math</em>',
     seoTitle: 'How to Study Math: Problems Are the Method, Not Reading',
     description:
-      'Study math like a skill, not a subject: problems are the method, the study loop builds fluency, and understanding the why beats memorizing formulas.',
+      'Study math like a skill, not a subject: problems are the method, spaced reps build fluency, and understanding the why beats memorizing formulas.',
     kicker: 'Subject Guides',
     datePublished: '2026-09-14',
     dateModified: '2026-09-14',
@@ -3050,133 +3051,110 @@ export const GUIDES = [
     title: 'How to study for the <em>SAT</em>',
     seoTitle: 'How to Study for the SAT: Strategy, Patterns, Timing',
     description:
-      'Beat the SAT with a system: know the format, practice the question patterns, review every answer, and manage your timing — preparation method beats raw knowledge.',
+      'How to actually prepare for the digital SAT: take the official practice tests first, learn what the adaptive modules do to your score, and build a week-by-week plan around your weakest question types.',
     kicker: 'Test Prep',
     datePublished: '2026-09-15',
-    dateModified: '2026-09-16',
-    readMinutes: 7,
+    dateModified: '2026-11-28',
+    readMinutes: 8,
     keywords: ['how to study for the SAT', 'SAT prep', 'SAT strategy', 'SAT practice test'],
     tools: ['timer', 'flashcards'],
     related: ['how-to-use-practice-tests', 'how-to-ace-multiple-choice-tests', 'how-to-study-for-finals-week'],
-    lede: 'The SAT is a test of patterns more than knowledge — the questions are designed to be solved with strategy, not just content. Students who treat it like a school exam (study the material, hope for the best) underperform students who treat it like a puzzle (learn the patterns, practice the timing). The difference is preparation method, not intelligence.',
+    lede: 'Nobody fails the SAT for lack of intelligence — they fail it by practicing the wrong thing for six weeks and calling it preparation. The digital SAT is a learnable format: two adaptive modules per section, short passages, and a math section where the calculator is allowed everywhere. This is how to spend your prep hours so they actually move the score.',
     takeaways: [
-      'Take a practice test first — the score breakdown tells you where to focus your time.',
-      'Practice, review, repeat — the review is where the learning happens.',
-      'Timing strategy matters as much as content knowledge.'
+      'Take a full official practice test in Bluebook before you buy a single prep book — the score report is your study plan.',
+      'The second module adapts to your first — a bad module one doesn\'t just cost points, it hands you an easier module two, so every question in module one counts double.',
+      'Reading and Writing is half the score and most people under-practice it because it feels less like "studying."'
     ],
     faq: [
       {
         q: 'How long should I study for the SAT?',
-        a: 'Most students need 2-3 months of consistent prep. An 8-12 week plan at 5-10 hours a week beats any last-minute cram — start with a practice test to find the weak spots, then schedule around them.',
+        a: 'For most students, 8–12 weeks at 4–6 hours a week is the sweet spot. Less than that and you\'re guessing at weak areas; much more and you hit diminishing returns — the College Board\'s own research shows prep gains flatten after roughly 20–30 hours of targeted work.',
       },
       {
         q: 'Is the SAT harder than the ACT?',
-        a: 'They test similar skills but with different formats. The SAT is more focused on reading comprehension and problem-solving; the ACT includes a science section and is faster-paced. The study strategy is similar — practice tests, pattern recognition, and timing — but the content emphasis differs.',
+        a: 'Different, not harder. The SAT is shorter (2h 14m vs ~2h 55m), has no science section, and leans harder on algebra and data analysis. The ACT is faster per question and includes Science, which is really a reading-comprehension test in disguise. Take one practice test of each — the score report will tell you which format suits you.',
       },
       {
-        q: 'Should I take the SAT or the ACT?',
-        a: 'Take a practice test for each and compare your scores. The SAT rewards careful reading and algebraic reasoning; the ACT rewards speed and broader content coverage. Most students do better on one format — the practice test will tell you which.',
+        q: 'Should I use a prep course or self-study?',
+        a: 'If you\'re disciplined enough to follow a schedule and review your mistakes, self-study with the official practice tests and Khan Academy (which is partnered with the College Board) costs nothing and works. A course earns its price if you need accountability or you\'re starting from a very low baseline.',
       },
     ],
     sections: [
       {
-        h2: 'Know the test before you study for it',
+        h2: 'Take the diagnostic before you study anything',
         blocks: [
-          { k: 'p', t: 'The SAT has two scored sections and a predictable rhythm: Reading and Writing flows passage-by-passage, Math splits into calculator and no-calculator. Each section tests pattern recognition under time — the student who knows the question types before test day spends their seconds answering, not decoding.' },
-          { k: 'p', t: 'The SAT has a specific structure: Reading and Writing (two modules), Math (two modules), and an optional Essay. Each section is adaptive — the second module is harder if you do well on the first. Knowing the format, timing, and question types before you start studying prevents wasted effort on material that won\'t appear.' },
-          { k: 'table', head: ['Section', 'Questions', 'Time', 'Focus'], rows: [
-            ['Reading & Writing', '54', '64 min', 'Vocabulary, comprehension, analysis'],
-            ['Math', '44', '70 min', 'Algebra, problem-solving, data analysis'],
-            ['Essay (optional)', '1', '50 min', 'Analysis of a source text'],
-          ]},
-          { k: 'p', t: 'Take a full practice test under timed conditions before you study anything. The score breakdown tells you where to focus — a student who scores 600 in Math but 400 in Reading should spend 80% of their time on Reading.' },
+          { k: 'p', t: 'The single most common prep mistake is starting with content review instead of measurement. Before you open a book, sit the official digital practice test in the Bluebook app — timed, on a laptop, no phone in the room. It\'s free, it\'s the real interface, and the score report breaks your results down by skill, not just by section.' },
+          { k: 'p', t: 'That breakdown is the whole point. "I need to study math" is useless. "I\'m losing 6 questions on linear functions in module one and 4 on synthesis questions in reading" is a plan. Write the misses down and group them — you\'ll usually find three or four clusters, and those clusters are your entire study list for the next two months.' },
+          { k: 'p', t: 'If your diagnostic score is already within ~100 points of your target, you may not need twelve weeks at all. Some students genuinely need four weeks of targeted work on one section. The test tells you which situation you\'re in — that\'s what it\'s for.' },
         ],
       },
       {
-        h2: 'The SAT study loop',
+        h2: 'Understand the adaptive part — it changes your strategy',
         blocks: [
-          { k: 'p', t: 'SAT prep works best as a cycle of practice, review, and repetition:' },
-          { k: 'steps', items: [
-            'Take a timed practice section or test.',
-            'Review every question — right and wrong — to understand the pattern.',
-            'Identify the question types you miss most often.',
-            'Drill those types with focused practice.',
-            'Take another timed test to measure progress.',
-          ]},
-          { k: 'p', t: 'The review step is where learning happens. A practice test without review is just a measurement; with review, it\'s a study session.' },
-        ],
-      },
-      {
-        h2: 'Reading and Writing: the pattern-recognition game',
-        blocks: [
-          { k: 'p', t: 'The Reading and Writing section tests whether you can identify the main idea, make inferences, and understand vocabulary in context. The questions are formulaic — once you learn the patterns, they become mechanical.' },
+          { k: 'p', t: 'The digital SAT is section-adaptive. Each section has two modules: module one is the same difficulty for everyone, but module two gets *harder* if you do well in module one and *easier* if you struggle. Two consequences most students miss:' },
           { k: 'deflist', items: [
-            { t: 'Main idea', d: 'The answer is usually a paraphrase of the passage\'s thesis.' },
-            { t: 'Inference', d: 'The answer is supported by the text, not assumed.' },
-            { t: 'Vocabulary', d: 'The correct answer fits the context, not the dictionary definition.' },
-            { t: 'Transition', d: 'The answer creates logical flow between sentences.' },
+            { t: 'There\'s no such thing as a "hard module" to dodge', d: 'You can\'t tell which module you\'re in, and a strong module one means you get the harder module two. Nailing module one isn\'t just points — it\'s what unlocks the top score range.' },
+            { t: 'Every early question compounds', d: 'A careless miss in question 5 of module one can cost you the difficult module two entirely. The first ten questions of each section deserve more care than the last ten.' },
           ]},
+          { k: 'p', t: 'This is also why "practice until it\'s easy" beats "practice until you\'ve seen everything." The exam is testing whether you can handle questions at your level consistently — the hardest questions on the test may never reach you if module one goes badly, and the easiest questions won\'t appear if it goes well.' },
         ],
       },
       {
-        h2: 'Math: the formula sheet is your friend',
+        h2: 'Reading and Writing: it\'s shorter and weirder than the old SAT',
         blocks: [
-          { k: 'p', t: 'The SAT Math section provides a formula sheet — use it. The questions test whether you can apply formulas, not whether you memorized them. The most-tested topics are algebra, problem-solving, and data analysis.' },
-          { k: 'p', t: 'For math, practice problems are the study method. Work through problems until the patterns are automatic — the exam rewards speed and accuracy, not deep understanding.' },
-        ],
-      },
-      {
-        h2: 'The timing strategy',
-        blocks: [
-          {
-            k: 'stats',
-            items: [
-              { v: '71s', l: 'Per Reading & Writing question' },
-              { v: '96s', l: 'Per Math question' },
-              { v: '2', l: 'Sections on test day' },
-              { v: '2h 14m', l: 'Total testing time' },
-            ],
-          },
-          { k: 'p', t: 'The strategy: answer the easy questions first, flag the hard ones, and come back. A question you spend 3 minutes on might cost you 3 questions you could have answered.' },
-          { k: 'p', t: 'For Reading and Writing, read the question first, then the passage — you know what you\'re looking for. For Math, write down the formula before you start solving — it prevents careless errors.' },
-          { k: 'tool', tool: 'timer', t: 'Timer replicates the SAT\'s timed pressure — practice sections at real speed until pacing becomes automatic.' },
-        ],
-      },
-      {
-        h2: 'The mistakes that cost the most points',
-        blocks: [
-                    { k: 'mistakes', items: [
-            { bad: 'Cramming formulas the night before', good: 'Drill question types weekly — the SAT tests patterns, not recall' },
-            { bad: 'Burning minutes on one hard question', good: 'Two-pass strategy: answer what you know, flag the rest' },
-            { bad: 'Practicing sections but never a full test', good: 'Full timed test every 2–3 weeks exposes pacing problems' },
-            { bad: 'Reviewing only the questions you missed', good: 'Review every question — lucky guesses are future wrong answers' }
+          { k: 'p', t: 'The old SAT had 52-minute reading sections with dense passages. The digital version gives you short passages — often a single paragraph — and about 71 seconds per question. That changes the skill being tested: it\'s less about deep reading stamina and more about fast, precise comprehension.' },
+          { k: 'p', t: 'The question types cluster into a few families, and they\'re worth learning by name:' },
+          { k: 'deflist', items: [
+            { t: 'Words in context', d: 'A vocabulary word dropped into a sentence — answer the one that fits the *tone and logic*, not the fanciest synonym. Most misses here are people picking the dictionary definition over the contextual one.' },
+            { t: 'Central ideas and details', d: 'What the passage actually says. The trap is an answer that\'s true in the real world but not stated in the text.' },
+            { t: 'Command of evidence', d: 'Pick the quotation that best supports a claim. Slow down here — these questions reward actually matching the quote to the claim, not pattern-matching.' },
+            { t: 'Inferences and boundaries', d: 'What can be concluded — and what can\'t. The wrong answers are usually plausible extrapolations the passage never makes.' },
+            { t: 'Cross-text connections', d: 'Two short passages on the same topic; find where they agree, disagree, or assume different things.' },
+            { t: 'Rhetorical synthesis', d: '"A student is writing a paper for a class… which choice most effectively uses data…" These are formulaic — once you\'ve seen ten, the pattern is mechanical.' },
           ]},
+          { k: 'p', t: 'The skill underneath all of them is the same: the answer must be *supported by the text*. Train yourself to physically point to the sentence that proves each answer before you move on. If you can\'t find it, you\'re guessing — and guessing on 54 questions is where Reading and Writing scores quietly die.' },
         ],
       },
       {
-        h2: 'Exam day, minus the surprises',
+        h2: 'Math: less memorization, more setup',
         blocks: [
-          { k: 'p', t: 'Strategy ends at the door. What happens in the building is logistics — sort it before test day, not during.' },
-          { k: 'stats', items: [
-            { v: '~2h 14m', l: 'Total testing time across both sections' },
-            { v: '154', l: 'Questions, all multiple choice or student-produced' },
-            { v: '2', l: 'Breaks, one of them ten minutes' },
-            { v: '400–800', l: 'Score scale, per section' },
+          { k: 'p', t: 'The math section covers algebra (~50%), advanced math (~30%), problem-solving and data analysis (~15%), and geometry/trigonometry (~5%). Almost everything is multiple choice except a handful of student-produced responses where you type the answer — no guessing penalty on those, so never leave them blank.' },
+          { k: 'p', t: 'Two habits separate strong math scores from mediocre ones. First: write the equation before you compute. Most SAT math misses aren\'t arithmetic errors — they\'re students who started calculating before they\'d set up what the question was actually asking. Second: the Desmos calculator is built into the test app and it\'s genuinely good. Learn it before test day — graphing a system of equations or checking a regression takes seconds with it, and fumbling with it mid-test wastes the time advantage.' },
+          { k: 'p', t: 'The formula reference sheet is provided, so stop memorizing formulas and start practicing *choosing* them. The exam question is almost never "what is the formula" — it\'s "which relationship does this situation describe." That\'s a translation problem, and translation problems improve with reps on word problems specifically.' },
+          { k: 'tool', tool: 'flashcards', t: 'Flashcards are right for the small set of math facts worth memorizing — slope formulas, exponent rules, function notation — not for problem-solving, which needs reps, not recall.' },
+        ],
+      },
+      {
+        h2: 'An eight-week plan that fits around school',
+        blocks: [
+          { k: 'steps', items: [
+            'Weeks 1–2: diagnostic test, then content review only where the report shows gaps — Khan Academy\'s official SAT course maps directly to the skill breakdown.',
+            'Weeks 3–5: section practice with review. Two focused hours beats four distracted ones — do a timed module, then spend equal time autopsying every miss.',
+            'Weeks 6–7: full-length practice tests every 7–10 days, always in Bluebook, always timed. Track the score trend, not individual scores.',
+            'Week 8: light review of your error log, one final full practice test early in the week, then rest. No new content in the last three days — it can\'t help and it adds anxiety.',
           ]},
+          { k: 'p', t: 'Notice what\'s missing: no weekend-long cram sessions. The research on test prep is boringly consistent — distributed practice beats massed practice, and sleep is when the gains consolidate. A student who sleeps six hours and reviews daily outperforms the one who pulls two all-nighters in week seven.' },
+        ],
+      },
+      {
+        h2: 'Test day, minus the surprises',
+        blocks: [
+          { k: 'p', t: 'The exam is 2h 14m plus a break — shorter than most people expect, which means pacing is less forgiving than the old paper SAT. You get about 71 seconds per Reading and Writing question and 96 per math question, and the adaptive modules mean you won\'t know your real difficulty until module two arrives.' },
           { k: 'checklist', id: 'sat-day', items: [
-            'Admission ticket and photo ID packed the night before',
-            'Approved calculator — charged or with fresh batteries',
-            'Watch or timer for the morning, not the exam room',
-            'Arrive 30–45 minutes early; traffic is not a strategy',
-            'Eat something; the brain does not run on adrenaline',
+            'Bluebook app installed and updated on a fully charged laptop the night before',
+            'Admission ticket and photo ID — check the College Board portal the morning of',
+            'Approved calculator (or plan to use the built-in Desmos)',
+            'Snacks and water for the break; the brain runs on glucose, not willpower',
+            'Arrive early — tech check-ins and seating take longer than the website implies',
           ]},
+          { k: 'p', t: 'During the test: answer every question (there\'s no penalty for guessing), flag and return rather than stall, and trust your module-one pace — rushing there costs you the harder, higher-value module two.' },
         ],
       },
       {
-        h2: 'The verdict',
+        h2: 'If you\'re choosing between the SAT and ACT',
         blocks: [
-          { k: 'quote', t: 'The score isn\'t a measure of intelligence — it\'s a measure of preparation.' },
-          { k: 'p', t: 'Know the format, practice the patterns, review every question, and manage your time ruthlessly. The SAT is beatable with a system.' },
+          { k: 'p', t: 'Take one practice test of each before committing. The SAT favors students who read carefully and think algebraically; the ACT rewards fast reading and comfort with a science section that\'s mostly data interpretation. Most students have a clear preference after two tests — and colleges accept either, so there\'s no wrong choice, only an untested one.' },
+          { k: 'tool', tool: 'timer', t: 'Timer is built for exactly this kind of timed-section practice — run SAT modules and ACT sections at real speed until the pacing stops feeling like a decision.' },
         ],
       },
     ],
@@ -3187,122 +3165,130 @@ export const GUIDES = [
     title: 'How to study for the <em>ACT</em>',
     seoTitle: 'How to Study for the ACT: Strategy, Patterns, Timing',
     description:
-      'Beat the ACT with a system: know the format, practice the question patterns, review every answer, and manage your timing — the ACT rewards speed and pattern recognition.',
+      'How to prepare for the ACT without wasting months: start with an official practice test, learn what the Science section actually measures, and build a plan around the sections costing you the most points.',
     kicker: 'Test Prep',
     datePublished: '2026-09-17',
-    dateModified: '2026-09-19',
-    readMinutes: 7,
+    dateModified: '2026-11-28',
+    readMinutes: 8,
     keywords: ['how to study for the ACT', 'ACT prep', 'ACT strategy', 'ACT practice test'],
     tools: ['timer', 'flashcards'],
     related: ['how-to-study-for-the-sat', 'how-to-use-practice-tests', 'how-to-ace-multiple-choice-tests'],
-    lede: 'The ACT is faster and broader than the SAT — more questions, less time per question, and a science section the SAT doesn\'t have. But the prep strategy is the same: learn the patterns, practice under timed conditions, and review every question. The students who improve are the ones who treat prep as a system, not a cram.',
+    lede: 'The ACT asks 215 questions in under three hours, which means it\'s less a test of what you know and more a test of how fast you can apply it. That\'s good news for prep: speed and pattern recognition are trainable skills, and the students who improve fastest are the ones who practice under the real clock from week one — not the ones who "study content" for a month.',
     takeaways: [
-      'Take a practice test first — the score breakdown tells you where to focus.',
-      'Practice, review, repeat — the loop is the method.',
-      'The ACT is faster than the SAT — timing strategy matters as much as content.'
+      'The ACT\'s Science section doesn\'t test science — it tests whether you can read graphs and tables fast. Practice data interpretation, not biology.',
+      'There\'s no formula sheet on ACT Math. You need the formulas cold, but more importantly you need to recognize which one a word problem is asking for.',
+      'Six to ten weeks of targeted practice beats a semester of casual review — the score report tells you exactly where the points are.'
     ],
     faq: [
       {
         q: 'How long should I study for the ACT?',
-        a: 'Most students need 6-10 weeks of consistent prep for a meaningful improvement. Start with a practice test to gauge your baseline, then build a schedule around your weak sections. The ACT rewards consistent practice more than last-minute cramming.',
+        a: 'For most students, 6–10 weeks at 4–5 hours a week produces meaningful gains. The ACT responds well to focused practice because so much of it is pattern recognition — but only if you\'re drilling your actual weak sections, which you\'ll know after the first practice test.',
       },
       {
         q: 'Is the ACT harder than the SAT?',
-        a: 'They\'re different, not necessarily harder. The ACT is faster-paced with more questions per minute, but the SAT has more complex reading passages. Most students do better on one format — take practice tests for both to find your strength.',
+        a: 'Different pressure, not harder content. The ACT is faster — about 49 seconds per English question vs ~71 on the SAT\'s reading section — and it has Science, which intimidates people who never took much science. If you\'re a fast reader who handles data well, the ACT often feels easier. Take one practice test of each and let the scores decide.',
       },
       {
         q: 'Do I need to memorize formulas for the ACT Math section?',
-        a: 'Yes — unlike the SAT, the ACT doesn\'t provide a formula sheet. You need to know algebra, geometry, and trigonometry formulas cold. Practice problems until the formulas are automatic.',
+        a: 'You need to know them, but "memorize" undersells it. The ACT gives you six pages of formulas in the back of the test booklet — you just have to remember they exist and what they look like. The bigger challenge is translation: word problems that bury a simple equation inside three sentences of context.',
       },
     ],
     sections: [
       {
-        h2: 'Learn the format before you study for it',
+        h2: 'Start with an official practice test, not a textbook',
         blocks: [
-          { k: 'p', t: 'The ACT moves faster than the SAT — 215 questions in 2 hours 55 minutes, plus a Science section that is really a data-interpretation test in disguise. Every section rewards the same skill: read the question type, apply the pattern, move before the clock does.' },
-          { k: 'p', t: 'The ACT has four sections: English, Math, Reading, and Science — plus an optional Writing essay. Each section is 35-60 minutes, with 215 questions total. The Science section doesn\'t test science knowledge; it tests whether you can read data tables and graphs quickly. Knowing the format prevents wasted effort.' },
-          { k: 'table', head: ['Section', 'Questions', 'Time', 'Focus'], rows: [
-            ['English', '75', '45 min', 'Grammar, punctuation, rhetoric'],
-            ['Math', '60', '60 min', 'Algebra, geometry, trigonometry'],
-            ['Reading', '40', '35 min', 'Comprehension, inference, main idea'],
-            ['Science', '40', '35 min', 'Data interpretation, graphs, experiments'],
-            ['Writing (optional)', '1', '40 min', 'Essay response to a prompt'],
-          ]},
-          { k: 'p', t: 'Take a full practice test before you study anything. The score breakdown shows where to focus — a student who scores 30 in English but 20 in Science should spend most of their time on Science.' },
+          { k: 'p', t: 'Before you decide anything about prep, take a full ACT practice test — the free ones from act.org are released exams, and they come with the same detailed score report you\'ll get on test day. Sit it on a Saturday morning, timed, no phone. Two and a half hours is a small price for knowing exactly where you stand.' },
+          { k: 'p', t: 'The score report breaks each section into sub-scores — English splits into usage/mechanics and rhetorical skills, Math into pre-algebra through trigonometry, Reading into key ideas/detail/etc. That breakdown matters more than the composite: a student averaging 28 overall might be scoring 32 in English and 22 in Math, which means English study is a waste of time.' },
+          { k: 'p', t: 'Also check the "STEM" and "EWA" (English, Writing, Reading) benchmark scores — they\'re what many colleges actually filter on, and they tell you whether your prep should be balanced or targeted.' },
         ],
       },
       {
-        h2: 'The ACT study loop',
+        h2: 'What the ACT actually is',
         blocks: [
-          { k: 'p', t: 'ACT prep works best as a cycle:' },
+          { k: 'p', t: 'Four sections, all multiple choice, no penalties for guessing. The whole exam is ~2h 55m plus a short break. Here\'s the part most prep advice skips: the ACT is a *speed* test wearing a *content* test\'s clothes. Every section is designed so that a prepared student can finish with time to spare — unprepared students run out of time and leave easy points.' },
+          { k: 'table', head: ['Section', 'Questions', 'Time', 'Seconds per question'], rows: [
+            ['English', '75', '45 min', '~36s'],
+            ['Math', '60', '60 min', '~60s'],
+            ['Reading', '40', '35 min', '~52s'],
+            ['Science', '40', '35 min', '~52s'],
+          ]},
+          { k: 'p', t: 'English is the speed demon: 75 questions in 45 minutes means you can\'t afford to deliberate. That\'s why English prep is mostly pattern memorization — learn the comma rules, the pronoun rules, the transition words once, and each question becomes a two-second recognition task.' },
+        ],
+      },
+      {
+        h2: 'English: half grammar, half rhetoric',
+        blocks: [
+          { k: 'p', t: 'The English section has two skill areas and they reward different prep. Usage and mechanics (~50% of questions) is rule-based: commas, verb agreement, pronoun case, punctuation around clauses. You can genuinely memorize this — it\'s a finite set of rules, and the test only asks about the same ones repeatedly.' },
+          { k: 'p', t: 'The other half is rhetorical: organization, transitions, concision, style. These are fuzzier, but the test\'s logic is consistent — the correct answer is almost always the *shortest* choice that preserves meaning, the transition word that matches the actual logical relationship, and the sentence that puts ideas in the order the paragraph needs.' },
+          { k: 'mistakes', items: [
+            { bad: 'Choosing the longest, most "sophisticated" answer', good: 'The ACT rewards concision — if two answers mean the same thing, the shorter one wins' },
+            { bad: 'Treating every comma question as a rule lookup', good: 'Ask first: is this a list, a clause boundary, or an introductory phrase? The rule depends on the structure' },
+            { bad: 'Practicing grammar rules in isolation', good: 'Do real passages — the questions are embedded in essays, and context changes which rule applies' },
+            { bad: 'Reading every word of every passage', good: 'Skim the passage, answer the underlined-part questions directly — the questions tell you where to look' },
+          ]},
+        ],
+      },
+      {
+        h2: 'Math: the section that actually needs content knowledge',
+        blocks: [
+          { k: 'p', t: 'Math is where ACT prep differs most from the others — you can\'t pattern-match your way through it; you need actual fluency in algebra, geometry, and trig. Roughly half the questions are elementary algebra and intermediate algebra; the rest is coordinate geometry, plane geometry, and trig (about 6–8 questions).' },
+          { k: 'p', t: 'The formula sheet at the back of the test booklet lists area and volume formulas, the quadratic formula, slope, and a few identities — but nothing about algebra or trig identities. Drilling those until they\'re reflexes is worth real points. A student who knows SOH-CAH-TOA and the unit circle values cold saves 20+ seconds per trig question.' },
+          { k: 'p', t: 'The recurring failure mode is word problems: "If a train travels…" burying a linear equation inside narrative. Practice translating: underline what\'s given, circle what\'s asked, write the equation *before* touching numbers. Students who do this solve problems twice as fast.' },
+          { k: 'tool', tool: 'flashcards', t: 'Flashcards suit ACT Math perfectly — formulas, trig values, exponent rules. A 10-minute daily drill of formula cards is the highest-yield math habit on this list.' },
+        ],
+      },
+      {
+        h2: 'Reading and Science: two names for the same skill',
+        blocks: [
+          { k: 'p', t: 'Here\'s the insight most ACT students miss: the Science section barely tests science. Its passages are graphs, tables, and short experiment descriptions — the questions ask you to read values off a chart, spot a trend, or identify what a control group does. Students who panic about "not knowing science" are preparing for the wrong test.' },
+          { k: 'p', t: 'The method for both sections is identical: read the questions first, then go to the passage looking for the specific answer. Reading gets you 4 passages in 35 minutes (~52 seconds per question); Science gives you 6–7 shorter passages. In both cases, the questions are almost always literal — the answer is *in the text or the figure*, and the wrong options are designed to be true-but-not-quite-right.' },
+          { k: 'deflist', items: [
+            { t: 'Main idea questions', d: 'Answer is a paraphrase of the thesis — never a detail, never something true only in one paragraph.' },
+            { t: 'Detail questions', d: 'Line references help here — the ACT tells you where in the passage to look. Go there first.' },
+            { t: 'Inference questions', d: 'Must be supported by the text. If you need outside knowledge to justify it, it\'s wrong.' },
+            { t: 'Science data questions', d: 'Read the axes and units before the question. Most "hard" science questions are just axis-reading errors.' },
+          ]},
+          { k: 'p', t: 'A counterintuitive tip for Science: don\'t read the passage first. Scan the questions, look at the figures, and only read text when a question demands it. The figures carry most of the information.' },
+        ],
+      },
+      {
+        h2: 'The pacing problem nobody talks about',
+        blocks: [
+          { k: 'p', t: 'The ACT\'s defining feature is that it\'s *too long for the time given*. Students who finish every section with five minutes spare almost always do better than students who leave 10 questions blank. The strategy that makes this work:' },
           { k: 'steps', items: [
-            'Sit a timed practice section — same clock, same pressure.',
-            'Review every question — right and wrong.',
-            'Identify the question types you miss most.',
-            'Rebuild those question types with targeted reps.',
-            'Retest on a timer — the score gap is your progress report.',
+            'First pass: answer everything you can in under ~30 seconds. Flag the rest.',
+            'Second pass: work the flagged questions with remaining time, hardest-guess first.',
+            'Never leave blank — there\'s no guessing penalty, and a random guess is worth the same as a skip: zero. Expected value says guess.',
+            'In English specifically, trust your gut after ~10 seconds. The grammar questions are pattern-matching; second-guessing usually makes it worse.',
           ]},
-          { k: 'p', t: 'The review is the step that teaches — without it, a practice test is just a measurement; with it, the test becomes the lesson.' },
+          { k: 'p', t: 'Pacing is a trained skill, not a talent. Practice sections with a visible countdown — the Timer tool exists for exactly this: real clock, real sections, until "how much time is left" stops being a conscious calculation.' },
+          { k: 'tool', tool: 'timer', t: 'Timer keeps the ACT\'s real per-section clocks — English 45 min, Math 60, Reading 35, Science 35 — so pacing practice matches test day exactly.' },
         ],
       },
       {
-        h2: 'English: the grammar pattern game',
+        h2: 'A realistic prep calendar',
         blocks: [
-          { k: 'p', t: 'The English section tests grammar, punctuation, and rhetorical skills. The questions are formulaic — once you learn the patterns, they become mechanical.' },
+          { k: 'p', t: 'Eight weeks is enough for most students if the practice test told you where the points are:' },
           { k: 'deflist', items: [
-            { t: 'Comma questions', d: 'Check for independent clauses, lists, and introductory phrases.' },
-            { t: 'Verb tense', d: 'The answer maintains consistent tense unless there\'s a reason to shift.' },
-            { t: 'Pronoun agreement', d: 'The pronoun matches the noun in number and gender.' },
-            { t: 'Rhetorical questions', d: 'The best answer is concise and relevant, not the longest.' },
+            { t: 'Weeks 1–2', d: 'English and Math content — these have the most learnable content. Grammar rules, formula drills, algebra fluency.' },
+            { t: 'Weeks 3–5', d: 'Reading and Science strategy + timed section practice. The method is learnable in days; the speed takes weeks.' },
+            { t: 'Weeks 6–8', d: 'Full practice tests every 7–10 days. Track sub-scores, not composite. By test day you want your error log to look boring.' },
+            { t: 'Final week', d: 'Light review only — re-read your mistake log, do one half-test to stay sharp, sleep. No new content.' },
           ]},
+          { k: 'p', t: 'If you\'re taking the ACT instead of the SAT, write the optional essay only if a school on your list requires it — most don\'t, and it\'s the one section where effort-to-points ratio is worst.' },
         ],
       },
       {
-        h2: 'Math: the formula sheet isn\'t provided — know it',
+        h2: 'Test-day logistics',
         blocks: [
-          { k: 'p', t: 'Unlike the SAT, the ACT Math section doesn\'t provide a formula sheet. You need to know the formulas cold — algebra, geometry, trigonometry, and statistics. The questions test application, not memorization, but you can\'t apply what you don\'t remember.' },
-          { k: 'p', t: 'Practice problems are the study method. Work through them until the patterns are automatic — the exam rewards speed and accuracy.' },
-        ],
-      },
-      {
-        h2: 'Reading and Science: the data-first strategy',
-        blocks: [
-          {
-            k: 'stats',
-            items: [
-              { v: '4', l: 'Reading passages' },
-              { v: '40', l: 'Questions in Reading' },
-              { v: '35', l: 'Minutes on the clock' },
-              { v: '52s', l: 'Per question — the real budget' },
-            ],
-          },
-          { k: 'p', t: 'The strategy: read the questions first, then the passage with those questions in mind. You\'re looking for specific answers, not reading for pleasure.' },
-          { k: 'p', t: 'For Science, the same approach works — read the questions, scan the data, find the answer. The Science section isn\'t about science knowledge; it\'s about data interpretation speed.' },
-        ],
-      },
-      {
-        h2: 'How to spend the clock',
-        blocks: [
-          { k: 'p', t: 'ACT timing is tight — about 49 seconds per English question, 60 per Math, 52 per Reading, and 53 per Science. The strategy: answer the easy questions first, flag the hard ones, and come back. A question you spend 3 minutes on might cost you 3 questions you could have answered.' },
-          { k: 'p', t: 'Never leave a question blank — there\'s no penalty for guessing. If you\'re running out of time, guess on everything remaining.' },
-        ],
-      },
-      {
-        h2: 'Where students lose the most points',
-        blocks: [
-          { k: 'deflist', items: [
-            { t: 'Ignoring the Science section', d: 'ACT Science tests data-reading speed, not science knowledge — students who skip it leave easy points behind.' },
-            { t: 'Running out of time on Reading', d: 'The ACT gives about 53 seconds per Reading question. Practice passage-first triage or you will leave a full passage blank.' },
-            { t: 'Memorizing formulas cold', d: 'The ACT has no formula sheet — but drilling them without context produces fragile recall. Learn them inside problems.' },
-            { t: 'Practicing only easy questions', d: 'The last ten questions of each ACT section are where scores are won. If your practice set never reaches them, neither will your score.' },
+          { k: 'checklist', id: 'act-day', items: [
+            'ACT admission ticket printed or saved on your phone — plus photo ID',
+            'Approved calculator with fresh batteries (ACT allows calculators on all of Math)',
+            'Watch for the morning — you\'ll get your start time, not just a window',
+            'Dress in layers; testing rooms run cold and you\'ll be there ~4 hours',
+            'Eat a real breakfast — low blood sugar costs more points than any content gap',
           ]},
-        ],
-      },
-      {
-        h2: 'The one thing',
-        blocks: [
-          { k: 'quote', t: 'The exam does not test what you studied. It tests what you can do under pressure.' },
-          { k: 'p', t: 'Learn the patterns, practice them under timed conditions, review every miss, and manage the clock ruthlessly. The ACT is beatable with a system.' },
+          { k: 'p', t: 'One more thing: the ACT is offered on national Saturday dates and ~20 additional "state" dates. If your first attempt goes sideways, retakes are cheap and common — a surprising number of admitted students took it two or three times.' },
         ],
       },
     ],
@@ -3313,107 +3299,107 @@ export const GUIDES = [
     title: 'How to <em>study science</em>',
     seoTitle: 'How to Study Science: Systems, Diagrams, Active Recall',
     description:
-      'Study science like a system, not a list: learn the core concepts, draw the diagrams, explain it out loud, and use active recall for processes and relationships.',
+      'A practical method for science courses: learn the handful of core concepts deeply, draw the processes yourself, and practice explaining mechanisms — the skill every science exam actually tests.',
     kicker: 'Subject Guides',
     datePublished: '2026-09-18',
-    dateModified: '2026-09-19',
-    readMinutes: 6,
+    dateModified: '2026-11-28',
+    readMinutes: 7,
     keywords: ['how to study science', 'science study tips', 'biology study', 'chemistry study'],
     tools: ['ink', 'flashcards'],
     related: ['how-to-study-math', 'active-recall-vs-rereading', 'lecture-notes-that-actually-stick'],
-    lede: 'Science courses fail students in a specific way: they treat the material as facts to memorize instead of systems to understand. Biology isn\'t a list of terms; it\'s interconnected processes. Chemistry isn\'t equations; it\'s patterns of behavior. The students who do well learn the *structure* of the science, not just the content.',
+    lede: 'Science courses have a predictable failure mode: students memorize vocabulary and diagrams for two weeks, feel like they know the material, then freeze on the exam because nothing connects. The material isn\'t the problem — the studying method is. Science rewards a specific approach: learn the few big ideas deeply, then practice explaining how everything else hangs off them.',
     takeaways: [
-      'Science is systems, not facts — learn the core concepts and the details organize themselves.',
-      'Draw the diagram — science is visual and spatial, and the diagram is the concept.',
-      'Use process-based flashcards — "what are the steps" not "what is the term."'
+      'Every science course rests on two or three core ideas — find them early and learn them cold; the rest is detail that organizes itself around them.',
+      'Draw the process from memory, blank page, no notes. If you can\'t draw it, you don\'t know it yet.',
+      'Practice explaining mechanisms out loud — "why does this happen" questions are where science exams actually discriminate.'
     ],
     faq: [
       {
         q: 'How do I study for a science exam?',
-        a: 'Learn the core concepts first, then connect everything to the system. Draw diagrams for processes, use active recall for relationships, and explain the material out loud. Science exams test understanding of systems, not memorization of facts.',
+        a: 'Start with the core concepts — usually the ones your professor spent the most lectures on — then practice retrieval: blank-page diagrams, practice problems, and explaining mechanisms without notes. Science exams test whether you can *use* the system, so practice using it, not just recognizing it.',
       },
       {
         q: 'Are flashcards effective for science?',
-        a: 'Yes, but differently than for vocabulary. Use process-based cards — "what are the steps of X" rather than "what is X." The goal is to recall the system, not just the term. Diagrams and concept maps are often more effective than traditional flashcards for science.',
+        a: 'Yes, but not the usual way. "Term = definition" cards produce shallow recall. Better: "process = steps," "diagram = labels," or "situation = which mechanism applies." If your cards could be answered by a dictionary, they\'re too easy.',
       },
       {
         q: 'How do I study for a lab course?',
-        a: 'Treat the lab as part of the study method — the experiment you did is the best flashcard you\'ll have. Connect every concept to something you observed. If you don\'t have a lab, use simulations or videos to make the abstract concrete.',
+        a: 'Labs are not separate from the course — the experiments are the concepts made visible. Before each lab, read the procedure so you know what you\'re looking for; after, write down what you actually observed and connect it to the lecture theory. On exams, lab questions are where "I was there" becomes points.',
       },
     ],
     sections: [
       {
-        h2: 'Science is systems, not facts',
+        h2: 'Find the two or three ideas everything hangs on',
         blocks: [
-          { k: 'p', t: 'Science exams test whether you can move from observation to explanation. Whether the question is a data interpretation, an experimental design, or a conceptual application, the grader wants the reasoning — not just the correct answer.' },
-          { k: 'p', t: 'Every science course is built on a small number of core concepts that everything else connects to. In biology, it\'s the cell and evolution. In chemistry, it\'s atomic structure and bonding. In physics, it\'s forces and energy. Learn the core concepts deeply and the details organize themselves around them.' },
-          { k: 'p', t: 'When you encounter a new topic, ask: how does this connect to the core? Where does this fit in the system? The connections are what make the material stick — isolated facts are forgotten, integrated systems are remembered.' },
+          { k: 'p', t: 'Open your syllabus or lecture notes and ask a blunt question: what would I have to understand for the rest of this course to make sense? In biology it\'s usually the cell and evolution; in chemistry, atomic structure and bonding; in physics, forces and energy conservation. Professors return to these ideas constantly — they\'re the load-bearing walls of the course.' },
+          { k: 'p', t: 'Spend disproportionate time on those core ideas early. Not because they\'re harder, but because every later topic is a variation on them. A student who deeply understands osmosis learns membrane transport, kidney function, and plant water balance almost for free — they\'re all the same idea wearing different clothes.' },
+          { k: 'p', t: 'The tell that you haven\'t found the core yet: you\'re studying twenty topics as if they\'re unrelated. If your notes look like a list of chapters instead of a web, you\'re memorizing the table of contents.' },
         ],
       },
       {
-        h2: 'The science study loop',
+        h2: 'Draw it before you trust it',
         blocks: [
-          { k: 'p', t: 'A productive science study session follows a pattern:' },
+          { k: 'p', t: 'Most science concepts are spatial or sequential — the Krebs cycle, ocean currents, the immune response. Reading about them gives you recognition; drawing them from memory gives you recall. The blank page is the test.' },
           { k: 'steps', items: [
-            'Read the material once to get the big picture.',
-            'Go back and learn the details — terms, processes, equations.',
-            'Draw the system — diagrams, flowcharts, concept maps.',
-            'Explain it out loud — teach the material to an imaginary student.',
-            'Test yourself — practice problems or recall questions.',
+            'Close the book. Draw the process on paper — boxes, arrows, labels — as best you can.',
+            'Open the book and correct what you got wrong, in a different color.',
+            'Wait a day, redraw it from memory again. The second redraw is usually 90% correct — that\'s the learning.',
           ]},
-          { k: 'p', t: 'The diagram step is crucial for science. Most science concepts are spatial or process-based — photosynthesis, the cell cycle, orbital mechanics. A diagram forces you to understand the *relationships*, not just the labels.' },
-          { k: 'tool', tool: 'ink', t: 'Ink is built for the diagram step — sketch the system, label the parts, and the relationships become visible.' },
+          { k: 'p', t: 'This works because drawing forces you to commit to *relationships* — what leads to what, what inhibits what — instead of passively recognizing labeled diagrams in the textbook. The diagram is the concept; the terms are just its parts.' },
+          { k: 'tool', tool: 'ink', t: 'Ink is built for this — sketch the system, label the parts, redraw it until the arrows make sense without looking.' },
         ],
       },
       {
-        h2: 'Active recall for science',
+        h2: 'Cards for processes, not terms',
         blocks: [
-          { k: 'p', t: 'Science flashcards work differently than vocabulary flashcards. Instead of "term = definition," use "process = explanation" or "diagram = labels." The goal is to recall the *system*, not just the term.' },
+          { k: 'p', t: 'Flashcards work for science, but the card design matters more than the software. The weak version asks "what is cellular respiration?" — a dictionary lookup. The strong version asks "walk me through what happens to a glucose molecule in the mitochondria" — which forces you to reconstruct the whole pathway.' },
           { k: 'deflist', items: [
-            { t: 'Biology', d: '"What are the steps of cellular respiration?" not "What is cellular respiration?"' },
-            { t: 'Chemistry', d: '"What happens when you mix X and Y?" not "What is the formula for X?"' },
-            { t: 'Physics', d: '"Why does the ball arc like that?" not "What is projectile motion?"' },
+            { t: 'Biology', d: '"What are the inputs and outputs of the light reactions?" not "What is photosynthesis?"' },
+            { t: 'Chemistry', d: '"Why does this reaction release heat?" not "What is enthalpy?"' },
+            { t: 'Physics', d: '"A ball is thrown upward — what forces act on it at the top?" not "What is projectile motion?"' },
+            { t: 'Any course', d: '"Which mechanism explains this observation?" — the exam\'s favorite question shape' },
+          ]},
+          { k: 'p', t: 'If a card can be answered by copying a definition, rewrite it as a scenario. "A patient has low ATP production — which organelle is most likely affected?" tests the same knowledge as "what does the mitochondria do" but in the form the exam will actually use.' },
+        ],
+      },
+      {
+        h2: 'Explain it out loud — the Feynman check',
+        blocks: [
+          { k: 'p', t: 'There\'s a reliable test for whether you understand a science topic: can you explain it to someone who\'s never heard of it, using no jargon? Try it on cellular respiration, on supply and demand, on Newton\'s third law. The places where you reach for a technical word and can\'t define it are exactly the places your understanding is thin.' },
+          { k: 'p', t: 'You don\'t need an actual person. Talk to the wall, record a voice memo, or write it as if teaching a first-year. The act of translating technical content into plain language exposes gaps that rereading never will — you\'ll notice yourself saying "it just sort of…" and that\'s the gap.' },
+        ],
+      },
+      {
+        h2: 'Where students lose points they didn\'t have to',
+        blocks: [
+          { k: 'mistakes', items: [
+            { bad: 'Memorizing terms and acronyms', good: 'Learn what the mechanism *does* — the acronym is just a label for a process you should be able to explain' },
+            { bad: 'Highlighting the textbook', good: 'Close the book and write what you remember — highlighting produces recognition, not recall' },
+            { bad: 'Studying each unit separately', good: 'After each exam, spend 20 minutes connecting the new material to the last unit — cumulative finals punish isolated studying' },
+            { bad: 'Reading lab manuals the night before', good: 'Read the procedure before lab so you know what you\'re looking for — the write-up afterward is where the learning consolidates' },
           ]},
         ],
       },
       {
-        h2: 'The lab connection',
+        h2: 'A worked example: the correlation trap',
         blocks: [
-          { k: 'p', t: 'Lab courses are where science concepts become real. If you have a lab, treat it as part of the study method — the experiment you did is the best flashcard you\'ll ever have. Connect every concept to something you observed or did.' },
-          { k: 'p', t: 'If you don\'t have a lab, use simulations, videos, or virtual labs. The goal is the same: make the abstract concrete. A process you\'ve seen is easier to recall than a process you\'ve only read about.' },
-        ],
-      },
-      {
-        h2: 'Common science study mistakes',
-        blocks: [
-          { k: 'p', t: 'The most common science study failures:' },
-                    { k: 'mistakes', items: [
-            { bad: 'Memorizing terms without the process', good: 'Learn the system, not the label — terms are names for mechanisms' },
-            { bad: 'Skipping the diagrams', good: 'Draw them yourself — the diagram is the concept in science' },
-            { bad: 'Studying topics in isolation', good: 'Connect each unit to the last — isolated facts do not survive the exam' },
-            { bad: 'Reviewing only before exams', good: 'Science accumulates — a little review every week beats a cram' }
-          ]},
-        ],
-      },
-      {
-        h2: 'A worked data question',
-        blocks: [
-          { k: 'p', t: 'Here is the method applied to a classic: "A study finds that students who sleep more score higher. Which conclusion is best supported?" Four options, all sounding scientific — the method finds the one the data actually licenses.' },
+          { k: 'p', t: 'Science exams love one question shape: "A study finds that students who sleep more score higher. Which conclusion is best supported?" Four options, all sounding scientific — the method finds the one the data actually licenses.' },
           { k: 'steps', items: [
             'Check the design — this is a correlation, not an experiment; sleep and scores were measured, not manipulated.',
             'Eliminate causal claims — "sleep causes higher scores" overclaims; a third factor (stress, health, time management) could drive both.',
-            'Eliminate the reverse — "higher scores cause more sleep" has the same problem in reverse.',
+            'Eliminate the reverse — "higher scores cause more sleep" has the same problem backwards.',
             'Choose the supported claim — sleep and scores are associated; the direction of causation is unresolved.',
             'Name the missing piece — a randomized experiment manipulating sleep would be needed to claim causation.',
           ]},
-          { k: 'p', t: 'Science questions test whether you can match conclusions to evidence strength — correlation supports association, experiment supports causation, and confusing the two is the most common wrong answer on every science exam.' },
+          { k: 'p', t: 'This is the pattern behind most "hard" science questions: they\'re not testing whether you know the topic, they\'re testing whether you can match the strength of a conclusion to the strength of the evidence. Correlation supports association; experiments support causation; confusing the two is the most common wrong answer on every science exam.' },
         ],
       },
       {
-        h2: 'How the pieces connect',
+        h2: 'The week before the exam',
         blocks: [
-          { k: 'quote', t: 'Science rewards understanding, not memorization.' },
-          { k: 'p', t: 'Learn the core concepts, connect everything to the system, draw the diagrams, and explain it out loud. The students who treat science as a set of interconnected ideas outperform the ones who treat it as a list of facts.' },
+          { k: 'p', t: 'Science exams reward distributed practice — the student who reviewed 30 minutes a week all semester will outperform the one who starts a week out. But if you\'re reading this late, here\'s the triage:' },
+          { k: 'p', t: 'Reteach your weakest unit by explaining it out loud — that surfaces gaps faster than rereading. Redraw the three most important diagrams from memory. Do every practice problem you can find, and for every miss, write down *why* you missed it. Then sleep. A rested brain retrieves what you studied; an exhausted one barely functions.' },
+          { k: 'tool', tool: 'flashcards', t: 'The Cardfile holds your process cards and resurfaces them right before they\'d be forgotten — which is exactly the schedule a science course needs.' },
         ],
       },
     ],
@@ -3432,11 +3418,11 @@ export const GUIDES = [
     keywords: ['how to study history', 'history study tips', 'history exam prep', 'how to memorize history'],
     tools: ['ink', 'proof'],
     related: ['how-to-study-science', 'write-faster-on-exams', 'active-recall-vs-rereading'],
-    lede: 'History is the subject where students most often confuse memorization with understanding. Dates and names are the surface; the real material is *why* things happened, how events connect, and what changed as a result. The students who do well learn history as a story with patterns, not a list of facts to recite.',
+    lede: 'History has a reputation problem: students assume it means memorizing dates, so they memorize dates, then wonder why the exam still feels impossible. The exam almost never asks "when" — it asks "why it mattered" and "how it connects." Students who do well treat history as an argument about causes and consequences, not a chronology to recite.',
     takeaways: [
-      'History is a story, not a list — find the through-line that connects events.',
-      'Draw the timeline — dates become a sequence you can navigate, not a list to memorize.',
-      'Practice essays — most history exams require argument, not just recall.'
+      'Dates are labels, not knowledge — learn what happened, why it happened, and what it changed.',
+      'Find the through-line: every unit has two or three recurring themes, and spotting them is most of the exam.',
+      'Practice the essay early — most history courses grade argument, and argument is a skill you build by writing, not reading.'
     ],
     faq: [
       {
@@ -3462,18 +3448,11 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The history study loop',
+        h2: 'How to actually read for a history course',
         blocks: [
-          { k: 'p', t: 'A productive history study session follows a pattern:' },
-          { k: 'steps', items: [
-            'Read the material once for the big picture — the narrative arc.',
-            'Go back and learn the details — dates, names, places, terms.',
-            'Draw the timeline — see the sequence and spacing.',
-            'Explain it out loud — tell the story to an imaginary student.',
-            'Test yourself — recall the key events and their connections.',
-          ]},
-          { k: 'p', t: 'The timeline step is crucial for history. Dates are meaningless in isolation; on a timeline, they become a sequence you can navigate. A student who can see the shape of an era remembers it better than one who memorized a list.' },
-          { k: 'tool', tool: 'ink', t: 'Ink is built for the timeline step — sketch the sequence, label the events, and the shape of the era becomes visible.' },
+          { k: 'p', t: 'History reading fails when it\'s passive — eyes moving, mind elsewhere. The fix is to read with a question: not "what happened" but "what changed, and what caused it?" Before each chapter, write down what you already think you know; after, write the three things that surprised you. The surprise list is your study material — it marks exactly where your mental model was wrong.' },
+          { k: 'p', t: 'Then do the connective work that separates history grades: after each unit, spend fifteen minutes drawing how it links to the previous one. Revolutions rhyme — the same tensions (economic grievance, legitimacy crisis, new media) recur across centuries. Students who see the pattern walk into the essay question already knowing their thesis.' },
+          { k: 'tool', tool: 'ink', t: 'Ink is built for this connective pass — a running timeline or concept map where each unit gets added to what came before, not filed away alone.' },
         ],
       },
       {
@@ -3502,8 +3481,8 @@ export const GUIDES = [
                     { k: 'mistakes', items: [
             { bad: 'Memorizing dates without the event', good: 'Learn what happened and why it mattered — dates are labels' },
             { bad: 'Studying events as isolated episodes', good: 'Connect each event to its causes and consequences' },
-            { bad: 'Skipping essay practice', good: 'Write timed essays weekly — most history exams are essays' },
-            { bad: 'Reviewing only before exams', good: 'History compounds — gaps grow faster than in most subjects' }
+            { bad: 'Skipping essay practice entirely', good: 'Write timed essays weekly — most history exams are essays' },
+            { bad: 'Saving all history review for exam week', good: 'History compounds — gaps grow faster than in most subjects' }
           ]},
         ],
       },
@@ -3530,10 +3509,10 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The essential point',
+        h2: 'Before the exam',
         blocks: [
-          { k: 'quote', t: 'History rewards understanding, not memorization.' },
-          { k: 'p', t: 'Learn the narrative, connect the events, draw the timeline, and practice arguing with the material. The students who treat history as a story with patterns outperform the ones who treat it as a list of dates.' },
+          { k: 'p', t: 'History exams are won in the argument, not the review. Reread your essay plans and your "most significant cause" rankings — those are the thinking you\'ll actually need. If your course uses document analysis, practice on primary sources from the library\'s digital collections; reading a Lincoln letter is a different skill from reading a textbook summary of Lincoln.' },
+          { k: 'p', t: 'And when the essay prompt lands, remember what the grading rubric actually rewards: a defensible claim, specific evidence, and an explanation of *why* the evidence supports it. A lesser-known fact used well beats a famous one used vaguely.' },
         ],
       },
     ],
@@ -3552,11 +3531,11 @@ export const GUIDES = [
     keywords: ['how to study literature', 'literature study tips', 'literature exam', 'how to analyze literature'],
     tools: ['margin', 'proof'],
     related: ['how-to-study-history', 'write-faster-on-exams', 'active-recall-vs-rereading'],
-    lede: 'Literature is the subject where students most often freeze — the material is dense, the analysis is subjective, and the "right answer" isn\'t obvious. But literature rewards a specific kind of preparation: close reading, pattern recognition, and practice arguing with the text. The students who do well aren\'t the ones who read the most — they\'re the ones who read *closely*.',
+    lede: 'Literature courses produce a specific kind of student suffering: people who loved reading and now dread the course. The reason is that literature class doesn\'t test whether you read the book — it tests whether you can argue about it. That\'s a learnable skill, and it starts with reading differently: slowly, with a pen, hunting for the patterns the author left on purpose.',
     takeaways: [
-      'Close reading is the skill — notice word choice, imagery, structure, and pattern.',
-      'Annotate everything — the evidence you need for the essay is in the text.',
-      'Practice the essay — most literature exams require argument, not just recall.'
+      'The first read is for the story; every read after that is for the patterns — imagery, structure, tone shifts.',
+      'Annotate in the moment, not later. The evidence your essay needs is only obvious while you\'re inside the text.',
+      'Every claim needs a line reference. "The author explores themes of identity" is not an argument; "the recurring door imagery at lines 12, 47, and 103" is.'
     ],
     faq: [
       {
@@ -3582,18 +3561,12 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The literature study loop',
+        h2: 'Reading like a critic, not a commuter',
         blocks: [
-          { k: 'p', t: 'A productive literature study session follows a pattern:' },
-          { k: 'steps', items: [
-            'Read the text once for the story — plot, characters, setting.',
-            'Go back and read closely — annotate for patterns, images, shifts.',
-            'Identify the themes — what is the text *about*?',
-            'Find the evidence — specific passages that support your interpretation.',
-            'Practice the essay — thesis, evidence, analysis, conclusion.',
-          ]},
-          { k: 'p', t: 'The close-reading step is where the learning happens. A first read gives you the story; a second close read gives you the material for analysis.' },
-          { k: 'tool', tool: 'margin', t: 'Margin is built for annotation — mark the passages, tag the patterns, and build your evidence base as you read.' },
+          { k: 'p', t: 'Most students read literature the way they read a textbook — once, front to back, hoping it sticks. That produces plot recall, which is the one thing literature exams don\'t grade. The reading that builds grades is slower and stranger: read for the patterns, not the plot.' },
+          { k: 'p', t: 'Practical version: read each assigned section twice. First pass for the story — what happens, who wants what. Second pass with a pen: mark every image that recurs, every time the tone shifts, every place a character contradicts themselves. Those marks are raw material — half of them will end up as evidence in your essay.' },
+          { k: 'p', t: 'The question that drives good analysis is boringly simple: *why did the author choose this?* Why this word and not a synonym? Why this image repeated four times? Authors don\'t include things accidentally — and "the author chose it because it works" is the beginning of every strong thesis.' },
+          { k: 'tool', tool: 'margin', t: 'Margin is built for the second pass — annotate the text, tag recurring patterns, and build the evidence file your essay will draw from.' },
         ],
       },
       {
@@ -3624,7 +3597,7 @@ export const GUIDES = [
                     { k: 'mistakes', items: [
             { bad: 'Reading for plot only', good: 'Track the patterns — plot is what happens; meaning is why it matters' },
             { bad: 'Not annotating the text', good: 'Mark it up — the evidence you need is already in the text' },
-            { bad: 'Skipping essay practice', good: 'Write timed essays weekly — most literature exams are essays' },
+            { bad: 'Never writing timed essays', good: 'Write timed essays weekly — most literature exams are essays' },
             { bad: 'Treating interpretation as subjective', good: 'Anchor every claim to evidence — the best readings are argued, not felt' }
           ]},
         ],
@@ -3644,10 +3617,11 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The essence',
+        h2: 'What a strong essay actually looks like',
         blocks: [
-          { k: 'quote', t: 'Literature rewards close reading, pattern recognition, and argument.' },
-          { k: 'p', t: 'Read slowly, annotate everything, identify the themes, and practice the essay format. The students who treat literature as a puzzle to solve outperform the ones who treat it as a story to remember.' },
+          { k: 'p', t: 'Strip away the mystique: a literature essay is a claim plus proof. "The door imagery in *Great Expectations* tracks Pip\'s shifting relationship to social mobility" is a thesis. "In chapter X, the door appears as Y; in chapter Z, it means W" is evidence. The analysis is the connective tissue — explaining *how* the evidence produces the claim.' },
+          { k: 'p', t: 'Two habits separate good literature essays from summaries: never retell the plot (the grader read the book too), and always use the author\'s own words — quote a phrase, then explain what work it\'s doing. Paraphrase is where analysis goes to die.' },
+          { k: 'tool', tool: 'proof', t: 'Proof helps lay out the argument skeleton — thesis, evidence, analysis — so under exam pressure the essay structure holds together while you write the hard parts.' },
         ],
       },
     ],
@@ -3666,11 +3640,11 @@ export const GUIDES = [
     keywords: ['how to study psychology', 'psychology study tips', 'psychology exam', 'psychology flashcards'],
     tools: ['margin', 'flashcards'],
     related: ['how-to-study-science', 'how-to-study-history', 'active-recall-vs-rereading'],
-    lede: 'Psychology is the subject where students most often drown in terms — hundreds of them, each with a definition that sounds similar to the last. But psychology isn\'t a vocabulary list; it\'s a set of interconnected theories about how people think and behave. The students who do well learn the *frameworks*, not just the terms.',
+    lede: 'Psychology courses bury students in terminology — hundreds of terms that all sound alike, each with a definition that blurs into the next. The trap is treating it like a vocabulary class. It isn\'t. Psychology is a small set of big theories about how people think and behave, and the terms are just the vocabulary those theories use. Learn the theories and the terms sort themselves.',
     takeaways: [
-      'Psychology is frameworks, not terms — learn the core theories and the terms organize themselves.',
-      'Use application-based recall — test understanding, not just definitions.',
-      'Connect concepts to real-world examples — application makes the theory stick.'
+      'Organize everything by theory — behaviorism, cognitive, developmental, social — not alphabetically. Terms learned in isolation evaporate.',
+      'The exam tests application: "which theory explains this scenario" is worth more than any definition.',
+      'Know the classic studies by name and finding — Milgram, Stanford prison, Loftus — they show up constantly.'
     ],
     faq: [
       {
@@ -3696,18 +3670,12 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The psychology study loop',
+        h2: 'Build the theory map before the term list',
         blocks: [
-          { k: 'p', t: 'A productive psychology study session follows a pattern:' },
-          { k: 'steps', items: [
-            'Read the material once for the big picture — the theory and its context.',
-            'Go back and learn the terms — definitions, examples, key researchers.',
-            'Organize by framework — group terms by theory, not alphabetically.',
-            'Draw the connections — how do these concepts relate?',
-            'Test yourself — recall the terms and their applications.',
-          ]},
-          { k: 'p', t: 'The organize-by-framework step is crucial for psychology. A term memorized in isolation is forgotten; the same term placed in a framework is remembered. "Classical conditioning" means nothing until you connect it to "operant conditioning" and "observational learning".' },
-          { k: 'tool', tool: 'margin', t: 'Margin is built for the framework step — group terms by theory, tag the connections, and build your mental map as you read.' },
+          { k: 'p', t: 'Open your syllabus and identify the course\'s backbone: usually 5–8 major perspectives (psychodynamic, behavioral, cognitive, humanistic, biological, social-cultural). Everything else in the course is an example hanging off one of those branches.' },
+          { k: 'p', t: 'Now the studying trick that actually works: for every term your professor introduces, don\'t write the definition — write *which theory it belongs to and what problem it was trying to solve*. "Classical conditioning" isn\'t a definition; it\'s "behaviorism\'s answer to how we learn associations without thinking." That framing survives the exam; the definition doesn\'t.' },
+          { k: 'p', t: 'When you hit a scenario question — and psychology exams are full of them — the method is: name the theory, name the mechanism, match to the scenario. "This is operant conditioning because the behavior is maintained by consequences, specifically a variable-ratio schedule." Students who can narrate like that never blank on application questions.' },
+          { k: 'tool', tool: 'margin', t: 'Margin suits the theory-map approach — group terms under their perspective, tag which studies support them, and the course becomes a chart instead of a dictionary.' },
         ],
       },
       {
@@ -3764,10 +3732,11 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'Your next move',
+        h2: 'The studies worth memorizing',
         blocks: [
-          { k: 'quote', t: 'Psychology rewards understanding frameworks, not memorizing terms.' },
-          { k: 'p', t: 'Learn the core theories, connect the terms to them, use application-based recall, and practice the essay format. The students who treat psychology as a set of interconnected ideas outperform the ones who treat it as a vocabulary list.' },
+          { k: 'p', t: 'Psychology exams recycle a canon of classic studies, and professors expect you to know what each one demonstrated — not the procedure details, the *finding*. The shortlist that covers most courses: Milgram (obedience), Stanford prison (situational power — and its replication problems), Loftus (eyewitness unreliability), Asch (conformity), Bandura (observational learning), Harlow (attachment), and the Stanford marshmallow test (with its famous replication caveats).' },
+          { k: 'p', t: 'For each one, be able to say in one sentence: what was manipulated, what was found, and why it mattered. That\'s the level of recall the exam wants — and it\'s dramatically easier than memorizing methodology.' },
+          { k: 'tool', tool: 'flashcards', t: 'These studies make ideal cards: "Milgram → obedience to authority, 65% went to max voltage" fits on one line and resurfaces right before it would fade.' },
         ],
       },
     ],
@@ -3786,11 +3755,11 @@ export const GUIDES = [
     keywords: ['how to study economics', 'economics study tips', 'econ exam', 'supply and demand study'],
     tools: ['ink', 'flashcards'],
     related: ['how-to-study-math', 'how-to-study-psychology', 'active-recall-vs-rereading'],
-    lede: 'Economics is the subject where students most often get lost in models — supply and demand curves, game theory matrices, macroeconomic indicators. But economics isn\'t a list of models; it\'s a set of interconnected ideas about how people make choices under constraints. The students who do well learn the *logic* of the models, not just the graphs.',
+    lede: 'Economics gets a bad reputation for being graphs and formulas, but the actual skill is simpler: it\'s a machine for asking "what happens when incentives change?" Supply and demand, game theory, fiscal policy — they\'re all the same question wearing different clothes. Students who learn the incentive logic find the models intuitive; students who memorize the graphs find the exam confusing.',
     takeaways: [
-      'Economics is logic, not graphs — learn the incentive logic and the models become obvious.',
-      'Draw the curves — economics is visual, and the graph is the concept.',
-      'Apply to real-world events — connection makes the model stick.'
+      'Every econ model answers one question: given scarcity and incentives, what happens next? Learn that and the models are obvious.',
+      'Draw the graphs yourself — a supply curve you can sketch beats one you can recognize.',
+      'The exam loves "what would happen if" questions — practice running the model forward, not just labeling it.'
     ],
     faq: [
       {
@@ -3816,18 +3785,12 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The economics study loop',
+        h2: 'Think in incentives before you touch a graph',
         blocks: [
-          { k: 'p', t: 'A productive economics study session follows a pattern:' },
-          { k: 'steps', items: [
-            'Read the material once for the big picture — the model and its assumptions.',
-            'Go back and learn the details — formulas, graphs, key terms.',
-            'Draw the graph — economics is visual; the curve is the concept.',
-            'Explain it out loud — teach the model to an imaginary student.',
-            'Test yourself — apply the model to a new scenario.',
-          ]},
-          { k: 'p', t: 'The draw-the-graph step is crucial for economics. Most econ concepts are spatial — supply curves, production possibilities frontiers, market equilibria. A graph forces you to understand the *relationship*, not just the label.' },
-          { k: 'tool', tool: 'ink', t: 'Ink is built for the graph step — sketch the curve, label the axes, and the relationship becomes visible.' },
+          { k: 'p', t: 'The most reliable econ study habit: for every model, write down the incentive story in one sentence before you draw anything. "When price rises, quantity demanded falls because buyers substitute or go without." If you can\'t tell that story, the graph is just a picture — pretty, and useless on the exam.' },
+          { k: 'p', t: 'Then practice the move exams actually test: *shocks*. Professor draws a supply-and-demand graph, adds a tax or a subsidy or a supply shift, and asks what happens to price and quantity. The answer is always the same three steps — which curve shifts, which direction, what happens to equilibrium. Drill that sequence until it\'s reflexive.' },
+          { k: 'p', t: 'For math-heavy courses, keep a running "model sheet" — one page per model with the assumptions, the shift rules, and one worked example. It\'s the artifact you\'ll actually review before the exam, and building it is itself the best study session you\'ll have.' },
+          { k: 'tool', tool: 'ink', t: 'Ink holds the model sheet — sketch each graph, label the shift, and the incentive story sits next to its picture where you\'ll actually see it.' },
         ],
       },
       {
@@ -3856,7 +3819,7 @@ export const GUIDES = [
             { bad: 'Memorizing graphs without the logic', good: 'Learn the incentive story — graphs are pictures of incentives' },
             { bad: 'Skipping model assumptions', good: 'Know when each model applies — every model has limits' },
             { bad: 'Never connecting models to examples', good: 'Apply each model to a real case — application is what makes it stick' },
-            { bad: 'Reviewing only before exams', good: 'Models stack — a missed week cracks the foundation' }
+            { bad: 'Cramming models the week before', good: 'Models stack — a missed week cracks the foundation' }
           ]},
         ],
       },
@@ -3883,10 +3846,11 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'What to keep',
+        h2: 'Reading the news like an economist',
         blocks: [
-          { k: 'quote', t: 'Economics rewards understanding incentives, not memorizing graphs.' },
-          { k: 'p', t: 'Learn the logic behind the models, draw the graphs, use application-based recall, and connect to real-world events. The students who treat economics as a way of thinking outperform the ones who treat it as a list of models.' },
+          { k: 'p', t: 'The best econ prep is hiding in plain sight: the news. Every tariff announcement, interest-rate decision, and housing report is a model application. When the Fed raises rates, ask which curve shifts (loanable funds, not supply and demand) and who bears the cost. When a minimum wage rises, ask about elasticity of labor demand. Students who do this for a semester walk into the exam with a library of worked examples.' },
+          { k: 'p', t: 'It also fixes the most common complaint about econ class — "when will I ever use this?" The answer is every day. Prices, wages, interest rates, taxes: the models are the lens, and the news is the practice set.' },
+          { k: 'tool', tool: 'flashcards', t: 'Cards for the formulas and definitions you keep blanking on — elasticity coefficients, GDP components, monetary policy tools. Ten minutes a day keeps the vocabulary sharp while the models do the heavy lifting.' },
         ],
       },
     ],
@@ -3905,11 +3869,11 @@ export const GUIDES = [
     keywords: ['how to study philosophy', 'philosophy study tips', 'philosophy exam', 'how to read philosophy'],
     tools: ['ink', 'proof'],
     related: ['how-to-study-literature', 'how-to-study-history', 'write-faster-on-exams'],
-    lede: 'Philosophy is the subject where students most often freeze — the material is abstract, the arguments are dense, and the "right answer" doesn\'t exist. But philosophy rewards a specific kind of preparation: understanding arguments, not memorizing positions. The students who do well learn to *think* like philosophers, not just recite what they said.',
+    lede: 'Philosophy courses produce a specific kind of panic: dense texts, abstract claims, and no answer key at the back. The good news is that philosophy is really a course in one skill — reconstructing arguments. Once you can pull an argument apart into premises, conclusions, and objections, every text in the syllabus becomes readable, and every essay becomes writable.',
     takeaways: [
-      'Philosophy is argument, not doctrine — learn to identify claims, reasons, and objections.',
-      'Draw the argument map — see how the parts connect, not just the content.',
-      'Practice essays — most philosophy exams require argument, not just recall.'
+      'Stop trying to agree or disagree — the exam wants you to *reconstruct*: state the claim, the reasons, the objections, the replies.',
+      'Draw the argument as you read. A claim- Premise → Conclusion map exposes the weak joints, which is where the grade lives.',
+      'The canonical arguments (Descartes, Mill, Kant) appear constantly — learn their structure, not their reputations.'
     ],
     faq: [
       {
@@ -3935,18 +3899,17 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The philosophy study loop',
+        h2: 'Read for the argument, not the prose',
         blocks: [
-          { k: 'p', t: 'A productive philosophy study session follows a pattern:' },
+          { k: 'p', t: 'Philosophy texts are hard because they\'re doing two things at once: making claims and defending them. Students who read for content drown in the prose. Students who read for structure fly through it — they\'re tracking an argument, not a story.' },
           { k: 'steps', items: [
-            'Read the text once for the overall argument — the thesis and its structure.',
-            'Go back and analyze — identify claims, reasons, objections.',
-            'Draw the argument map — see how the parts connect.',
-            'Explain it out loud — reconstruct the argument to an imaginary student.',
-            'Test yourself — apply the argument to a new case.',
+            'First pass: find the thesis. It\'s almost always in the first or last paragraph, sometimes signaled by "I will argue" or "my claim is." Write it down in your own words.',
+            'Second pass: list the premises. What does the author offer as reasons? Number them.',
+            'Third pass: find the objections — the author usually raises them explicitly ("but one might object…"). Then the replies.',
+            'Draw the skeleton: Thesis → Premise 1, Premise 2 → Objection → Reply → Conclusion.',
           ]},
-          { k: 'p', t: 'The draw-the-argument-map step is crucial for philosophy. Arguments are logical structures — premises leading to conclusions, objections leading to replies. A map forces you to see the *structure*, not just the content.' },
-          { k: 'tool', tool: 'ink', t: 'Ink is built for the argument-map step — sketch the structure, label the premises and conclusions, and see how the parts connect.' },
+          { k: 'p', t: 'Once the skeleton exists, the dense parts of the text stop being obstacles — you know what job each paragraph is doing. And when the essay asks you to "evaluate," you already know where to push: the weakest premise, the objection the author handled too quickly, the reply that assumes what it should prove.' },
+          { k: 'tool', tool: 'ink', t: 'Ink is made for the skeleton — draw the argument map as you read, and by the time you reach the bibliography the structure is already yours.' },
         ],
       },
       {
@@ -3976,7 +3939,7 @@ export const GUIDES = [
                     { k: 'mistakes', items: [
             { bad: 'Memorizing positions without the argument', good: 'Learn the reasoning — a position is a conclusion, not the argument for it' },
             { bad: 'Skipping the objections', good: 'Study them closely — objections are where the real philosophical action is' },
-            { bad: 'Skipping essay practice', good: 'Write timed essays — most philosophy exams are argumentative essays' },
+            { bad: 'Avoiding timed essay practice', good: 'Write timed essays — most philosophy exams are argumentative essays' },
             { bad: 'Treating philosophy as abstract', good: 'Push every argument toward a real case — that is where it earns its keep' }
           ]},
         ],
@@ -3996,10 +3959,11 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'Your first step',
+        h2: 'The canon, compressed',
         blocks: [
-          { k: 'quote', t: 'Philosophy rewards understanding arguments, not memorizing positions.' },
-          { k: 'p', t: 'Learn to identify claims, reasons, and objections; draw the argument maps; and practice the essay format. The students who treat philosophy as a way of thinking outperform the ones who treat it as a list of positions.' },
+          { k: 'p', t: 'Most intro philosophy courses orbit the same twenty or so arguments. Descartes\' method of doubt and cogito; Locke vs Berkeley on whether matter exists independent of perception; Hume\'s fork and problem of induction; Kant\'s categorical imperative; Mill\'s utilitarianism and the harm principle; Rawls\' veil of ignorance; Frankfurt on bullshit (yes, really — it\'s a standard essay topic).' },
+          { k: 'p', t: 'For each, you need three things: the thesis in one sentence, the strongest objection, and the standard reply. That\'s it. When a paper or exam prompt references "a familiar debate," it\'s almost always one of these — and the student who can reconstruct the structure on the fly writes circles around the student who memorized "Kant was a deontologist."' },
+          { k: 'tool', tool: 'proof', t: 'Proof keeps the essay skeleton honest — thesis, premises, objection, reply — so the timed paper has architecture before it has prose.' },
         ],
       },
     ],
@@ -4018,11 +3982,11 @@ export const GUIDES = [
     keywords: ['how to study art history', 'art history study tips', 'art history exam', 'how to memorize art history'],
     tools: ['margin', 'ink'],
     related: ['how-to-study-history', 'how-to-study-literature', 'active-recall-vs-rereading'],
-    lede: 'Art history is the subject where students most often drown in images — hundreds of paintings, sculptures, and buildings, each with a date, artist, and style that blurs together. But art history isn\'t a list of images; it\'s a story about how people have seen and represented the world across time. The students who do well learn the *narrative*, not just the images.',
+    lede: 'Art history courses produce a predictable kind of suffering: students who can name fifty artists but can\'t explain why a single painting matters. The exam isn\'t testing whether you\'ve seen the images — it\'s testing whether you understand the argument the images make. That argument is a story: how artists, across five centuries, kept reinventing what a picture could do.',
     takeaways: [
-      'Art history is a story, not a list — learn the narrative arc and the images organize themselves.',
-      'Organize by period and movement — group images by style, not alphabetically.',
-      'Use visual study methods — the images are the material.'
+      'Learn the narrative spine first — medieval → Renaissance → Baroque → modernism is a story about changing ideas, not just changing styles.',
+      'For image ID, learn the 5-second tells: sfumato and pyramidal composition = High Renaissance; tenebrism and diagonal energy = Baroque; fractured planes = Cubism.',
+      'Every artwork has a "so what" — the formal analysis (composition, color, technique) plus the historical moment. Practice answering both.'
     ],
     faq: [
       {
@@ -4048,18 +4012,12 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The art history study loop',
+        h2: 'The timeline is the index',
         blocks: [
-          { k: 'p', t: 'A productive art history study session follows a pattern:' },
-          { k: 'steps', items: [
-            'Read the material once for the big picture — the period, the style, the context.',
-            'Go back and study the images — look closely, note the details.',
-            'Organize by period or movement — group images by style, not alphabetically.',
-            'Draw the timeline — see the sequence of styles and movements.',
-            'Test yourself — recall the images and their significance.',
-          ]},
-          { k: 'p', t: 'The organize-by-period step is crucial for art history. An image memorized in isolation is forgotten; the same image placed in a movement is remembered. "Mona Lisa" means nothing until you connect it to "High Renaissance" and "Leonardo da Vinci" and "sfumato technique."' },
-          { k: 'tool', tool: 'margin', t: 'Margin is built for the organize-by-period step — group images by movement, tag the styles, and build your visual map as you read.' },
+          { k: 'p', t: 'The study method that works: cover the textbook, look at a slide, and narrate what you see — composition, palette, technique, then guess the period. Check the answer. The gap between your guess and the label is the lesson. Repeat daily with a shuffled deck of the course\'s actual images; recognition speed is a trained skill.' },
+          { k: 'p', t: 'For essays and exams, the deeper skill is connecting form to context: why did Caravaggio\'s tenebrism serve the Counter-Reformation\'s theatrical piety? Why did Impressionism scandalize viewers trained on finished, invisible brushwork? "Formal analysis + historical moment" is the two-part answer every prompt wants.' },
+          { k: 'p', t: 'An artwork learned in isolation is forgotten; the same image placed inside a movement is remembered. "Mona Lisa" means nothing until you connect it to "High Renaissance" and "Leonardo da Vinci" and "sfumato technique."' },
+          { k: 'p', t: 'The single most useful artifact in art history is a timeline you can draw from memory: Gothic (1150–1400), Early Renaissance (1400–1490), High Renaissance (1490–1527), Mannerism, Baroque, Rococo, Neoclassicism, Romanticism, Realism, Impressionism, Post-Impressionism, then the -isms of the 20th century. Once the spine exists, every artwork slots into a period — and the period tells you the style before you\'ve seen the image.' },
         ],
       },
       {
@@ -4089,15 +4047,16 @@ export const GUIDES = [
             { bad: 'Memorizing images without the narrative', good: 'Learn the movement\'s story — images are examples of it' },
             { bad: 'Treating periods as isolated', good: 'Connect the movements — each builds on or reacts to the last' },
             { bad: 'Never practicing image ID', good: 'Drill the slides — visual recognition is a trained skill' },
-            { bad: 'Reviewing only before exams', good: 'Space the images and dates — they blur without regular review' }
+            { bad: 'Saving image ID for exam week', good: 'Space the images and dates — they blur without regular review' }
           ]},
         ],
       },
       {
-        h2: 'The part to remember',
+        h2: 'Beyond the Western canon',
         blocks: [
-          { k: 'quote', t: 'Art history rewards understanding the narrative, not memorizing images.' },
-          { k: 'p', t: 'Learn the story of how art has changed, organize images by period and movement, use visual study methods, and practice identification. The students who treat art history as a story outperform the ones who treat it as a list of pictures.' },
+          { k: 'p', t: 'Most art history syllabi end with the same uncomfortable question: why does "art history" default to Europe? Increasingly courses include global traditions — Islamic geometric pattern, West African sculpture, Japanese woodblock prints, Mexican muralism — and the strongest students treat them as part of the same story: how different cultures solved the same problems of representation, devotion, and power.' },
+          { k: 'p', t: 'The analytical toolkit doesn\'t change — form, context, patronage, reception — only the examples do. A Benin bronze and a Bernini fountain are both answers to "who pays for art and what does it say about them."' },
+          { k: 'tool', tool: 'ink', t: 'Ink is where the visual notes live — sketch a work, write what you see, and attach the historical note that makes it mean something.' },
         ],
       },
     ],
@@ -4116,11 +4075,11 @@ export const GUIDES = [
     keywords: ['how to study for nursing school', 'nursing school study tips', 'NCLEX prep', 'nursing exam study'],
     tools: ['flashcards', 'margin'],
     related: ['how-to-study-science', 'how-to-study-math', 'how-to-use-practice-tests'],
-    lede: 'Nursing school is the course load that breaks people — pharmacology, pathophysiology, med-surg, and a clinical that starts at 6am. The students who survive aren’t the ones who study the most; they’re the ones who study *smart*. Nursing rewards a specific approach: learn the systems, connect everything to the patient, and practice the application relentlessly.',
+    lede: 'Nursing school breaks people in a specific way: the content volume is survivable, but the *pace* isn\'t — pharmacology one week, pathophysiology the next, a clinical at 6am, and an exam every single week. The students who make it aren\'t the ones who study the most hours; they\'re the ones who study the material in the form the exam will ask for it: as a patient scenario, not a definition.',
     takeaways: [
-      'Nursing is systems, not facts — learn the body systems and the details organize themselves.',
-      'Connect everything to the patient — application is the learning.',
-      'Practice NCLEX questions throughout — the question format is the skill.'
+      'Organize by body system, not by chapter — meds, labs, and assessments all hang off the same physiology.',
+      'Every study session should end with practice questions in NCLEX format — the question style is a skill you train all semester, not cram at the end.',
+      'Dosage calculations and prioritization questions are where points are lost — drill those specifically, not general review.'
     ],
     faq: [
       {
@@ -4146,18 +4105,17 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The nursing study loop',
+        h2: 'Study the way the exam asks',
         blocks: [
-          { k: 'p', t: 'A productive nursing study session follows a pattern:' },
+          { k: 'p', t: 'Here\'s the reframe that makes nursing school manageable: your exams aren\'t really content tests, they\'re clinical reasoning tests wearing a content costume. A question gives you a patient scenario and asks "what do you do first?" — and the right answer depends on recognizing the *pattern*, not recalling a definition.' },
           { k: 'steps', items: [
-            'Review the system — the anatomy, physiology, and normal function.',
-            'Learn the pathophysiology — what goes wrong and why.',
-            'Study the medications — what they do, side effects, interactions.',
-            'Practice the application — NCLEX-style questions, case studies.',
-            'Connect to the patient — how does this manifest clinically?',
+            'Learn each system as a story: normal function → what goes wrong → how it shows up in a patient → what the nurse does about it.',
+            'For every drug, learn it as a sentence: "This drug does X by blocking Y; watch for Z side effect; check A before giving it."',
+            'End every study session with 10–20 practice questions — prioritization, delegation, safety. The format is the skill.',
+            'Once a week, do a cumulative review of all systems — nursing content compounds faster than almost any other major.',
           ]},
-          { k: 'p', t: 'The connect-to-the-patient step is crucial for nursing. A lab value means nothing until you connect it to the patient\'s symptoms, the nurse\'s assessment, and the intervention. Nursing is applied science — the application is the learning.' },
-          { k: 'tool', tool: 'flashcards', t: 'Flashcards turns nursing content into application-based recall — "what\'s the priority intervention" not just "what is the drug."' },
+          { k: 'p', t: 'The clinical connection matters more than it seems: when you\'re on the floor, connect every task to the classroom. The patient with the warm incision you saw in clinical is the same sepsis pattern from the exam question. Real patients make the abstractions stick — and the abstractions make real patients less terrifying.' },
+          { k: 'tool', tool: 'flashcards', t: 'Flashcards fits nursing perfectly when the cards are written as scenarios — "K+ of 6.2, what do you assess first?" builds the reasoning the exam wants, not just the fact.' },
         ],
       },
       {
@@ -4206,10 +4164,11 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'Remember this',
+        h2: 'What actually gets you through',
         blocks: [
-          { k: 'quote', t: 'Nursing rewards understanding systems, not memorizing facts.' },
-          { k: 'p', t: 'Learn the body systems, connect everything to the patient, use application-based recall, and practice NCLEX questions relentlessly. The students who treat nursing as applied science outperform the ones who treat it as a content course.' },
+          { k: 'p', t: 'Three things predict nursing school success better than raw intelligence: question practice started in week one (not month eight), a study group or accountability partner, and sleep. The first two are obvious; the third is the one students sacrifice first and regret most — memory consolidation happens during sleep, and pharmacology is exactly the kind of material that needs it.' },
+          { k: 'p', t: 'And when the NCLEX approaches: it\'s a computerized adaptive test, which means it adjusts difficulty based on your answers — you can\'t "finish early" or "run out of questions." What you can do is practice the *thinking*: every question is a prioritization, a delegation decision, or a safety judgment. Students who practiced 2,000+ questions with rationales consistently outperform those who relied on review courses alone.' },
+          { k: 'tool', tool: 'margin', t: 'Margin holds the drug cards, lab-value tables, and care-plan templates in one place — the reference you actually open the night before the exam.' },
         ],
       },
     ],
@@ -4228,11 +4187,11 @@ export const GUIDES = [
     keywords: ['how to study engineering', 'engineering study tips', 'engineering exam', 'how to solve engineering problems'],
     tools: ['proof', 'flashcards'],
     related: ['how-to-study-math', 'how-to-study-science', 'how-to-study-for-nursing-school'],
-    lede: 'Engineering is the subject where students most often hit a wall — the material is mathematical, the concepts are abstract, and the applications aren\'t obvious. But engineering rewards a specific approach: understand the *why* behind the equations, connect the math to the physical world, and practice the problem-solving relentlessly.',
+    lede: 'Engineering has a reputation for being math-heavy, and it is — but the failure mode isn\'t weak math. It\'s students who can solve equations but can\'t tell you what the equation *describes*. Every engineering problem is physics wearing a calculation: the students who do well learn to see the physical situation first, then reach for the math that models it.',
     takeaways: [
-      'Engineering is math applied to the physical world — learn the physics behind the equations.',
-      'Do problems — engineering is learned by solving, not reading.',
-      'Check your units — unit errors are the most common mistake.'
+      'Before any calculation, answer: what physical thing is happening here? The math follows from the picture, not the other way around.',
+      'Problem sets are the course — lectures explain, homework builds. Budget 2–3 hours of problems per hour of lecture.',
+      'Dimensional analysis catches most errors before they cost points — if the units don\'t work, the answer doesn\'t either.'
     ],
     faq: [
       {
@@ -4258,18 +4217,17 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The engineering study loop',
+        h2: 'The problem-set rhythm',
         blocks: [
-          { k: 'p', t: 'A productive engineering study session follows a pattern:' },
+          { k: 'p', t: 'Engineering courses live or die by the problem set, and most students approach it wrong: they read the chapter, skim the examples, then attempt problems and get stuck. The fix is to work problems *with* the examples, not after them.' },
           { k: 'steps', items: [
-            'Review the concept — the physical principle and the math.',
-            'Work through examples — see how the concept applies.',
-            'Do problems — engineering is learned by solving, not reading.',
-            'Check your work — understand every step, not just the answer.',
-            'Connect to the real world — where does this apply?',
+            'Read the worked example slowly — cover the solution, predict the next step before reading it.',
+            'Do the "try it" problem immediately after, while the pattern is fresh — this is where learning happens.',
+            'Only then attempt the homework problems, easiest first. Struggle is productive; flailing on problem 1 while skipping to problem 8 is not.',
+            'For every problem you can\'t solve, write down exactly where you got stuck — that sentence is your office-hours question.',
           ]},
-          { k: 'p', t: 'The do-problems step is crucial for engineering. Reading the textbook explains the concept; solving problems teaches you to *apply* it. The exam tests whether you can use the math, not whether you recognize the formula.' },
-          { k: 'tool', tool: 'proof', t: 'Proof helps organize the solution steps — the same discipline that turns a messy attempt into a clean, checkable argument.' },
+          { k: 'p', t: 'The deeper habit: for every problem, spend the first 60 seconds on the picture before touching equations. Draw the free-body diagram, sketch the circuit, plot the data. Students who skip this step produce correct-looking work that fails because the setup was wrong — and setup is 80% of engineering problems.' },
+          { k: 'tool', tool: 'proof', t: 'Proof keeps the solution steps clean — free-body diagram, equations, units check — so the work is readable when you (or your grader) retraces it.' },
         ],
       },
       {
@@ -4299,7 +4257,7 @@ export const GUIDES = [
             { bad: 'Memorizing formulas without the physics', good: 'Learn the principle — formulas are just the math of physical laws' },
             { bad: 'Reading problems without solving them', good: 'Do problems — engineering is learned by solving, not reading' },
             { bad: 'Skipping unit checks', good: 'Verify units every time — unit errors are the most common exam mistake' },
-            { bad: 'Reviewing only before exams', good: 'Problem skills decay — consistent reps keep them alive' }
+            { bad: 'Practicing problems only before tests', good: 'Problem skills decay — consistent reps keep them alive' }
           ]},
         ],
       },
@@ -4318,10 +4276,11 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The system that works',
+        h2: 'What separates the students who pass',
         blocks: [
-          { k: 'quote', t: 'Engineering rewards understanding the physics behind the math, not memorizing formulas.' },
-          { k: 'p', t: 'Learn the physical principles, work through problems relentlessly, connect to the real world, and check your units. The students who treat engineering as applied physics outperform the ones who treat it as a math course.' },
+          { k: 'p', t: 'Engineering programs lose people at predictable points: the first course where the math stops being plug-and-chug (usually statics or circuits), and the first time a failed exam lands mid-semester. Both are survivable, and both are preventable.' },
+          { k: 'p', t: 'The preventions are unglamorous: do the problem sets the week they\'re assigned, not the night before the exam; form a study group that actually does problems together; and visit office hours while the confusion is fresh — a five-minute question on Tuesday beats an hour of confusion on Friday. And keep the units habit: write units on every line of every calculation. It feels pedantic until the exam where it saves 15 points.' },
+          { k: 'tool', tool: 'flashcards', t: 'Flashcards earns its keep on the constants and formulas you use constantly — material properties, unit conversions, key identities — so the mental bandwidth stays free for the problem itself.' },
         ],
       },
     ],
@@ -4332,117 +4291,121 @@ export const GUIDES = [
     title: 'How to study for the <em>GRE</em>',
     seoTitle: 'How to Study for the GRE: Strategy, Patterns, Timing',
     description:
-      'Beat the GRE with a system: know the format, practice the question patterns, review every answer, and manage your timing — preparation method beats raw knowledge.',
+      'How to prepare for the GRE without wasting a semester: take the official practice test first, learn what the section-adaptive format does to your score, and build a plan around your weakest question types.',
     kicker: 'Test Prep',
     datePublished: '2026-10-02',
-    dateModified: '2026-10-04',
-    readMinutes: 7,
+    dateModified: '2026-11-28',
+    readMinutes: 8,
     keywords: ['how to study for the GRE', 'GRE prep', 'GRE strategy', 'GRE practice test'],
     tools: ['timer', 'flashcards'],
     related: ['how-to-study-for-the-sat', 'how-to-study-for-the-act', 'how-to-use-practice-tests'],
-    lede: 'The GRE is the gatekeeper for graduate school — a test that feels like the SAT but for adults, with vocabulary that sounds like a different language and math that\'s mostly algebra and data analysis. But the GRE rewards the same approach as any standardized test: learn the patterns, practice under timed conditions, and review every question.',
+    lede: 'The GRE gets a bad rap as "the vocab test," but that\'s only half the story. The verbal section does test esoteric words — in context, not as definitions — and the math is mostly algebra and data analysis that most students haven\'t touched since high school. The good news: it\'s a learnable format, and the students who improve are almost always the ones who practiced *smart* rather than *long*.',
     takeaways: [
-      'Start with a practice test — the score report shows where to aim.',
-      'Drill, review, repeat — boring and effective.',
-      'Timing strategy matters as much as content knowledge.'
+      'Take the official ETS practice test before anything else — the score report is your study map, and ETS\'s PowerPrep tests are the only ones that match the real adaptive format.',
+      'Verbal and Quant are section-adaptive: your first section sets the difficulty of the second, so a bad start doesn\'t just cost points — it hands you an easier section two.',
+      'The essay is 30 minutes and one-third of your score is Quant — don\'t let vocabulary anxiety crowd out the math you can actually improve.'
     ],
     faq: [
       {
         q: 'How long should I study for the GRE?',
-        a: 'Plan on two to three months of steady work. Roughly 5-10 hours a week across 8-12 weeks is the sweet spot for most students — a diagnostic practice test first tells you where those hours should go.',
+        a: 'Most students need 8–12 weeks at 5–8 hours a week. ETS\'s own research and prep-industry data consistently show that gains plateau after roughly 100–150 hours of targeted practice — so a focused two-month plan beats a distracted six-month one.',
       },
       {
         q: 'Is the GRE harder than the SAT?',
-        a: 'The skills overlap, but the formats differ. The GRE has more complex vocabulary and a calculator-optional math section. The study strategy is similar — practice tests, pattern recognition, and timing — but the content emphasis differs.',
+        a: 'Different skills, similar difficulty for most students. The GRE has harder vocabulary (in context, not definitions) and more reasoning-heavy math; the SAT has more data analysis and a faster reading pace. Take one practice test of each — the score reports will tell you which format plays to your strengths.',
       },
       {
         q: 'Should I take the GRE or the GMAT?',
-        a: 'It depends on your program. Business schools often prefer the GMAT; most other graduate programs accept the GRE. Check your program\'s requirements — some accept either, and the GRE is generally more flexible.',
+        a: 'Check your programs first — some business schools prefer the GMAT, most other graduate programs accept either. If both are accepted, take whichever practice test you score better on after two weeks of prep; the formats reward slightly different strengths.',
       },
     ],
     sections: [
       {
-        h2: 'What the exam actually tests',
+        h2: 'The format decides your strategy',
         blocks: [
-          { k: 'p', t: 'The GRE has three sections and one secret weapon: the exam adapts. Your performance on the first verbal and math sections determines the difficulty of the second — which means every question counts double, and early misses poison the rest of the test.' },
-          { k: 'p', t: 'The GRE has three sections: Verbal Reasoning, Quantitative Reasoning, and Analytical Writing. Each section is scored separately, and the Verbal and Quant sections are adaptive — the second section is harder if you do well on the first. Knowing the format prevents wasted effort on material that won\'t appear.' },
-          { k: 'table', head: ['Section', 'Questions', 'Time', 'Score Range'], rows: [
-            ['Verbal Reasoning', '40', '60 min', '130-170'],
-            ['Quantitative Reasoning', '40', '70 min', '130-170'],
-            ['Analytical Writing', '1', '30 min', '0-6'],
+          { k: 'p', t: 'The GRE is a ~3h 45m test with a structure that surprises people: one Analytical Writing section, then Verbal Reasoning and Quant Reasoning — each split into two 30–35 minute sections. One of the five multiple-choice sections is unscored (the "research" section), and there\'s no way to tell which one it is.' },
+          { k: 'p', t: 'The adaptive part matters: Verbal and Quant are section-adaptive. Your first section in each is standard difficulty; if you do well, the second gets harder. A rough first section doesn\'t just cost points — it puts you in an easier second section where the ceiling on your score is lower. Treat the first ten questions of every section like they decide your score, because they kind of do.' },
+          { k: 'table', head: ['Section', 'Questions', 'Time', 'Score range'], rows: [
+            ['Analytical Writing', '1 essay', '30 min', '0–6'],
+            ['Verbal Reasoning', '2 × 20', '2 × 30 min', '130–170'],
+            ['Quantitative Reasoning', '2 × 20', '2 × 35 min', '130–170'],
+            ['Unscored research section', 'varies', 'varies', '—'],
           ]},
-          { k: 'p', t: 'Before a single study hour, take a full practice test under real timing. The score breakdown tells you where to focus — a student who scores 160 in Verbal but 145 in Quant should spend 80% of their time on Quant.' },
+          { k: 'p', t: 'Before a single study hour: take an official PowerPrep practice test. It\'s the only practice material that replicates the real adaptive format — third-party tests are useful for content but their scoring won\'t predict your real result.' },
         ],
       },
       {
-        h2: 'The GRE study loop',
+        h2: 'Verbal: vocabulary in context, not vocabulary lists',
         blocks: [
-          { k: 'p', t: 'GRE prep works best as a cycle:' },
-          { k: 'steps', items: [
-            'Run a timed practice section or full test.',
-            'Go back through every question, misses included.',
-            'Sort your misses by question type.',
-            'Practice just those weak types until they flip.',
-            'Run another timed test and compare scores.',
-          ]},
-          { k: 'p', t: 'Skip the review and you measured yourself without improving. With review, every missed question becomes a study rep.' },
-        ],
-      },
-      {
-        h2: 'Verbal: the vocabulary-plus-pattern game',
-        blocks: [
-          { k: 'p', t: 'The Verbal section tests vocabulary in context, reading comprehension, and text completion. The questions are formulaic — once you learn the patterns, they become mechanical.' },
+          { k: 'p', t: 'The GRE\'s reputation for vocabulary is deserved but misunderstood. The words are hard — you\'ll see "recondite," "obfuscate," "perspicacious" — but the test never asks for definitions. Every vocabulary question embeds the word in a sentence or passage and asks what it means *there*. That\'s a different skill: it rewards students who can read closely and eliminate wrong answers, not students who memorized 5,000 flashcards.' },
+          { k: 'p', t: 'The question types break into four families, and each has a reliable method:' },
           { k: 'deflist', items: [
-            { t: 'Text completion', d: 'Context beats the dictionary — the passage decides.' },
-            { t: 'Reading comprehension', d: 'The passage supports it — pick what the text says, not what sounds right.' },
-            { t: 'Sentence equivalence', d: 'Two answers must be synonyms in context.' },
-            { t: 'Vocabulary', d: 'Learn words in context, not in isolation.' },
+            { t: 'Text completion (6 per section)', d: 'One to three blanks in a passage. The context sentences around each blank almost always contain the clue — find it before looking at answers.' },
+            { t: 'Sentence equivalence (4 per section)', d: 'Pick TWO words that both complete the sentence with the same meaning. The trap is picking one right word and one plausible-but-different one.' },
+            { t: 'Reading comprehension (about 10)', d: 'Short passages, mostly one paragraph. Questions ask about main idea, inference, and — the killer — "which of the following is NOT supported."' },
+            { t: 'Critical reasoning appears inside passages', d: 'Identify the argument\'s assumption or flaw — same logical skills as the LSAT, smaller scale.' },
+          ]},
+          { k: 'p', t: 'Vocabulary strategy that actually works: read dense non-fiction (The Economist, scientific journalism, literary criticism) and keep a list of words you *looked up*. Then make cards that test the word in a sentence you write yourself — not "recondite = obscure" but "The professor\'s recondite references confused half the class." Context is the skill; definitions are trivia.' },
+        ],
+      },
+      {
+        h2: 'Quant: easier math, harder reading',
+        blocks: [
+          { k: 'p', t: 'Here\'s the secret about GRE math: it\'s mostly high-school algebra, arithmetic, and geometry — plus a data analysis section that\'s really graph reading. There\'s no calculus, no trigonometry beyond SOH-CAH-TOA, and the calculator (on-screen, provided) handles anything ugly.' },
+          { k: 'p', t: 'The difficulty is in the *wording*. GRE quant problems bury a simple equation inside two sentences of narrative: "A train travels…" "If x is…" The skill being tested is translation — extracting the math from the prose. Students who practice translating word problems specifically improve faster than students who just review algebra.' },
+          { k: 'p', t: 'Two habits that pay off: write the equation *before* computing anything (prevents the classic "solved the wrong problem" error), and learn to recognize the recurring problem archetypes — work/rate problems, mixture problems, overlapping sets, statistics questions. Each archetype has a template; recognizing it saves 60 seconds per question.' },
+          { k: 'tool', tool: 'flashcards', t: 'Flashcards suits GRE quant for formulas and rules — exponent laws, probability rules, the quadratic formula — the small set of facts worth having cold so the math itself doesn\'t slow you down.' },
+        ],
+      },
+      {
+        h2: 'The essay: 30 minutes, one impression',
+        blocks: [
+          { k: 'p', t: 'The Analytical Writing section gives you one prompt — analyze an argument — in 30 minutes, scored 0–6 by two raters (one human, one algorithm). Most programs weight it lightly, but a 3.0 vs a 4.5 is a visible difference on your score report.' },
+          { k: 'p', t: 'The structure that works: 3–4 minutes outlining, ~22 minutes writing, 3–4 minutes reviewing. Your job isn\'t to agree or disagree with the argument — it\'s to evaluate its *reasoning*. Find the assumptions, the evidence gaps, the alternative explanations. A template helps: intro (paraphrase the argument + state your evaluation), two or three body paragraphs each attacking one weakness, conclusion.' },
+          { k: 'p', t: 'Practice by writing essays to real ETS prompts under time — there are dozens of published topics. The skill is producing a structured critique fast, not having brilliant insights.' },
+        ],
+      },
+      {
+        h2: 'Pacing without panic',
+        blocks: [
+          { k: 'p', t: 'The GRE gives you roughly 90 seconds per verbal question and 105 per quant — but that\'s an average, not a budget. The questions vary wildly: a sentence equivalence might take 20 seconds, a text completion three minutes. The skill is knowing which is which.' },
+          { k: 'steps', items: [
+            'First pass: answer every question you can in under ~60 seconds. Flag the rest.',
+            'Second pass: work through flagged questions with remaining time.',
+            'Never leave blank — no penalty for guessing, and eliminating two choices doubles your odds.',
+            'For text completions, if you\'re stuck on one blank, fill the others first — they often reveal the answer to the hard one.',
+          ]},
+          { k: 'tool', tool: 'timer', t: 'Timer replicates the GRE\'s real clocks — 30/35-minute sections — so pacing practice on test day feels like a repeat, not a surprise.' },
+        ],
+      },
+      {
+        h2: 'An eight-week plan',
+        blocks: [
+          { k: 'deflist', items: [
+            { t: 'Weeks 1–2', d: 'Diagnostic test, then content review where the report shows gaps — ETS\'s free materials cover the basics.' },
+            { t: 'Weeks 3–5', d: 'Section practice with review. Verbal gets reading + vocab-in-context; quant gets word-problem translation drills.' },
+            { t: 'Weeks 6–7', d: 'Full PowerPrep tests every 7–10 days. Track score trends, not single scores — the adaptive format means individual scores vary ±3 points.' },
+            { t: 'Week 8', d: 'Light review of your error log, one final practice test early in the week, then rest. The last three days are for sleep, not new content.' },
+          ]},
+          { k: 'mistakes', items: [
+            { bad: 'Memorizing 1,000 vocabulary words', good: 'Learn words in sentences you write — the GRE tests context judgment, not definitions' },
+            { bad: 'Practicing math you already know', good: 'Drill word-problem translation — the math is easy, the reading is hard' },
+            { bad: 'Writing essays without a template', good: 'Practice the structure until it\'s automatic — 30 minutes isn\'t enough to invent form' },
+            { bad: 'Taking only third-party practice tests', good: 'Use ETS PowerPrep for score prediction — other tests don\'t replicate the adaptive format' },
           ]},
         ],
       },
       {
-        h2: 'Quant: the algebra-and-data game',
+        h2: 'Test-day reality',
         blocks: [
-          { k: 'p', t: 'The Quant section tests algebra, arithmetic, geometry, and data analysis. The math is mostly high-school level — the challenge is speed and accuracy under time pressure. The calculator is provided, but mental math is faster.' },
-          { k: 'p', t: 'Practice problems are the study method. Work through them until the patterns are automatic — the exam rewards speed and accuracy, not deep understanding.' },
-        ],
-      },
-      {
-        h2: 'Pacing the exam',
-        blocks: [
-          { k: 'p', t: 'GRE timing is tight — about 90 seconds per Verbal question, 95 per Quant, and 30 minutes for the essay. The strategy: answer the easy questions first, flag the hard ones, and come back. A question you spend 3 minutes on might cost you 3 questions you could have answered.' },
-          { k: 'p', t: 'For Verbal, read the question first, then the passage — you know what you\'re looking for. For Quant, write down the formula before you start solving — it prevents careless errors.' },
-          { k: 'tool', tool: 'timer', t: 'Timer replicates the GRE\'s timed pressure — practice sections at real speed until pacing becomes automatic.' },
-        ],
-      },
-      {
-        h2: 'The errors that cost marks',
-        blocks: [
-                    { k: 'mistakes', items: [
-            { bad: 'Studying vocabulary as isolated lists', good: 'Learn words in passages — the GRE tests judgment in context, not definitions' },
-            { bad: 'Treating Quant like the SAT', good: 'Practice reasoning-heavy quant — GRE math is less arithmetic, more logic' },
-            { bad: 'Writing essays untimed', good: 'Time every practice essay — the AWA gives you 30 minutes flat' },
-            { bad: 'Skipping research-style questions', good: 'Drill source evaluation — those questions reward reasoning, not topic knowledge' }
+          { k: 'checklist', id: 'gre-day', items: [
+            'ETS account confirmed, test center booked, ID matching your registration name exactly',
+            'Arrive 30 minutes early — check-in and seat assignment take longer than the website suggests',
+            'The on-screen calculator is basic — practice with it beforehand or bring an approved handheld',
+            'Water and snacks for breaks; the test is 3h 45m with only two short breaks',
+            'Dress in layers — testing centers run cold and you\'ll be seated for hours',
           ]},
-        ],
-      },
-      {
-        h2: 'The shape of the test',
-        blocks: [
-          { k: 'p', t: 'The GRE is a scheduling problem before it is a vocabulary problem. These figures set the constraints your plan works inside:' },
-          { k: 'stats', items: [
-            { v: '~3h 45m', l: 'Total seat time including breaks' },
-            { v: '3', l: 'Scored measures: Verbal, Quant, and Analytical Writing' },
-            { v: '130–170', l: 'Score scale per section' },
-            { v: '1', l: 'Unscored experimental section, indistinguishable on test day' },
-          ]},
-        ],
-      },
-      {
-        h2: 'What it comes down to',
-        blocks: [
-          { k: 'quote', t: 'Cramming fills your head with facts the exam never asks for.' },
-          { k: 'p', t: 'Format first, patterns second, review always — the system does the rest, so manage the clock ruthlessly. The GRE is beatable with a system.' },
+          { k: 'p', t: 'One more thing worth knowing: ETS superscores the GRE — your best section scores across all attempts combine into your final report. If your first attempt goes sideways, a second test isn\'t a failure, it\'s a strategy most applicants use.' },
         ],
       },
     ],
@@ -4453,114 +4416,96 @@ export const GUIDES = [
     title: 'How to study for the <em>MCAT</em>',
     seoTitle: 'How to Study for the MCAT: Strategy, Content, Timing',
     description:
-      'Beat the MCAT with a system: know the format, practice the question patterns, review every answer, and manage your timing — the MCAT rewards preparation, not cramming.',
+      'How to prepare for the MCAT without burning out: take an AAMC practice exam first, learn which sections move your score fastest, and build a 3–6 month plan around passage-based practice and CARS.',
     kicker: 'Test Prep',
     datePublished: '2026-10-04',
-    dateModified: '2026-10-05',
-    readMinutes: 7,
+    dateModified: '2026-11-28',
+    readMinutes: 9,
     keywords: ['how to study for the MCAT', 'MCAT prep', 'MCAT strategy', 'MCAT practice test'],
     tools: ['timer', 'flashcards'],
     related: ['how-to-study-for-the-gre', 'how-to-study-for-nursing-school', 'how-to-use-practice-tests'],
-    lede: 'The MCAT is the longest standardized test you\'ll ever take — 7.5 hours, four sections, and content that spans every science course you\'ve ever taken. But the MCAT rewards the same approach as any big test: know the format, practice the patterns, and review every question. The students who do well treat it as a system, not a cram.',
+    lede: 'The MCAT is the longest standardized test most people ever take — about seven and a half hours, four sections, and content spanning two years of prerequisites. But here\'s what the prep industry won\'t tell you: the students who improve most aren\'t the ones who study the most content. They\'re the ones who treat it like the endurance, passage-based reasoning test it actually is.',
     takeaways: [
-      'Take a practice test before anything else — your weak spots announce themselves.',
-      'Practice it, review it, repeat it — the loop does the work.',
-      'The MCAT is 7.5 hours — pacing and endurance matter as much as content.'
+      'Take a full AAMC practice exam before you buy prep materials — the section scores tell you where your 300+ hours should go, and CARS is where most students leave free points.',
+      'The science sections are passage-based, not content-recall — practice reading dense passages under time, not memorizing textbooks.',
+      'Psych/Soc is the highest-yield section for most students: less pre-med content, more learnable patterns, and it\'s 25% of your score.'
     ],
     faq: [
       {
         q: 'How long should I study for the MCAT?',
-        a: 'Most students need 3-6 months of consistent prep. A focused 12-16 week plan with 10-15 hours per week works better than a last-minute cram. Start with a practice test to gauge your baseline, then build a schedule around your weak sections.',
+        a: 'For most students, 3–6 months at 10–15 hours a week. The content volume is real — two years of bio, chem, and psych — but the exam tests application through passages, not recall. A diagnostic practice exam first will tell you whether you need the full six months or a focused three.',
       },
       {
         q: 'Is the MCAT harder than the GRE?',
-        a: 'They test different skills. The MCAT is longer (7.5 hours) and tests science content more heavily; the GRE tests vocabulary and general reasoning. The study strategy is similar — practice tests, pattern recognition, and timing — but the content emphasis differs.',
+        a: 'Harder in volume, different in kind. The MCAT is 7.5 hours of passage-based science and reasoning; the GRE is shorter and more vocabulary/logic-focused. If you\'re deciding between them for business school, the GMAT or GRE usually makes more sense; for medicine, the MCAT is non-negotiable.',
       },
       {
         q: 'How do I prepare for CARS?',
-        a: 'CARS is reading comprehension, not science. Practice with dense academic passages, read the questions first, then the passage with those questions in mind. The answer is always in the text — CARS doesn\'t test outside knowledge.',
+        a: 'CARS is reading comprehension, not science — dense humanities and social-science passages with questions about argument structure, inference, and tone. Practice with real CARS passages (the AAMC sells them), read the questions before the passage, and answer only what the text supports. It improves faster than any other section with consistent practice.',
       },
     ],
     sections: [
       {
-        h2: 'Inside the exam',
+        h2: 'What you\'re actually preparing for',
         blocks: [
-          { k: 'p', t: 'The MCAT is a 7.5-hour endurance test with four sections: Chemical and Physical Foundations, Biological and Biochemical Foundations, Psych/Soc, and CARS. The content spans two years of prerequisites — but the exam rewards pattern recognition and pacing more than raw recall.' },
-          { k: 'p', t: 'The MCAT has four sections: Chemical and Physical Foundations, Biological and Biochemical Foundations, Psychological, Social, and Biological Foundations, and Critical Analysis and Reasoning Skills (CARS). Each section is scored separately, and the test is 7.5 hours long. Knowing the format prevents wasted effort.' },
-          { k: 'timeline', items: [
-            { t: 'Month 1-2', d: 'Content review — go through your notes, textbooks, and review books for each section.' },
-            { t: 'Month 3-4', d: 'Practice questions — work through question banks, focusing on your weak areas.' },
-            { t: 'Month 5-6', d: 'Full-length practice tests — simulate the real exam conditions.' },
-            { t: 'Final 2 weeks', d: 'Review and rest — light review, good sleep, and exam-day preparation.' },
+          { k: 'p', t: 'The MCAT has four scored sections: Chemical and Physical Foundations, Biological and Biochemical Foundations, Psychological/Social/Biological Foundations (Psych/Soc), and CARS. Each science section is ~59 questions in 95 minutes built around passages; CARS is 53 questions in 90 minutes with no outside content at all.' },
+          { k: 'p', t: 'Two things catch students off guard. First, the science sections are *passage-based* — you\'re not answering recall questions, you\'re reading a dense paragraph about, say, enzyme kinetics and answering questions that require you to apply what you know to the scenario described. Second, it\'s an endurance test: 7.5 hours with limited breaks, and the last section (usually CARS or a science section, depending on order) is where fatigue shows up as careless errors.' },
+          { k: 'p', t: 'The AAMC\'s official practice materials are the only ones that matter — their question style, passage density, and scoring predictions are calibrated to the real exam. Third-party question banks are fine for content review but their questions are often easier and less passage-integrated than the real thing.' },
+        ],
+      },
+      {
+        h2: 'The three science sections: content is necessary, reading is sufficient',
+        blocks: [
+          { k: 'p', t: 'The science sections test whether you can *apply* content, not whether you memorized it. A passage describes a research study or a physiological process, and the questions ask what would happen if you changed a variable, or which conclusion the data supports. Students who tried to memorize textbooks find themselves unable to answer questions about material they "know" — because the exam never asks "what is X," it asks "given this scenario involving X, what happens?"' },
+          { k: 'p', t: 'The strategy that works: practice passage-based questions from day one, not just content review. For every topic, ask yourself "how would this appear in a passage?" — a study on enzyme inhibition, a case about kidney function, an experiment on operant conditioning. The AAMC\'s official guide has hundreds of these; use them as your primary material.' },
+          { k: 'p', t: 'Content priorities by yield: biochemistry and biology are the biggest sections; chemistry and physics are smaller but more technical; psychology and sociology are the most learnable — less prerequisite depth, more pattern-based. Most students find Psych/Soc their fastest-improving section because the content is accessible and the question patterns repeat.' },
+          { k: 'tool', tool: 'flashcards', t: 'Flashcards suits MCAT for the vocabulary and formulas you need instant access to — biochemical pathways, physics equations, psych terms — so the passage-reading doesn\'t stall on recall.' },
+        ],
+      },
+      {
+        h2: 'CARS: the section everyone underestimates',
+        blocks: [
+          { k: 'p', t: 'CARS is the MCAT\'s great equalizer — it doesn\'t test science, it tests whether you can read dense academic prose and answer questions about it. The passages come from humanities, social sciences, and philosophy; the questions ask about the author\'s argument, assumptions, and tone.' },
+          { k: 'p', t: 'The method: read the questions first, then the passage looking for the specific evidence each question demands. The wrong answers are designed to be *plausible but unsupported* — an inference the passage hints at but doesn\'t make, a claim that sounds right but isn\'t in the text. Train yourself to physically find the sentence that proves each answer.' },
+          { k: 'p', t: 'CARS improves faster than any other section with consistent practice — it\'s a skill, not a knowledge base. Students who start CARS practice in month one typically gain 3–5 points by test day. Students who leave it for the last month usually stay stuck.' },
+        ],
+      },
+      {
+        h2: 'The endurance problem',
+        blocks: [
+          { k: 'p', t: 'Seven and a half hours is longer than most people can maintain focus. The students who do well treat test-day stamina as a trainable skill: they practice full-length exams under real conditions — same breaks, same order, same food — starting at least a month out.' },
+          { k: 'p', t: 'The practical details matter: practice the on-screen calculator and notation tools until they\'re automatic; figure out your break strategy (the MCAT gives you breaks between sections — use them for food and walking, not review); and get serious about sleep in the week before. A rested brain reads passages faster and makes fewer careless errors — both worth points.' },
+          { k: 'tool', tool: 'timer', t: 'Timer builds the endurance habit — run full sections at real speed, back to back, until the 95-minute mark feels normal instead of alarming.' },
+        ],
+      },
+      {
+        h2: 'A realistic timeline',
+        blocks: [
+          { k: 'deflist', items: [
+            { t: 'Months 1–2', d: 'Content review + early CARS. Go through your undergrad notes for the science sections; start CARS passages immediately — it needs reps, not cramming.' },
+            { t: 'Months 3–4', d: 'Passage-based practice. Shift from content review to AAMC-style questions. Track which topics and question types cost you the most points.' },
+            { t: 'Months 5–6', d: 'Full-length practice exams every 1–2 weeks. Simulate test day completely — timing, breaks, conditions. By now you should know your weak sections cold.' },
+            { t: 'Final month', d: 'Targeted review of your error log, one final full practice test, then taper. Sleep, nutrition, and logistics — not new content.' },
           ]},
-          { k: 'p', t: 'Start with a full practice test — timed, honest, no notes. The score breakdown tells you where to focus — a student who scores 125 in CARS but 115 in Bio should spend most of their time on Bio.' },
-        ],
-      },
-      {
-        h2: 'The MCAT study loop',
-        blocks: [
-          { k: 'p', t: 'MCAT prep works best as a cycle:' },
-          { k: 'steps', items: [
-            'Do a practice section with the clock running.',
-            'Audit each answer — hits and misses alike.',
-            'Figure out which question types cost you the most.',
-            'Run focused sets on the types that beat you.',
-            'Repeat a timed test and measure the difference.',
-          ]},
-          { k: 'p', t: 'This is where the studying actually happens: reviewing what the practice test exposed.' },
-        ],
-      },
-      {
-        h2: 'The science sections: content plus strategy',
-        blocks: [
-          { k: 'p', t: 'The three science sections test whether you can apply content knowledge to passage-based questions. The passages are dense — the strategy is to read the questions first, then the passage with those questions in mind.' },
-          { k: 'p', t: 'For the science content, focus on the high-yield topics: biochemistry, biology, chemistry, physics, and psychology. The questions test application, not memorization — but you can\'t apply what you don\'t know.' },
-          { k: 'tool', tool: 'flashcards', t: 'Flashcards drills the high-yield science content — the vocabulary and formulas that every passage-based question assumes you know.' },
-        ],
-      },
-      {
-        h2: 'CARS: the reading-comprehension game',
-        blocks: [
-          { k: 'p', t: 'CARS is the section that surprises most students — it\'s not science, it\'s reading comprehension. The passages are dense academic texts, and the questions test whether you can identify the main idea, make inferences, and evaluate arguments.' },
-          { k: 'p', t: 'The strategy: read the questions first, then the passage with those questions in mind. The answer is always in the text — CARS doesn\'t test outside knowledge, just reading comprehension.' },
-        ],
-      },
-      {
-        h2: 'The clock is part of the test',
-        blocks: [
-          { k: 'p', t: 'MCAT timing is tight — about 95 seconds per science question, 90 per CARS. The strategy: answer the easy questions first, flag the hard ones, and come back. A question you spend 3 minutes on might cost you 3 questions you could have answered.' },
-          { k: 'p', t: 'For science, read the questions first, then the passage — you know what you\'re looking for. For CARS, the same approach works — the questions tell you what to look for.' },
-          { k: 'tool', tool: 'timer', t: 'Timer replicates the MCAT\'s timed pressure — practice sections at real speed until pacing becomes automatic.' },
-        ],
-      },
-      {
-        h2: 'The numbers that run the exam',
-        blocks: [
-          { k: 'p', t: 'The MCAT is a scheduling problem before it is a knowledge problem. These are the figures your plan has to respect:' },
-          { k: 'stats', items: [
-            { v: '7.5 hrs', l: 'Total seat time including breaks and optional sections' },
-            { v: '4', l: 'Scored sections: Bio/Biochem, Chem/Physics, Psych/Soc, CARS' },
-            { v: '~95', l: 'Questions per science section, ~53 in CARS' },
-            { v: '472–528', l: 'Score range most schools screen on' },
+          { k: 'mistakes', items: [
+            { bad: 'Rereading textbooks instead of doing passages', good: 'The exam tests application through passages — practice the format, not just the content' },
+            { bad: 'Neglecting CARS until month five', good: 'Start CARS in month one — it\'s a skill that compounds, and it\'s 25% of your score' },
+            { bad: 'Practicing only content you already know', good: 'Drill your weakest sections — the score report from your first practice test tells you where the points are' },
+            { bad: 'Taking practice tests without reviewing misses', good: 'Every miss is a study rep — the review is where the learning happens, not the test' },
           ]},
         ],
       },
       {
-        h2: 'What separates a pass from a fail',
+        h2: 'Test-day logistics',
         blocks: [
-                    { k: 'mistakes', items: [
-            { bad: 'Memorizing without understanding', good: 'Learn the mechanism — a memorized pathway fails the first twisted question' },
-            { bad: 'Neglecting CARS', good: 'Give it real practice time — it is half the verbal battle' },
-            { bad: 'Practicing passages untimed', good: 'Time every section — the MCAT clock is part of the test' },
-            { bad: 'Skipping psychology and sociology', good: 'Study them seriously — high-yield content most students under-prepare' }
+          { k: 'checklist', id: 'mcat-day', items: [
+            'AAMC account confirmed, test date booked, ID matching registration exactly',
+            'Arrive 30–45 minutes early — check-in and seat assignment take longer than expected',
+            'Approved calculator (the on-screen one is basic; a handheld TI-84 or similar is allowed)',
+            'Snacks and water for breaks — the day is long and your brain needs fuel',
+            'Dress in layers; testing centers run cold and you\'ll be there 8+ hours',
           ]},
-        ],
-      },
-      {
-        h2: 'The summary',
-        blocks: [
-          { k: 'quote', t: 'The students who win are the ones who reviewed yesterday\'s mistakes today.' },
-          { k: 'p', t: 'The exam rewards a system: learn the format, drill the patterns, autopsy every mistake, manage the clock ruthlessly. The MCAT is beatable with a system.' },
+          { k: 'p', t: 'The MCAT is offered multiple times per year at test centers and online. If your first attempt goes badly, retakes are common — but check each school\'s policy on how they view multiple scores. Some average them, some take the highest.' },
         ],
       },
     ],
@@ -4571,118 +4516,122 @@ export const GUIDES = [
     title: 'How to study for the <em>LSAT</em>',
     seoTitle: 'How to Study for the LSAT: Strategy, Patterns, Timing',
     description:
-      'Beat the LSAT with a system: know the format, practice the question patterns, review every answer, and manage your timing — the LSAT rewards preparation, not cramming.',
+      'How to raise your LSAT score: take a diagnostic first, learn the Logic Games diagramming method, and build a 3–4 month plan around timed sections and honest review of every miss.',
     kicker: 'Test Prep',
     datePublished: '2026-10-06',
-    dateModified: '2026-10-07',
-    readMinutes: 7,
+    dateModified: '2026-11-28',
+    readMinutes: 8,
     keywords: ['how to study for the LSAT', 'LSAT prep', 'LSAT strategy', 'LSAT practice test'],
     tools: ['timer', 'ink'],
     related: ['how-to-study-for-the-gre', 'how-to-study-for-the-mcat', 'how-to-use-practice-tests'],
-    lede: 'The LSAT is the test that decides law school — a 3.5-hour exam that tests logical reasoning, not legal knowledge. But the LSAT rewards the same approach as any standardized test: learn the patterns, practice under timed conditions, and review every question. The students who improve are the ones who treat prep as a system, not a cram.',
+    lede: 'The LSAT is unusual among standardized tests: it doesn\'t test knowledge you can cram — it tests a specific way of thinking that you either have or you don\'t, and the "don\'t" is fixable with practice. The students who improve fastest aren\'t the ones who study longest; they\'re the ones who learn the argument structure and the diagramming method early, then drill them relentlessly.',
     takeaways: [
-      'Begin with a practice test; the breakdown tells you where the hours go.',
-      'The loop is the method: practice, review, repeat.',
-      'Logic Games are the most learnable section — diagramming is the skill.'
+      'Take a diagnostic LSAT first — the score report shows whether your gap is Logical Reasoning, Logic Games, or Reading Comprehension, and each needs a different fix.',
+      'Logic Games is the most learnable section — the diagramming method is a skill you can build in weeks, and it\'s worth the same points as any other section.',
+      'The LSAT rewards argument structure, not legal knowledge — you don\'t need to study law, you need to study how arguments work.'
     ],
     faq: [
       {
         q: 'How long should I study for the LSAT?',
-        a: 'Most students need 3-4 months of consistent prep. A focused 12-16 week plan with 10-15 hours per week works better than a last-minute cram. Start with a practice test to gauge your baseline, then build a schedule around your weak sections.',
+        a: 'Most students need 3–4 months of consistent prep at 10–15 hours a week. The LSAT responds well to focused practice because it\'s a skills test — but only if you\'re drilling your actual weak areas, which a diagnostic test will reveal.',
       },
       {
         q: 'Is the LSAT harder than the GRE?',
-        a: 'They test different skills. The LSAT is more focused on logical reasoning and argument analysis; the GRE tests vocabulary and general reasoning. The LSAT\'s Logic Games section is unique — it\'s a learnable skill that improves dramatically with practice.',
+        a: 'Different skills entirely. The LSAT is pure logical reasoning and argument analysis — no vocabulary, no math, no science. The GRE is broader but shallower. If you\'re applying to law school, the LSAT is required; if you\'re choosing between programs, the GRE is usually the easier test to raise quickly.',
       },
       {
         q: 'How do I improve my LSAT score?',
-        a: 'Practice, review, repeat. Take timed practice tests, review every question, drill your weak question types, and take another test to measure progress. The LSAT rewards consistent practice more than last-minute cramming.',
+        a: 'Three things: timed practice (the LSAT is a speed test), honest review (every miss is a study rep), and targeted drilling on your weak question types. The students who improve are the ones who treat practice tests as diagnostic tools, not just measurements.',
       },
     ],
     sections: [
       {
-        h2: 'The exam, decoded',
+        h2: 'The format: four sections, one skill',
         blocks: [
-          { k: 'p', t: 'The LSAT has four sections: Logical Reasoning, Logic Games, Reading Comprehension, and an unscored Writing Sample. The Logic Games section is the differentiator — a logic puzzle that rewards diagramming systems, not legal knowledge. Every section tests whether you can find the argument\'s structure under time.' },
-          { k: 'p', t: 'The LSAT has four sections: Logical Reasoning, Analytical Reasoning (Logic Games), Reading Comprehension, and an unscored Writing Sample. Each section is 35 minutes, with about 100-101 questions total. Knowing the format prevents wasted effort.' },
-          { k: 'table', head: ['Section', 'Questions', 'Time', 'Focus'], rows: [
-            ['Logical Reasoning', '24-26', '35 min', 'Argument analysis, assumptions, inferences'],
-            ['Analytical Reasoning', '22-23', '35 min', 'Logic games, diagramming, deductions'],
-            ['Reading Comprehension', '26-28', '35 min', 'Dense passages, main idea, inference'],
-            ['Writing Sample', '1', '35 min', 'Persuasive essay (unscored)'],
+          { k: 'p', t: 'The LSAT has four scored sections: two Logical Reasoning (about 25 questions each), one Analytical Reasoning (Logic Games), one Reading Comprehension, and an unscored Writing Sample. Each scored section is 35 minutes — about 1 minute 24 seconds per question on average, which is tight.' },
+          { k: 'p', t: 'The key insight: every section tests the same underlying skill — can you identify the structure of an argument or a set of rules and manipulate it under time pressure? Logical Reasoning gives you arguments and asks about assumptions, conclusions, and inferences. Logic Games gives you rules and asks you to deduce arrangements. Reading Comprehension gives you dense passages and asks about structure and inference. They\'re different costumes for the same test.' },
+          { k: 'table', head: ['Section', 'Questions', 'Time', 'What it tests'], rows: [
+            ['Logical Reasoning', '~25 × 2', '35 min each', 'Argument structure — assumptions, conclusions, flaws'],
+            ['Analytical Reasoning (Games)', '~23', '35 min', 'Rule-based deduction — diagramming, ordering, grouping'],
+            ['Reading Comprehension', '~27', '35 min', 'Dense passage analysis — main idea, inference, structure'],
+            ['Writing Sample', '1', '35 min', 'Persuasive essay (unscored, sent to schools)'],
           ]},
-          { k: 'p', t: 'Your first move is a full practice test, taken under real conditions. The score breakdown tells you where to focus — a student who scores 160 in Logical Reasoning but 145 in Logic Games should spend most of their time on Logic Games.' },
+          { k: 'p', t: 'Your first move: take a full LSAT practice test under real conditions. LSAC offers free official practice tests, and the score report breaks down your performance by question type — that breakdown is your study map. A student who scores 150 in Logical Reasoning but 140 in Logic Games should spend disproportionate time on games.' },
         ],
       },
       {
-        h2: 'The LSAT study loop',
+        h2: 'Logical Reasoning: the argument-structure game',
         blocks: [
-          { k: 'p', t: 'LSAT prep works best as a cycle:' },
-          { k: 'steps', items: [
-            'Take a practice section under exam conditions.',
-            'Check every answer against the rationale, right or wrong.',
-            'Mark the patterns in your wrong answers.',
-            'Work the weak types in isolation.',
-            'Come back with another timed test — progress is a number, not a feeling.',
-          ]},
-          { k: 'p', t: 'A practice test without review is just a measurement. The review is what turns it into a study session.' },
-        ],
-      },
-      {
-        h2: 'Logical Reasoning: the argument-analysis game',
-        blocks: [
-          { k: 'p', t: 'Logical Reasoning is the largest section — 24-26 questions testing whether you can analyze arguments. The questions are formulaic: identify the conclusion, find the assumption, evaluate the evidence.' },
+          { k: 'p', t: 'Logical Reasoning is half your score and the section most students think they\'re good at — until they see their score report. The questions fall into a handful of types, and each has a reliable method:' },
           { k: 'deflist', items: [
-            { t: 'Conclusion', d: 'Identify what the argument is trying to prove.' },
-            { t: 'Assumption', d: 'Find the unstated premise the argument relies on.' },
-            { t: 'Strengthen/weaken', d: 'Find the answer that makes the argument stronger or weaker.' },
-            { t: 'Inference', d: 'Find what must be true based on the argument.' },
+            { t: 'Assumption questions', d: '"Which of the following is an assumption the argument requires?" Find the unstated premise — the thing that must be true for the conclusion to follow.' },
+            { t: 'Strengthen/weaken', d: '"Which answer, if true, most strengthens/weakens the argument?" Find the answer that affects the argument\'s logical link between evidence and conclusion.' },
+            { t: 'Inference', d: '"Which of the following must be true?" The answer must be *forced* by the text — not merely suggested. This is the most common trap.' },
+            { t: 'Flaw questions', d: '"The argument is flawed because…" Identify the specific logical error — correlation/causation, circular reasoning, equivocation, etc.' },
+            { t: 'Main conclusion', d: '"Which of the following is the main conclusion?" Find what the author is trying to prove — often signaled by "therefore," "thus," or "so."' },
+          ]},
+          { k: 'p', t: 'What makes an LSAT argument wrong is rarely the evidence — it\'s the leap from evidence to conclusion. Train yourself to find that leap and evaluate it.' },
+          { k: 'p', t: 'The method: before reading the answers, identify the conclusion and the evidence. Then ask what must be true for the conclusion to follow. This turns every question into a structural problem rather than a content problem — and the LSAT only tests structure.' },
+        ],
+      },
+      {
+        h2: 'Logic Games: the most learnable section',
+        blocks: [
+          { k: 'p', t: 'Analytical Reasoning — the "Logic Games" section — intimidates most students, but it\'s actually the most improvable. The games are logic puzzles: distribute entities into groups, order them, or assign them attributes according to rules. The catch is that there are only about 25 game types, and each has a standard diagramming method.' },
+          { k: 'p', t: 'The method that works: learn the diagramming systems first — grouping games get a table, ordering games get a line, assignment games get a grid. Then practice each game type until the diagram becomes automatic. Students who do this typically gain 5–8 raw points in 6–8 weeks.' },
+          { k: 'p', t: 'The key insight: Logic Games don\'t require intelligence, they require *method*. A student who can diagram fluently and check the rules systematically will outperform a "smarter" student who tries to solve in their head. This is the section where preparation most directly converts to points.' },
+          { k: 'tool', tool: 'ink', t: 'Ink is built for the diagramming step — draw the game grid, map the rules, and the deductions become visible instead of staying in your head.' },
+        ],
+      },
+      {
+        h2: 'Reading Comprehension: the structure game',
+        blocks: [
+          { k: 'p', t: 'Reading Comprehension gives you four dense passages — law, science, humanities — and about 27 questions about them. The passages are deliberately written to be complex; the questions test whether you can track the argument\'s structure, not whether you understood every word.' },
+          { k: 'p', t: 'The method: read the questions first (they tell you what to look for), then read the passage actively — underline the conclusion, bracket the evidence, mark where the author qualifies or concedes. The questions almost always ask about the argument\'s structure: "which paragraph provides evidence for…", "the author mentions X in order to…", "which of the following can be inferred…"' },
+          { k: 'p', t: 'The trap in RC is answers that are *true but not supported by the text*. The correct answer must be the one the passage actually says or clearly implies — not the one that sounds reasonable. Train yourself to physically find the supporting sentence for every answer.' },
+        ],
+      },
+      {
+        h2: 'Pacing: the section most students lose',
+        blocks: [
+          { k: 'p', t: 'The LSAT gives you about 1 minute 24 seconds per question on average — and that\'s not enough to solve every problem carefully. The students who score well aren\'t the ones who answer every question; they\'re the ones who know which questions to skip.' },
+          { k: 'steps', items: [
+            'First pass: answer every question you can solve in under ~45 seconds. Flag the rest.',
+            'Second pass: work through flagged questions with remaining time.',
+            'Never leave blank — there\'s no penalty for guessing, and a random guess is worth the same as a skip: zero.',
+            'For Logic Games specifically, if you\'re stuck on a game after 8 minutes, guess the remaining questions and move on — a partial game is better than no game.',
+          ]},
+          { k: 'tool', tool: 'timer', t: 'Timer replicates the LSAT\'s real clocks — 35-minute sections — so pacing practice on test day feels like a repeat, not a surprise.' },
+        ],
+      },
+      {
+        h2: 'A realistic prep plan',
+        blocks: [
+          { k: 'deflist', items: [
+            { t: 'Weeks 1–4', d: 'Learn the methods: argument structure for LR, diagramming for games, passage mapping for RC. Do untimed practice to build the skills.' },
+            { t: 'Weeks 5–8', d: 'Timed section practice. Start doing 35-minute sections under real conditions. Review every miss — the review is where the learning happens.' },
+            { t: 'Weeks 9–12', d: 'Full-length practice tests every 1–2 weeks. Simulate test day completely. Track your score trend, not individual scores.' },
+            { t: 'Final month', d: 'Targeted review of your error log, one final practice test, then taper. Sleep, nutrition, and logistics — not new content.' },
+          ]},
+          { k: 'mistakes', items: [
+            { bad: 'Practicing only easy questions', good: 'Train on the hardest questions — that\'s where the score is made' },
+            { bad: 'Skipping Logic Games because they\'re hard', good: 'Games are the most learnable section — the method is a skill you can build' },
+            { bad: 'Reviewing only the questions you missed', good: 'Review every question — lucky guesses are future wrong answers' },
+            { bad: 'Running practice tests and never reading the rationales', good: 'A practice test you don\'t debrief is just a number — the review is where the points come from' },
           ]},
         ],
       },
       {
-        h2: 'Logic Games: the diagramming game',
+        h2: 'Test-day logistics',
         blocks: [
-          { k: 'p', t: 'Analytical Reasoning (Logic Games) is the section that intimidates most students — but it\'s the most learnable. The games are logic puzzles: arrange entities according to rules. The strategy is diagramming — draw the constraints, make deductions, and answer the questions.' },
-          { k: 'p', t: 'The key is practice — Logic Games improve dramatically with reps. The more games you do, the faster you recognize the patterns.' },
-          { k: 'tool', tool: 'ink', t: 'Ink is built for the diagramming step — draw the constraints, map the deductions, and see the solution emerge.' },
-        ],
-      },
-      {
-        h2: 'Reading Comprehension: the passage-first strategy',
-        blocks: [
-          { k: 'p', t: 'Reading Comprehension gives you dense passages and questions about them. The strategy: read the questions first, then the passage with those questions in mind. You\'re looking for specific answers, not reading for pleasure.' },
-          { k: 'p', t: 'The passages are academic — law, science, humanities. The questions test whether you can identify the main idea, make inferences, and evaluate arguments.' },
-        ],
-      },
-      {
-        h2: 'The traps exams punish most',
-        blocks: [
-                    { k: 'mistakes', items: [
-            { bad: 'Reading arguments passively', good: 'Diagram the conclusion and evidence — every LR question is an argument' },
-            { bad: 'Skipping Logic Games setup', good: 'Draw the diagram first — rediscovering it per question burns the clock' },
-            { bad: 'Treating RC like GRE reading', good: 'Focus on structural function and inference discipline, not vocabulary' },
-            { bad: 'Practicing only easy questions', good: 'Train the last five per section — that is where the score is made' }
+          { k: 'checklist', id: 'lsat-day', items: [
+            'LSAC account confirmed, test date booked, ID matching registration exactly',
+            'Arrive 30 minutes early — check-in and seat assignment take longer than expected',
+            'No notes, no phones, no distractions — the LSAT is a closed-book test',
+            'Dress in layers; testing centers run cold and you\'ll be there ~4 hours',
+            'Eat a real breakfast — low blood sugar costs more points than any content gap',
           ]},
-        ],
-      },
-      {
-        h2: 'The arithmetic of test day',
-        blocks: [
-          { k: 'p', t: 'The LSAT is longer than it looks and faster than it feels. The numbers your pacing plan has to respect:' },
-          { k: 'stats', items: [
-            { v: '~3h 30m', l: 'Seat time, including the unscored variable section' },
-            { v: '4', l: 'Scored sections: two Logical Reasoning, one Reading Comp, one Logic Games' },
-            { v: '~35', l: 'Multiple-choice questions per section' },
-            { v: '120–180', l: 'Score scale, in one-point increments' },
-          ]},
-        ],
-      },
-      {
-        h2: 'Where you stand',
-        blocks: [
-          { k: 'quote', t: 'Every practice test is a rehearsal — the exam is just opening night.' },
-          { k: 'p', t: 'Consistency beats intensity — a little prep every day, every miss reviewed, the clock respected ruthlessly. The LSAT is beatable with a system.' },
+          { k: 'p', t: 'The LSAT is offered multiple times per year. If your first attempt goes badly, retakes are common — LSAC superscores, meaning your best section scores across attempts combine into your final report.' },
         ],
       },
     ],
@@ -4737,18 +4686,11 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The GPA improvement loop',
+        h2: 'The weekly triage habit',
         blocks: [
-          { k: 'p', t: 'Improving your GPA follows a predictable cycle:' },
-          { k: 'steps', items: [
-            'Audit your grades — identify the courses dragging you down.',
-            'Triage the workload — focus on high-weight, recoverable courses.',
-            'Build a study schedule — consistent daily work beats weekend cramming.',
-            'Use active recall — flashcards, practice problems, teaching.',
-            'Track your progress — weekly grade checks keep you honest.',
-          ]},
-          { k: 'p', t: 'The triage step is crucial. A student who tries to improve everything improves nothing; a student who focuses on the two courses that matter most improves fast.' },
-          { k: 'tool', tool: 'boxed', t: 'Boxed helps you build the study schedule — time-block the high-priority courses and protect the time for them.' },
+          { k: 'p', t: 'The students who raise their GPA share one habit: a weekly fifteen-minute review that most students skip. Every Sunday, look at each course\'s grade breakdown — not the letter grade, the actual points. "I have a B" hides everything; "I\'m missing 12 points on two essays and the final is worth 30%" tells you exactly what to do Monday.' },
+          { k: 'p', t: 'That review feeds a simple question per course: is this grade recoverable, and what\'s the cheapest path to the next letter? Sometimes the answer is an office-hours conversation about partial credit. Sometimes it\'s ten flashcard sessions on the topic that keeps appearing in wrong answers. The audit makes the work obvious; skipping it makes the work guesswork.' },
+          { k: 'tool', tool: 'boxed', t: 'Boxed turns the triage into the week — dump every course\'s action items, pick the three that matter, time-box them. GPA recovery fails when it lives in your head.' },
         ],
       },
       {
@@ -4802,10 +4744,10 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The point',
+        h2: 'What to do this week',
         blocks: [
-          { k: 'quote', t: 'Improving your GPA isn\'t about working harder — it\'s about working smarter on the courses that matter most.' },
-          { k: 'p', t: 'Audit your grades, triage the workload, build a study schedule, and get help early. The students who raise their GPA fastest aren\'t the ones who study everything — they\'re the ones who execute consistently on the right things.' },
+          { k: 'p', t: 'If your GPA needs work, the order of operations is fixed: audit the grade breakdowns this weekend, pick the two courses where improvement is both possible and high-weight, and book office hours for both before the week ends. Everything else — flashcards, study groups, better notes — comes after you know which courses you\'re actually fighting.' },
+          { k: 'p', t: 'And if the semester is already mostly gone: protect what you have. A strong finish in your remaining courses does more for your GPA than a desperate, scattered rescue attempt — and it sets up next semester to start clean.' },
         ],
       },
     ],
@@ -4824,11 +4766,11 @@ export const GUIDES = [
     keywords: ['how to study music theory', 'music theory study tips', 'music theory exam', 'ear training'],
     tools: ['flashcards', 'ink'],
     related: ['how-to-study-art-history', 'how-to-study-literature', 'active-recall-vs-rereading'],
-    lede: 'Music theory is the subject where students most often freeze — the material is abstract (scales, intervals, chord progressions) and the "right answer" requires both knowledge and intuition. But music theory rewards a specific approach: learn the patterns, connect to the music you already know, and practice the application relentlessly.',
+    lede: 'Music theory has a reputation for being abstract — scales, intervals, Roman numerals — but it\'s really a course in *hearing structure*. The students who struggle are the ones who treat it like a notation class; the ones who do well connect every concept to music they can actually hear. That connection is the whole game.',
     takeaways: [
-      'Music theory is patterns, not rules — learn the patterns and the rules become obvious.',
-      'Connect to real music — the ear is the best teacher.',
-      'Practice ear training — theory is aural.'
+      'Theory is a listening skill first — if you can\'t hear the interval, the symbol is just a picture.',
+      'Learn patterns by ear: sing the major scale until it\'s automatic, then the minor, then the modes.',
+      'Every concept has a song you already know — "Happy Birthday" is I–IV–V; finding those anchors makes the theory stick.'
     ],
     faq: [
       {
@@ -4854,18 +4796,17 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The music theory study loop',
+        h2: 'Hear it before you write it',
         blocks: [
-          { k: 'p', t: 'A productive music theory study session follows a pattern:' },
+          { k: 'p', t: 'The most common music theory mistake: learning the symbol before the sound. A student memorizes that a perfect fifth is seven semitones, then freezes when asked to *hear* one in a melody. The fix is to reverse the order — sing or play every concept until your ear knows it, then attach the notation.' },
           { k: 'steps', items: [
-            'Review the concept — the pattern and its function.',
-            'Connect to real music — find examples in songs you know.',
-            'Practice the application — harmonize, analyze, compose.',
-            'Test yourself — identify intervals, analyze progressions.',
-            'Connect to performance — how does this apply to playing?',
+            'Sing the pattern first — intervals, scales, chord progressions — until your voice produces it without thinking.',
+            'Find it in real music — pick three songs you know and locate the concept in each. "Hotel California" intro is a famous Am–F–C–G; the verse of "Let It Be" is I–V–vi–IV.',
+            'Write it down — notation is just the recording of what you already heard.',
+            'Analyze one piece per week — label the key, the chords, the form. Ten minutes of analysis beats an hour of rereading.',
           ]},
-          { k: 'p', t: 'The connect-to-real-music step is crucial for music theory. A scale means nothing until you hear it; a chord progression means nothing until you recognize it in a song. The ear is the best teacher.' },
-          { k: 'tool', tool: 'flashcards', t: 'Flashcards drills the pattern-recognition skill — identify intervals, analyze progressions, and connect theory to music you know.' },
+          { k: 'p', t: 'This works because music theory is a *listening* skill disguised as a notation skill. Your ear learns the patterns faster than your eyes learn the symbols — and the ear is what the exam is actually testing when it asks you to harmonize a melody or identify a cadence.' },
+          { k: 'tool', tool: 'flashcards', t: 'Flashcards suits theory when the cards are aural — play a recording, identify the interval; sing a scale, name the mode. Visual-only cards produce visual-only knowledge.' },
         ],
       },
       {
@@ -4895,7 +4836,7 @@ export const GUIDES = [
             { bad: 'Memorizing rules without the pattern', good: 'Learn the pattern — rules are just expressions of it' },
             { bad: 'Skipping ear training', good: 'Train your ear — theory is an aural skill, not just visual' },
             { bad: 'Never connecting to real music', good: 'Sing or play every concept — the ear is the best flashcard' },
-            { bad: 'Reviewing only before exams', good: 'Keep daily reps — ear and eye skills fade without them' }
+            { bad: 'Practicing only in bursts before exams', good: 'Keep daily reps — ear and eye skills fade without them' }
           ]},
         ],
       },
@@ -4914,10 +4855,17 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The first move',
+        h2: 'The concepts that confuse everyone',
         blocks: [
-          { k: 'quote', t: 'Music theory rewards understanding patterns, not memorizing rules.' },
-          { k: 'p', t: 'Learn the patterns, connect to the music you know, practice ear training, and apply the concepts to real music. The students who treat theory as a way of hearing music outperform the ones who treat it as a list of rules.' },
+          { k: 'p', t: 'Music theory has a handful of concepts that trip up almost every student — and they\'re worth isolating early:' },
+          { k: 'deflist', items: [
+            { t: 'Intervals', d: 'The distance between two notes — learn them by singing, not counting semitones. A perfect fifth ("Twinkle Twinkle"\'s first two notes) is the anchor; everything else is measured from it.' },
+            { t: 'Chord functions', d: 'I (tonic) is home, IV (subdominant) is the departure, V (dominant) is the pull back. Most pop progressions are variations on I–V–vi–IV; learn to hear the functions, not just the chord names.' },
+            { t: 'Modes', d: 'Major and minor are modes — the same notes, different starting points. Dorian (minor with a raised 6th) is the "sad but hopeful" sound in "Mad World" and "Eleanor Rigby."' },
+            { t: 'Form', d: 'Verse-chorus, binary, ternary, theme and variations — the architecture of a piece. Most pop songs are verse-chorus; knowing the labels helps you hear the structure.' },
+          ]},
+          { k: 'p', t: 'The exam trick: when you see a chord progression or melody, don\'t analyze it note by note — hear the *function*. "This is a I–vi–IV–V in G major" is analysis; "this is a pop progression with a vi that adds emotional color" is understanding. The second is what the exam rewards.' },
+          { k: 'tool', tool: 'ink', t: 'Ink is where the analysis lives — sketch the progression, label the functions, and the structure becomes visible instead of staying in your head.' },
         ],
       },
     ],
@@ -4928,130 +4876,129 @@ export const GUIDES = [
     title: 'How to study for the <em>GMAT</em>',
     seoTitle: 'How to Study for the GMAT: Strategy, Patterns, Timing',
     description:
-      'Beat the GMAT with a system: know the format, practice the question patterns, review every answer, and manage your timing — the GMAT rewards preparation, not cramming.',
+      'How to prepare for the GMAT: take a diagnostic first, learn the data-sufficiency format (unique to the GMAT), and build a plan around quant reasoning and verbal — not just math practice.',
     kicker: 'Test Prep',
     datePublished: '2026-10-10',
-    dateModified: '2026-10-12',
-    readMinutes: 7,
+    dateModified: '2026-11-28',
+    readMinutes: 8,
     keywords: ['how to study for the GMAT', 'GMAT prep', 'GMAT strategy', 'GMAT practice test'],
     tools: ['timer', 'flashcards'],
     related: ['how-to-study-for-the-gre', 'how-to-study-for-the-lsat', 'how-to-use-practice-tests'],
-    lede: 'The GMAT is the test that decides business school — a 3-hour exam that tests quantitative reasoning, verbal skills, and integrated reasoning. But the GMAT rewards the same approach as any standardized test: learn the patterns, practice under timed conditions, and review every question. The students who improve are the ones who treat prep as a system, not a cram.',
+    lede: 'The GMAT is shorter than its reputation — about 2 hours 15 minutes of actual testing — but denser. Every question is designed to test reasoning, not recall: the quant section asks whether you can *determine* an answer, not just compute it; the verbal section tests whether you can spot the grammatical and logical errors the test writers planted. That\'s actually good news for prep — reasoning skills are trainable, and the question patterns repeat.',
     takeaways: [
-      'A practice test first — it turns "study everything" into "study this".',
-      'Reps, review, reps — that is the whole method.',
-      'Data sufficiency is unique to the GMAT — practice it separately.'
+      'Take an official GMAT practice test first — the score report shows whether your gap is quant, verbal, or integrated reasoning, and each needs a different fix.',
+      'Data Sufficiency is the section that separates GMAT from every other test — it asks "is there enough information?" not "what\'s the answer?" Practice it separately.',
+      'The verbal section is half your score and most students under-practice it — sentence correction and critical reasoning are learnable skills, not innate grammar sense.'
     ],
     faq: [
       {
         q: 'How long should I study for the GMAT?',
-        a: 'Two to three months is the honest answer for most people. The formula that works: a baseline practice test, then 5-10 weekly hours aimed at the sections that need it most.',
+        a: 'Most students need 8–12 weeks at 5–8 hours a week. The GMAT responds well to focused practice because the question patterns repeat — but only if you\'re drilling your actual weak areas, which a diagnostic test will reveal.',
       },
       {
         q: 'Is the GMAT harder than the GRE?',
-        a: 'They test different skills. The GMAT has data sufficiency and integrated reasoning sections that the GRE doesn\'t; the GRE has more complex vocabulary. The study strategy is similar — practice tests, pattern recognition, and timing.',
+        a: 'Different skills. The GMAT has data sufficiency and integrated reasoning sections the GRE doesn\'t; the GRE has harder vocabulary. For business school, check which your programs prefer — most accept either, but some still favor the GMAT.',
       },
       {
         q: 'Should I take the GMAT or the GRE for business school?',
-        a: 'Most business schools accept either, but the GMAT is still preferred by some programs. Check your program\'s requirements — if they accept both, take practice tests for each and choose the one you score higher on.',
+        a: 'Check your programs first — most accept either, some prefer one. If both are accepted, take a practice test of each and choose the one you score better on after two weeks of prep.',
       },
     ],
     sections: [
       {
-        h2: 'Know the test before you study for it',
+        h2: 'The format: four sections, ~2 hours 15 minutes',
         blocks: [
-          { k: 'p', t: 'The GMAT has four sections: Analytical Writing, Integrated Reasoning, Quantitative, and Verbal. The Quantitative section includes Data Sufficiency — a question type unique to the GMAT that tests whether you can determine if a problem is solvable, not just solve it. Every section rewards speed through pattern recognition.' },
-          { k: 'p', t: 'The GMAT has four sections: Analytical Writing Assessment, Integrated Reasoning, Quantitative Reasoning, and Verbal Reasoning. Each section is scored separately, and the Quant and Verbal sections are adaptive — the second section is harder if you do well on the first. Knowing the format prevents wasted effort.' },
-          { k: 'table', head: ['Section', 'Questions', 'Time', 'Score Range'], rows: [
-            ['Analytical Writing', '1', '30 min', '0-6'],
-            ['Integrated Reasoning', '12', '30 min', '1-8'],
-            ['Quantitative Reasoning', '31', '62 min', '0-60'],
-            ['Verbal Reasoning', '36', '65 min', '0-60'],
+          { k: 'p', t: 'The GMAT has four sections: Analytical Writing (one essay, 30 min), Integrated Reasoning (12 questions, 30 min), Quantitative Reasoning (31 questions, 62 min), and Verbal Reasoning (36 questions, 65 min). The Quant and Verbal sections are section-adaptive — your first section sets the difficulty of the second.' },
+          { k: 'p', t: 'Two things catch students off guard. First, the Quant section isn\'t a math test — it\'s a reasoning test that happens to use math. Half the questions are Data Sufficiency, which asks "is there enough information to answer?" rather than "what\'s the answer?" Second, the Verbal section has no vocabulary questions — it tests sentence correction (grammar) and critical reasoning (argument analysis), which are learnable skills, not innate language sense.' },
+          { k: 'table', head: ['Section', 'Questions', 'Time', 'What it tests'], rows: [
+            ['Analytical Writing', '1 essay', '30 min', 'Analysis of an argument'],
+            ['Integrated Reasoning', '12', '30 min', 'Multi-source data interpretation'],
+            ['Quantitative Reasoning', '31', '62 min', 'Problem solving + Data Sufficiency'],
+            ['Verbal Reasoning', '36', '65 min', 'Sentence correction + critical reasoning'],
           ]},
-          { k: 'p', t: 'Sit the full practice test first, before you open a single chapter. The score breakdown tells you where to focus — a student who scores 700 in Quant but 600 in Verbal should spend most of their time on Verbal.' },
-        ],
-      },
-      {
-        h2: 'The GMAT study loop',
-        blocks: [
-          { k: 'p', t: 'GMAT prep works best as a cycle:' },
-          { k: 'steps', items: [
-            'Sit a full timed section under exam conditions.',
-            'Rework every question — the ones you got right by luck count too.',
-            'Name the question types that keep beating you.',
-            'Targeted reps on exactly those question types.',
-            'Run a second timed test and compare the scores.',
-          ]},
-          { k: 'p', t: 'This is the step where the studying actually happens — the test shows the gaps, the review fills them.' },
+          { k: 'p', t: 'Your first move: take an official GMAT practice test (the free GMAT Official Practice Exams from mba.com are the only ones that replicate the real adaptive format). The score report shows your quant, verbal, and IR scores separately — that breakdown is your study map.' },
         ],
       },
       {
         h2: 'Quantitative: the data-sufficiency game',
         blocks: [
-          { k: 'p', t: 'The Quant section tests arithmetic, algebra, geometry, and data sufficiency. The data sufficiency questions are unique to the GMAT — they test whether you can determine if there\'s enough information to answer, not whether you can solve the problem.' },
-          { k: 'keypoint', t: 'Problems are the curriculum — fluency comes from reps, not rereads.' },
+          { k: 'p', t: 'The Quant section has two question types: Problem Solving (traditional math word problems) and Data Sufficiency (unique to the GMAT). Data Sufficiency gives you a question and two statements, then asks whether the statements provide enough information to answer — not what the answer is.' },
+          { k: 'p', t: 'The method that works: for each statement, ask "does this alone answer the question?" Then "do they combine to answer it?" The answer choices are always the same five options (A: statement 1 alone, B: statement 2 alone, C: both together, D: each alone, E: together not sufficient). The skill is recognizing when you have *enough* — not when you can solve.' },
+          { k: 'p', t: 'The trap: students who are strong at math try to *solve* DS questions instead of evaluating sufficiency. A question might be solvable but the statements might not provide enough information — or vice versa. Practice generating counterexamples: "can I make statement 1 true and the answer still ambiguous?" If yes, it\'s insufficient.' },
+          { k: 'tool', tool: 'flashcards', t: 'Flashcards suits GMAT quant for the formulas and rules you need instant access to — exponent laws, probability rules, geometry formulas — so the reasoning doesn\'t stall on recall.' },
         ],
       },
       {
-        h2: 'Verbal: the sentence-correction game',
+        h2: 'Verbal: sentence correction and critical reasoning',
         blocks: [
-          { k: 'p', t: 'The Verbal section tests reading comprehension, critical reasoning, and sentence correction. The sentence correction questions are formulaic — once you learn the grammar patterns, they become mechanical.' },
-          { k: 'deflist', items: [
-            { t: 'Sentence correction', d: 'Check for subject-verb agreement, pronoun agreement, and parallelism.' },
-            { t: 'Critical reasoning', d: 'Identify the conclusion, find the assumption, evaluate the argument.' },
-            { t: 'Reading comprehension', d: 'Choose the option the text actually supports.' },
+          { k: 'p', t: 'The Verbal section has three question types: Sentence Correction (~15 questions), Critical Reasoning (~12), and Reading Comprehension (~9). Sentence Correction tests grammar and style — subject-verb agreement, pronoun clarity, parallelism, modifier placement. Critical Reasoning tests argument analysis — assumptions, flaws, strengthen/weaken. Reading Comprehension tests passage analysis.' },
+          { k: 'p', t: 'Sentence Correction is the most learnable — the grammar rules are finite and repeatable. Learn the common error patterns: dangling modifiers, pronoun ambiguity, faulty parallelism, verb tense shifts. Once you recognize the pattern, the correct answer is mechanical.' },
+          { k: 'p', t: 'Critical Reasoning is the LSAT skill in miniature — find the assumption, identify the flaw, evaluate the argument. The same methods apply: find the conclusion, find the evidence, ask what must be true for the conclusion to follow.' },
+        ],
+      },
+      {
+        h2: 'Integrated Reasoning: the multi-source skill',
+        blocks: [
+          { k: 'p', t: 'Integrated Reasoning is unique to the GMAT — 12 questions in 30 minutes that test whether you can synthesize information from multiple sources: tables, graphs, and text. The questions ask you to evaluate arguments based on data, select statements that match a table, or order items by a calculated value.' },
+          { k: 'p', t: 'The strategy: read all the sources first, then answer the questions. The answers are always in the data — IR doesn\'t test outside knowledge. The skill is extracting the right numbers fast and avoiding the trap answers that are *almost* right but use the wrong column or unit.' },
+          { k: 'p', t: 'IR is only 25% of your score but it\'s the section most students neglect — and the one where a little practice pays off disproportionately. The question types repeat; the skill is pattern recognition under time pressure.' },
+        ],
+      },
+      {
+        h2: 'Pacing: the section that separates scores',
+        blocks: [
+          { k: 'p', t: 'The GMAT gives you about 2 minutes per quant question and 1 minute 48 seconds per verbal — tight, but not brutal. The students who score well aren\'t the ones who answer every question; they\'re the ones who know which questions to skip.' },
+          { k: 'steps', items: [
+            'First pass: answer every question you can solve in under ~60 seconds. Flag the rest.',
+            'Second pass: work through flagged questions with remaining time.',
+            'Never leave blank — there\'s no penalty for guessing, and a random guess is worth the same as a skip: zero.',
+            'For Data Sufficiency specifically, if you\'re stuck after 90 seconds, guess and move on — a partial analysis is better than no answer.',
           ]},
-        ],
-      },
-      {
-        h2: 'Integrated Reasoning: the multi-source game',
-        blocks: [
-          { k: 'p', t: 'Integrated Reasoning tests whether you can synthesize information from multiple sources — tables, graphs, and text. The questions are unique to the GMAT and test a skill that\'s harder to practice than the other sections.' },
-          { k: 'p', t: 'The strategy: read all the sources first, then answer the questions. The answers are always in the data — Integrated Reasoning doesn\'t test outside knowledge.' },
-        ],
-      },
-      {
-        h2: 'Common ways students drop points',
-        blocks: [
-                    { k: 'mistakes', items: [
-            { bad: 'Practicing algebra the SAT way', good: 'Drill data sufficiency and logic — GMAT quant tests reasoning over computation' },
-            { bad: 'Choosing sentence corrections that "sound right"', good: 'Apply the rules — parallelism and modifier discipline are what the section grades' },
-            { bad: 'Writing essays from scratch each time', good: 'Build one two-paragraph template, then practice filling it under time' },
-            { bad: 'Skipping data interpretation drills', good: 'IR punishes skipping hardest — practice attempt strategy for partial credit' }
-          ]},
+          { k: 'tool', tool: 'timer', t: 'Timer replicates the GMAT\'s real clocks — 62/65-minute sections — so pacing practice on test day feels like a repeat, not a surprise.' },
         ],
       },
       {
         h2: 'A worked data-sufficiency question',
         blocks: [
-          { k: 'p', t: 'Here is the method applied to a classic: "Is x > y? (1) x² > y². (2) x > 0." The trick is that this is not a solving problem — it is a sufficiency problem.' },
+          { k: 'p', t: 'Here\'s the method applied to a classic: "Is x > y? (1) x² > y². (2) x > 0." The trick is that this is not a solving problem — it\'s a sufficiency problem.' },
           { k: 'steps', items: [
             'Read statement 1 alone — x² > y² means |x| > |y|, which does not tell you x > y (try x = −3, y = 2). Insufficient.',
             'Read statement 2 alone — x > 0 says nothing about y. Insufficient.',
             'Combine — knowing x is positive still leaves y free; x = 5, y = 10 works and x = 10, y = 5 works. Insufficient together.',
-            'Choose E — the answer is "not sufficient," and that is a legitimate, common correct answer.',
+            'Choose E — "not sufficient" is a legitimate, common correct answer.',
             'Generalize — DS questions test whether you can find the counterexample, not whether you can solve. Practice generating cases that break each statement.',
           ]},
-          { k: 'p', t: 'Data Sufficiency is the section students skip — and the section that most punishes algebra habits. The skill is counterexample generation: for every statement, ask "can I make this true and the answer still ambiguous?" If yes, it is insufficient.' },
+          { k: 'p', t: 'Data Sufficiency is the section students skip — and the one that most punishes algebra habits. The skill is counterexample generation: for every statement, ask "can I make this true and the answer still ambiguous?" If yes, it\'s insufficient.' },
         ],
       },
       {
-        h2: 'The numbers behind the four sections',
+        h2: 'A realistic prep plan',
         blocks: [
-          { k: 'p', t: 'The GMAT is shorter than its reputation — which means every question carries more weight. Know the arithmetic:' },
-          { k: 'stats', items: [
-            { v: '~2h 15m', l: 'Total testing time across four sections' },
-            { v: '4', l: 'Sections: Quant, Verbal, Integrated Reasoning, Analytical Writing' },
-            { v: '12', l: 'Data Sufficiency items in Quant — roughly a third' },
-            { v: '200–800', l: 'Total score scale, in ten-point increments' },
+          { k: 'deflist', items: [
+            { t: 'Weeks 1–2', d: 'Diagnostic test, then content review where the report shows gaps — learn the quant formulas and verbal grammar rules.' },
+            { t: 'Weeks 3–6', d: 'Section practice with review. Quant gets problem-solving + DS drills; verbal gets sentence correction + critical reasoning.' },
+            { t: 'Weeks 7–10', d: 'Full practice tests every 7–10 days. Track score trends, not individual scores — the adaptive format means individual scores vary.' },
+            { t: 'Final weeks', d: 'Light review of your error log, one final practice test early in the week, then rest. No new content.' },
+          ]},
+          { k: 'mistakes', items: [
+            { bad: 'Practicing math the SAT way', good: 'Drill data sufficiency — GMAT quant tests reasoning over computation' },
+            { bad: 'Choosing sentence corrections that "sound right"', good: 'Apply the rules — parallelism and modifier discipline are what the section grades' },
+            { bad: 'Skipping integrated reasoning', good: 'Practice IR — it\'s only 25% of your score but the question types repeat and the skill is learnable' },
+            { bad: 'Collecting practice scores without diagnosing them', good: 'Untimed review after a mock exam is wasted data — log every miss and its cause' },
           ]},
         ],
       },
       {
-        h2: 'What actually matters',
+        h2: 'Test-day logistics',
         blocks: [
-          { k: 'quote', t: 'Speed comes from certainty. Certainty comes from reps.' },
-          { k: 'p', t: 'Know the format, practice the patterns, review every question, and manage your time ruthlessly. The GMAT is beatable with a system.' },
+          { k: 'checklist', id: 'gmat-day', items: [
+            'GMAT account confirmed, test date booked, ID matching registration exactly',
+            'Arrive 30 minutes early — check-in and seat assignment take longer than expected',
+            'The on-screen calculator is basic — practice with it beforehand or bring an approved handheld',
+            'Water and snacks for breaks; the test is ~2h 15m with breaks between sections',
+            'Dress in layers; testing centers run cold and you\'ll be there a few hours',
+          ]},
+          { k: 'p', t: 'The GMAT is offered multiple times per year at test centers and online. If your first attempt goes badly, retakes are common — check each school\'s policy on how they view multiple scores.' },
         ],
       },
     ],
@@ -5062,106 +5009,98 @@ export const GUIDES = [
     title: 'How to study for the <em>bar exam</em>',
     seoTitle: 'How to Study for the Bar Exam: MBE, MEE, MPT Strategy',
     description:
-      'Beat the bar exam with a system: know the format, practice the patterns, review every question, and manage your time ruthlessly — the bar rewards preparation, not cramming.',
+      'How to prepare for the bar exam without burning out: take a practice test first, learn the MBE/ MEE/ MPT differences, and build an 8–10 week plan around your weakest subjects and essay writing.',
     kicker: 'Test Prep',
     datePublished: '2026-10-12',
-    dateModified: '2026-10-13',
-    readMinutes: 7,
+    dateModified: '2026-11-28',
+    readMinutes: 8,
     keywords: ['how to study for the bar exam', 'bar exam prep', 'MBE study', 'bar exam strategy'],
     tools: ['timer', 'proof'],
     related: ['how-to-study-for-the-lsat', 'how-to-study-for-the-mcat', 'how-to-use-practice-tests'],
-    lede: 'The bar exam is the final boss of law school — a two-day test that covers every subject you studied, plus performance tests that require writing under pressure. But the bar rewards the same approach as any big exam: know the format, practice the patterns, and review every question. The students who pass aren\'t the ones who study the most — they\'re the ones who study *smart*.',
+    lede: 'The bar exam is the last test of law school, and it\'s designed to be survived, not aced — most states set the pass line around 50–65% correct on the MBE, which means the exam rewards *competent* legal knowledge, not brilliance. The students who fail aren\'t the ones who didn\'t know the law; they\'re the ones who ran out of time, misread the call of the question, or froze on the essays.',
     takeaways: [
-      'Sit a timed practice test first — the section scores show exactly where the hours go.',
-      'MBE is multiple choice, MEE is essays, MPT is performance tasks — each needs a different strategy.',
-      'Practice, review, repeat — the review is where learning happens.'
+      'Take a full practice bar exam (or at least a timed MBE set) before you start — the score breakdown tells you which of the seven MBE subjects and which essay skills need the most work.',
+      'The MBE tests black-letter law applied to new facts — not your outlines. Practice questions, not rereading.',
+      'The MEE and MPT are writing tests — IRAC structure and document organization are skills you build by writing timed essays, not by reading about them.'
     ],
     faq: [
       {
         q: 'How long should I study for the bar exam?',
-        a: 'Most students need 8-10 weeks of intensive prep. A focused 10-12 week plan with 20-30 hours per week works better than a last-minute cram. Start with a practice test to gauge your baseline, then build a schedule around your weak subjects.',
+        a: 'Most students need 8–10 weeks of intensive prep at 20–30 hours a week — it\'s a full-time job for two months. A structured bar prep course (Themis, Barbri, Kaplan) provides the framework, but the students who pass are the ones who do every practice question and write every practice essay, not the ones who watch every lecture.',
       },
       {
         q: 'How do I prepare for the MEE essays?',
-        a: 'Practice writing essays under timed conditions (30 minutes each). Use the IRAC structure — Issue, Rule, Analysis, Conclusion. The best essays don\'t just state the rule — they apply it to the facts systematically.',
+        a: 'Practice writing essays under timed conditions — 30 minutes each, six of them. The structure that works: IRAC (Issue, Rule, Analysis, Conclusion), but the real skill is *organization* — state the issue, state the rule clearly, then apply it to the facts systematically. Graders reward clear structure over brilliant analysis.',
       },
       {
         q: 'How do I prepare for the MPT?',
-        a: 'Practice performance tasks — drafting memos, briefs, and contracts from provided materials. The MPT rewards clarity and organization, not just legal knowledge. Read the task instructions carefully and organize your answer logically.',
+        a: 'Practice performance tasks — drafting memos, briefs, and contracts from provided materials. The MPT rewards clarity and organization, not just legal knowledge. Read the task instructions carefully, identify the audience and purpose, and organize your answer logically. Each task runs about 90 minutes including reading time, so pace accordingly.',
       },
     ],
     sections: [
       {
-        h2: 'Learn the format before you study for it',
+        h2: 'The format: two days, three exams',
         blocks: [
-          { k: 'p', t: 'The bar exam spans two days: Multistate Bar Exam (MBE) multiple-choice on seven subjects, Multistate Essay Exam (MEE) six 30-minute essays, and Multistate Performance Test (MPT) two 90-minute tasks. Each section tests a different skill — recall, argument, and practice under pressure.' },
-          { k: 'p', t: 'The bar exam has multiple sections: Multistate Bar Examination (MBE), Multistate Essay Examination (MEE), Multistate Performance Test (MPT), and state-specific components. The MBE is 200 multiple-choice questions; the MEE is 6 essays; the MPT is 2 performance tasks. Knowing the format prevents wasted effort.' },
-          { k: 'timeline', items: [
-            { t: 'Weeks 1-3', d: 'Content review — go through your notes, outlines, and practice questions for each subject.' },
-            { t: 'Weeks 4-6', d: 'Practice questions — work through MBE question banks and essay prompts.' },
-            { t: 'Weeks 7-8', d: 'Full-length practice tests — simulate the real exam conditions.' },
-            { t: 'Final 2 weeks', d: 'Review and rest — light review, good sleep, and exam-day preparation.' },
-          ]},
-          { k: 'p', t: 'Take a full practice test before you study anything. The score breakdown tells you where to focus — a student who scores 1300 in MBE but struggles with essays should spend most of their time on essay writing.' },
+          { k: 'p', t: 'The bar exam spans two days. Day one is the MBE (Multistate Bar Exam) — 200 multiple-choice questions in ~6 hours covering seven subjects: contracts, torts, criminal law and procedure, evidence, real property, constitutional law, and civil procedure. Day two is the MEE (6 essays, 30 min each) and the MPT (2 performance tasks, ~90 min each).' },
+          { k: 'p', t: 'The three sections test different skills. The MBE tests whether you know black-letter law well enough to apply it to new fact patterns — it\'s a closed-book multiple-choice test where the wrong answers are designed to be *almost* right. The MEE tests whether you can organize legal analysis under time pressure. The MPT tests whether you can produce a usable legal document — memo, brief, or contract — from provided materials.' },
+          { k: 'p', t: 'The pass line varies by state but is typically around 50–65% correct on the MBE (scaled score ~135–140 depending on jurisdiction). That means you don\'t need to be brilliant — you need to be *competent* across all seven subjects and write coherent essays. The students who fail usually fail one section badly, not all of them evenly.' },
         ],
       },
       {
-        h2: 'The bar study loop',
+        h2: 'MBE: the multiple-choice grind',
         blocks: [
-          { k: 'p', t: 'Bar prep works best as a cycle:' },
-          { k: 'steps', items: [
-            'Do a timed section with the real clock — no pausing, no notes.',
-            'Go back through all questions — the ones you got right deserve a second look too.',
-            'Identify the subjects you miss most.',
-            'Drill those subjects with focused practice.',
-            'Time another attempt — the delta between scores is your report card.',
-          ]},
-          { k: 'p', t: 'Without review, the practice test only measures; with it, every miss becomes a lesson.' },
+          { k: 'p', t: 'The MBE is the highest-volume section — 200 questions, and each one is a mini law-school exam: a fact pattern, a call of the question ("Which of the following is the best argument for…"), and four answer choices where three are designed to be *almost* right.' },
+          { k: 'p', t: 'The strategy that works: practice questions relentlessly, and review *every* miss — not just the ones you got wrong. The answer explanations in bar prep materials (Themis, Barbri, Kaplan all provide them) teach you the rule *and* the trap. Students who review only their wrong answers miss the ones they got right by luck.' },
+          { k: 'p', t: 'Subject priorities by MBE frequency: contracts, torts, and criminal law appear most often; constitutional law and civil procedure are the most technically demanding; evidence and real property are the most rule-heavy. Weight your study time accordingly — but don\'t neglect any subject entirely, because a zero in one area can sink the scaled score.' },
+          { k: 'tool', tool: 'flashcards', t: 'Flashcards suits MBE for the black-letter rules you need instant access to — contract formation elements, tort elements, constitutional tests — so the fact-pattern reading doesn\'t stall on recall.' },
         ],
       },
       {
-        h2: 'MBE: the multiple-choice game',
+        h2: 'MEE: the essay-writing test',
         blocks: [
-          { k: 'p', t: 'The MBE is 200 multiple-choice questions covering contracts, torts, constitutional law, criminal law, evidence, and real property. The questions are formulaic — once you learn the patterns, they become mechanical.' },
+          { k: 'p', t: 'The MEE is six 30-minute essays covering the same seven subjects as the MBE (plus family law, trusts, and secured transactions in some jurisdictions). The format is always the same: a fact pattern, then a call of the question asking you to analyze specific issues.' },
+          { k: 'p', t: 'The structure that works: IRAC — Issue, Rule, Analysis, Conclusion. But the real skill is *organization*: state the issue clearly, state the rule precisely (the grader wants to see you know it), then apply the rule to the facts systematically. A well-organized mediocre analysis beats a brilliant disorganized one.' },
+          { k: 'p', t: 'Practice by writing essays under timed conditions — at least 20–30 full essays before test day. The first few will be slow and messy; by essay 20, the structure becomes automatic and you\'re spending your time on analysis, not organization.' },
+          { k: 'tool', tool: 'proof', t: 'Proof helps structure the IRAC essay — issue, rule, analysis, conclusion — so under exam pressure the argument holds together while you write the hard parts.' },
+        ],
+      },
+      {
+        h2: 'MPT: the performance test',
+        blocks: [
+          { k: 'p', t: 'The MPT is two tasks, each ~90 minutes: you\'re given a file of materials (cases, statutes, client letters, documents) and asked to produce a work product — a memo, a brief, a contract, a demand letter. It\'s the section that tests whether you can *do* legal work, not just know the law.' },
+          { k: 'p', t: 'The strategy: read the task instructions first and identify the audience and purpose (a memo to a supervising attorney is different from a brief to a court). Then read the source documents — they\'re your only allowed authority. Organize your answer logically: issue, relevant law, application to facts, conclusion/recommendation.' },
+          { k: 'p', t: 'The MPT rewards clarity and organization more than legal brilliance — a well-organized answer that misses a subtle point scores better than a brilliant analysis that\'s hard to follow. Practice by doing real MPT tasks under time; there are dozens of released ones from prior exams.' },
+        ],
+      },
+      {
+        h2: 'The bar prep reality',
+        blocks: [
+          { k: 'p', t: 'Bar prep courses (Themis, Barbri, Kaplan, Quimbee) provide the structure — outlines, lectures, practice questions — but they can\'t do the work for you. The students who pass are the ones who do *every* practice question, write *every* practice essay, and review *every* miss. The students who watch every lecture and skip the practice fail.' },
           { k: 'deflist', items: [
-            { t: 'Contracts', d: 'Identify the offer, acceptance, consideration, and defenses.' },
-            { t: 'Torts', d: 'Identify the duty, breach, causation, and damages.' },
-            { t: 'Constitutional law', d: 'Identify the right, the restriction, and the level of scrutiny.' },
-            { t: 'Criminal law', d: 'Identify the actus reus, mens rea, and defenses.' },
+            { t: 'Weeks 1–3', d: 'Content review — go through your outlines and subject materials. Don\'t skip subjects you "already know" — the MBE tests application, not recall.' },
+            { t: 'Weeks 4–6', d: 'Practice questions — MBE question banks daily, essay prompts weekly. Start writing essays by week 4; don\'t wait until week 8.' },
+            { t: 'Weeks 7–8', d: 'Full-length practice tests — simulate test day completely. Two full MBE days + MEE + MPT under real timing.' },
+            { t: 'Final 2 weeks', d: 'Taper — review your error log, do one final practice test, then rest. Sleep and nutrition matter more than last-minute review.' },
+          ]},
+          { k: 'mistakes', items: [
+            { bad: 'Rereading outlines instead of doing questions', good: 'Practice questions — the MBE tests application to new facts, not recall of outlines' },
+            { bad: 'Writing essays without a structure', good: 'Use IRAC — an unstructured essay buries the analysis and loses points' },
+            { bad: 'Neglecting the MPT', good: 'Practice performance tasks — document drafting under time is a separate skill' },
+            { bad: 'Studying subjects evenly', good: 'Weight by MBE frequency — contracts, torts, and criminal law appear most often' },
           ]},
         ],
       },
       {
-        h2: 'MEE: the essay game',
+        h2: 'Test-day logistics',
         blocks: [
-          { k: 'p', t: 'The MEE is 6 essays covering the same subjects as the MBE. The strategy is IRAC — Issue, Rule, Analysis, Conclusion. Practice writing essays under timed conditions (30 minutes each).' },
-          { k: 'p', t: 'The best bar essays don\'t just state the rule — they *apply* it to the facts. Practice identifying the issues, stating the rules, and analyzing the facts systematically.' },
-          { k: 'tool', tool: 'proof', t: 'Proof helps structure the IRAC essay — issue, rule, analysis, conclusion — so the argument holds together under exam pressure.' },
-        ],
-      },
-      {
-        h2: 'MPT: the performance-test game',
-        blocks: [
-          { k: 'p', t: 'The MPT is 2 performance tasks — drafting a memo, brief, or contract from provided materials. The tasks test whether you can *do* legal work, not just know the law.' },
-          { k: 'p', t: 'The strategy: read the task instructions carefully, identify the audience and purpose, and organize your answer logically. The MPT rewards clarity and organization, not just legal knowledge.' },
-        ],
-      },
-      {
-        h2: 'Where the marks actually leak',
-        blocks: [
-                    { k: 'mistakes', items: [
-            { bad: 'Treating the MBE like a law-school exam', good: 'Practice black-letter application — the MBE tests rules on new facts, not outlines' },
-            { bad: 'Writing MEE answers without a framework', good: 'Use IRAC structure — an unstructured essay buries the analysis' },
-            { bad: 'Practicing only multiple choice', good: 'Train the performance tests too — document drafting under time is a separate skill' },
-            { bad: 'Studying subjects evenly', good: 'Weight by MBE frequency — audit practice results and allocate accordingly' }
+          { k: 'checklist', id: 'bar-day', items: [
+            'Bar admission application approved, fingerprinting done, ID matching registration exactly',
+            'Arrive 45–60 minutes early — bar exam check-in is slower than other tests',
+            'Know the testing center rules — no notes, no phones, specific calculator rules',
+            'Pack snacks and water for breaks — the days are long and your brain needs fuel',
+            'Dress in layers; testing centers run cold and you\'ll be there 8+ hours per day',
           ]},
-        ],
-      },
-      {
-        h2: 'The single most important thing',
-        blocks: [
-          { k: 'quote', t: 'A wrong answer reviewed is worth ten right answers ignored.' },
-          { k: 'p', t: 'Learn the patterns, practice them under timed conditions, review every miss, and manage the clock ruthlessly. The bar exam is beatable with a system.' },
+          { k: 'p', t: 'The bar exam is offered twice a year (July and February in most states). If you fail, retakes are common — but check your state\'s rules on how many attempts you get and whether scores carry over.' },
         ],
       },
     ],
@@ -5172,113 +5111,114 @@ export const GUIDES = [
     title: 'How to study for the <em>DAT</em>',
     seoTitle: 'How to Study for the DAT: Strategy, Content, PAT',
     description:
-      'Beat the DAT with a system: know the format, practice the science content, drill the PAT daily, and manage your timing — the DAT rewards preparation, not cramming.',
+      'How to prepare for the DAT: take a diagnostic first, build a daily PAT practice habit (the section no other test has), and structure your science review around the high-yield biology and chemistry topics.',
     kicker: 'Test Prep',
     datePublished: '2026-10-13',
-    dateModified: '2026-10-14',
-    readMinutes: 7,
+    dateModified: '2026-11-28',
+    readMinutes: 8,
     keywords: ['how to study for the DAT', 'DAT prep', 'dental admission test', 'DAT practice test'],
     tools: ['timer', 'flashcards'],
     related: ['how-to-study-for-the-mcat', 'how-to-study-science', 'how-to-use-practice-tests'],
-    lede: 'The DAT is the test that decides dental school — a 4.5-hour exam that tests biology, chemistry, physics, reading comprehension, and perceptual ability. But the DAT rewards the same approach as any standardized test: learn the patterns, practice under timed conditions, and review every question. The students who improve are the ones who treat prep as a system, not a cram.',
+    lede: 'The DAT is the gatekeeper for dental school, and it has a quirk no other standardized test shares: the Perceptual Ability Test (PAT) — 90 questions of spatial reasoning that look nothing like anything you\'ve practiced before. Students who treat the DAT like "just another science test" get blindsided by it. The ones who prepare for PAT specifically, starting early, give themselves a real advantage.',
     takeaways: [
-      'Open with a diagnostic test — its section breakdown is your study map.',
-      'PAT is unique to the DAT — practice it daily.',
-      'Practice, review, repeat — the loop is the method.'
+      'Take a full DAT practice test first — the section breakdown tells you whether your gap is science content, PAT, or pacing.',
+      'PAT is a trainable skill, not an aptitude — daily practice of 15–20 minutes produces measurable improvement in weeks.',
+      'The science section rewards content knowledge applied quickly — high-yield biology and chemistry topics matter more than comprehensive review.'
     ],
     faq: [
       {
         q: 'How long should I study for the DAT?',
-        a: 'Most students need 8-12 weeks of consistent prep — about 5-10 hours a week. Cramming fails because the exam tests patterns, not memory; spaced practice builds them.',
+        a: 'Most students need 8–12 weeks at 5–10 hours a week. The DAT responds well to consistent practice because PAT is a skill that improves with reps — but only if you start early enough for the improvement to compound.',
       },
       {
         q: 'How do I prepare for the PAT?',
-        a: 'Practice PAT questions daily — even 15 minutes a day builds the skill. The PAT is the section that improves most with practice; the patterns become recognizable with reps. It\'s unlike any other standardized test, so dedicated practice is essential.',
+        a: 'Practice PAT questions daily — even 15 minutes a day builds the skill. The PAT has distinct question types (angle ranking, cube counting, hole punching, paper folding) and each improves with targeted reps. It\'s unlike any other standardized test, so dedicated practice is essential — there\'s no shortcut.',
       },
       {
         q: 'Is the DAT harder than the MCAT?',
-        a: 'They test different skills. The DAT is shorter (4.5 hours) but has the unique PAT section; the MCAT is longer (7.5 hours) and tests more science content. The study strategy is similar — practice tests, pattern recognition, and timing.',
+        a: 'Different, not necessarily harder. The DAT is shorter (~4.5 hours) and has the unique PAT section; the MCAT is longer (7.5 hours) and tests more science content depth. The study strategy is similar — practice tests, pattern recognition, and timing — but the DAT\'s PAT requires a completely different kind of prep.',
       },
     ],
     sections: [
       {
-        h2: 'What the exam actually tests',
+        h2: 'The format: four sections, one oddball',
         blocks: [
-          { k: 'p', t: 'The DAT has four sections: Natural Sciences (biology, general chemistry, organic chemistry), Perceptual Ability (PAT — spatial reasoning), Reading Comprehension, and Quantitative Reasoning. The PAT is the differentiator — a section no other test has, testing spatial visualization under time.' },
-          { k: 'p', t: 'The DAT has four sections: Survey of Natural Sciences (Biology, General Chemistry, Organic Chemistry), Perceptual Ability (PAT), Reading Comprehension, and Quantitative Reasoning. Each section is scored separately, and the test is 4.5 hours long. Knowing the format prevents wasted effort.' },
-          { k: 'table', head: ['Section', 'Questions', 'Time', 'Focus'], rows: [
-            ['Survey of Natural Sciences', '100', '90 min', 'Biology, chemistry, physics'],
-            ['Perceptual Ability (PAT)', '90', '60 min', 'Spatial reasoning, patterns'],
-            ['Reading Comprehension', '50', '60 min', 'Passage analysis, inference'],
-            ['Quantitative Reasoning', '40', '45 min', 'Math, data analysis'],
+          { k: 'p', t: 'The DAT has four scored sections: Survey of Natural Sciences (~100 questions, 90 min), Perceptual Ability Test (~90 questions, 60 min), Reading Comprehension (~50 questions, 60 min), and Quantitative Reasoning (~40 questions, 45 min). Total test time is about 4.5 hours.' },
+          { k: 'p', t: 'The Science section covers biology, general chemistry, and organic chemistry — content you\'ve seen before, but the questions test *application* under time pressure. The Reading and Quant sections are similar to other standardized tests. The PAT is the outlier: it tests spatial reasoning, pattern recognition, and visual acuity with question types you\'ve never seen on any other exam.' },
+          { k: 'table', head: ['Section', 'Questions', 'Time', 'What it tests'], rows: [
+            ['Survey of Natural Sciences', '~100', '90 min', 'Biology, general chem, organic chem'],
+            ['Perceptual Ability (PAT)', '~90', '60 min', 'Spatial reasoning, patterns, visualization'],
+            ['Reading Comprehension', '~50', '60 min', 'Passage analysis, inference, main idea'],
+            ['Quantitative Reasoning', '~40', '45 min', 'Algebra, geometry, data analysis'],
           ]},
-          { k: 'p', t: 'Before a single study hour, take a full practice test under real timing. The score breakdown tells you where to focus — a student who scores 20 in Bio but 15 in PAT should spend most of their time on PAT.' },
+          { k: 'p', t: 'Take a full DAT practice test before you study anything — the DAT offers official practice tests, and the score report breaks down your performance by section. A student who scores 20 in Biology but 15 in PAT should spend disproportionate time on PAT, because PAT is the section that improves fastest with practice.' },
         ],
       },
       {
-        h2: 'The DAT study loop',
+        h2: 'PAT: the section that decides the DAT',
         blocks: [
-          { k: 'p', t: 'DAT prep works best as a cycle:' },
-          { k: 'steps', items: [
-            'Book a timed section — or the full test if time allows.',
-            'Revisit each question — the misses matter most.',
-            'Identify the sections you miss most.',
-            'Drill those sections with focused practice.',
-            'Take a second timed test and diff the scores.',
-          ]},
-          { k: 'keypoint', t: 'No review means no improvement — the misses stay misses.' },
+          { k: 'p', t: 'The PAT is unique to the DAT — no other standardized test has anything like it. It\'s a spatial reasoning test: you\'re given patterns, shapes, and spatial relationships and asked to identify similarities, rotations, and transformations. The question types are distinct and each rewards a different kind of practice.' },
+          { k: 'p', t: 'The question types include: angle ranking (which angle is largest), cube counting (how many cubes in a stack), hole punching (what pattern results from punching holes), paper folding (what the unfolded paper looks like), and pattern completion (which figure completes the sequence). Each type has a learnable method — but the method only works if you practice it.' },
+          { k: 'p', t: 'The strategy that works: practice PAT questions *daily*, even if it\'s only 15–20 minutes. The PAT is the section that improves most with practice because it\'s a pure skill — there\'s no content to memorize, only patterns to recognize. Students who practice PAT daily for 8 weeks typically gain 3–5 points; students who leave it for the last month gain almost nothing.' },
+          { k: 'tool', tool: 'timer', t: 'Timer builds the PAT habit — run 15-minute PAT sets daily until the patterns become automatic. The skill compounds; the earlier you start, the bigger the gain.' },
         ],
       },
       {
         h2: 'Survey of Natural Sciences: the content game',
         blocks: [
-          { k: 'p', t: 'The SNS section tests biology, general chemistry, organic chemistry, and physics. The questions are mostly content-based — you need to know the material, not just the patterns.' },
-          { k: 'p', t: 'Focus on the high-yield topics: cell biology, biochemistry, anatomy, organic chemistry mechanisms, and physics formulas. Practice problems are the study method — the exam rewards speed and accuracy.' },
-          { k: 'tool', tool: 'flashcards', t: 'Flashcards drills the high-yield science content — the vocabulary and formulas that every question assumes you know.' },
-        ],
-      },
-      {
-        h2: 'PAT: the perceptual-ability game',
-        blocks: [
-          { k: 'p', t: 'The Perceptual Ability Test is unique to the DAT — it tests spatial reasoning, pattern recognition, and visual acuity. The questions are unlike any other standardized test — you\'re identifying patterns, rotating objects, and comparing shapes.' },
-          { k: 'p', t: 'The strategy: practice PAT questions daily — even 15 minutes a day builds the skill. The PAT is the section that improves most with practice; the patterns become recognizable with reps.' },
-          { k: 'checklist', id: 'dat-prep', items: [
-            'Take a full practice test to gauge your baseline.',
-            'Review every question — right and wrong — with rationales.',
-            'Focus on high-yield science content: cell bio, biochem, anatomy, organic chem.',
-            'Practice PAT daily — even 15 minutes builds the skill.',
-            'Practice reading comprehension under timed conditions.',
-            'Drill quantitative reasoning — algebra, geometry, data analysis.',
-            'Take timed practice tests weekly to measure progress.',
-            'Review rationales for every missed question.',
-            'Get enough sleep the night before — memory consolidates during sleep.',
-            'Arrive early on test day — the DAT is long and demanding.',
-          ]},
+          { k: 'p', t: 'The SNS section covers biology, general chemistry, and organic chemistry — the content you\'ve seen in undergrad prerequisites, but the questions test *application* under time pressure. The questions are mostly content-based: you need to know the material, not just the patterns.' },
+          { k: 'p', t: 'The high-yield topics: cell biology (organelles, membrane transport, cell division), biochemistry (metabolism, enzymes, genetics), anatomy and physiology (major systems, not every detail), general chemistry (stoichiometry, bonding, thermodynamics), and organic chemistry (functional groups, reactions, mechanisms). Physics is not on the current DAT — the science section focuses on bio and chem.' },
+          { k: 'p', t: 'The study method: practice problems are the curriculum. Work through DAT-style questions (the official practice tests and DAT Destini are the best sources) and review every miss. The questions test whether you can *apply* the content to a scenario, not whether you memorized it — a student who knows "the Krebs cycle" but can\'t identify what a mitochondria does in a passage will miss questions.' },
+          { k: 'tool', tool: 'flashcards', t: 'Flashcards suits DAT science for the vocabulary and formulas you need instant access to — biochemical terms, organic chemistry functional groups, physics constants — so the question-reading doesn\'t stall on recall.' },
         ],
       },
       {
         h2: 'Reading and Quant: the familiar game',
         blocks: [
           { k: 'p', t: 'Reading Comprehension and Quantitative Reasoning are similar to other standardized tests — reading passages with questions, and math problems. The strategy is the same: read the questions first, then the passage or problem with those questions in mind.' },
-          { k: 'p', t: 'For Quant, the math is mostly high-school level — algebra, geometry, and data analysis. Practice problems are the study method.' },
+          { k: 'p', t: 'For Reading, the passages are science-heavy (biology, chemistry, physics topics) but the questions test comprehension and inference, not science knowledge. For Quant, the math is mostly high-school level — algebra, geometry, and data analysis. Practice problems are the study method; the exam rewards speed and accuracy, not deep understanding.' },
         ],
       },
       {
-        h2: 'The mistakes that show up on the grade',
+        h2: 'Pacing: the 4.5-hour problem',
         blocks: [
-                    { k: 'mistakes', items: [
-            { bad: 'Leaving the PAT until the end', good: 'Start PAT early — it is a spatial-reasoning test unlike anything else on the exam' },
-            { bad: 'Reading every passage slowly', good: 'Skim for the pattern — the DAT rewards recognition under time, not careful reading' },
-            { bad: 'Memorizing biology as lists', good: 'Learn pathways and processes — the DAT tests applied biology, not isolated facts' },
-            { bad: 'Practicing only in short sessions', good: 'Build long practice blocks — the real exam runs four-plus hours and stamina is trained' }
+          { k: 'p', t: 'The DAT is a long test — 4.5 hours with limited breaks — and pacing matters. The Science section is the longest (90 minutes for ~100 questions = ~54 seconds per question), which means you can\'t afford to spend 3 minutes on a single question. The strategy: answer the easy questions first, flag the hard ones, and come back.' },
+          { k: 'steps', items: [
+            'First pass: answer every question you can in under ~45 seconds. Flag the rest.',
+            'Second pass: work through flagged questions with remaining time.',
+            'Never leave blank — there\'s no penalty for guessing, and a random guess is worth the same as a skip: zero.',
+            'For PAT specifically, if you\'re stuck on a question type after 2 minutes, guess and move on — a partial PAT is better than no PAT.',
           ]},
         ],
       },
       {
-        h2: 'The complete plan',
+        h2: 'A realistic prep plan',
         blocks: [
-          { k: 'quote', t: 'The clock is part of the test. Train with it, not against it.' },
-          { k: 'p', t: 'Format first, patterns second, review always — the system does the rest, so manage the clock ruthlessly. The DAT is beatable with a system.' },
+          { k: 'deflist', items: [
+            { t: 'Weeks 1–2', d: 'Diagnostic test, then content review where the report shows gaps — focus on the science topics you actually missed.' },
+            { t: 'Weeks 3–6', d: 'Daily PAT practice (15–20 min) + science content review. The PAT habit starts here and doesn\'t stop.' },
+            { t: 'Weeks 7–10', d: 'Timed section practice. Full practice tests every 1–2 weeks. Track score trends.' },
+            { t: 'Final weeks', d: 'Light review of your error log, one final practice test, then rest. Sleep and nutrition matter.' },
+          ]},
+          { k: 'mistakes', items: [
+            { bad: 'Leaving PAT until the end', good: 'Start PAT daily practice in week one — it\'s a skill that compounds, and it\'s the section most students under-prepare' },
+            { bad: 'Memorizing pathways as isolated terms', good: 'Learn processes and their regulation — the DAT tests applied biology, not vocabulary' },
+            { bad: 'Practicing only in short sessions', good: 'Build long practice blocks — the real exam runs 4.5 hours and stamina is trained' },
+            { bad: 'Taking practice tests without reviewing', good: 'The PAT especially needs review — each question type has a method, and misses show you which method you haven\'t learned' },
+          ]},
+        ],
+      },
+      {
+        h2: 'Test-day logistics',
+        blocks: [
+          { k: 'checklist', id: 'dat-day', items: [
+            'DAT account confirmed, test date booked, ID matching registration exactly',
+            'Arrive 30–45 minutes early — check-in and seat assignment take longer than expected',
+            'Approved calculator (the DAT provides an on-screen calculator, but a handheld is allowed)',
+            'Snacks and water for breaks; the test is 4.5 hours with limited breaks',
+            'Dress in layers; testing centers run cold and you\'ll be there a long time',
+          ]},
+          { k: 'p', t: 'The DAT is offered multiple times per year. If your first attempt goes badly, retakes are common — check each dental school\'s policy on how they view multiple scores.' },
         ],
       },
     ],
@@ -5289,19 +5229,19 @@ export const GUIDES = [
     title: 'How to study for the <em>PCAT</em>',
     seoTitle: 'How to Study for the PCAT: Strategy, Content, Writing',
     description:
-      'Beat the PCAT with a system: know the format, practice the science content, drill reading and quant, and write essays under timed conditions.',
+      'How to prepare for the PCAT: take a practice test first, learn the science content priorities, and build a plan around biology, chemistry, reading, quant, and the writing section.',
     kicker: 'Test Prep',
     datePublished: '2026-10-15',
-    dateModified: '2026-10-15',
-    readMinutes: 7,
+    dateModified: '2026-11-28',
+    readMinutes: 8,
     keywords: ['how to study for the PCAT', 'PCAT prep', 'pharmacy admission test', 'PCAT practice test'],
     tools: ['timer', 'flashcards'],
     related: ['how-to-study-for-the-dat', 'how-to-study-for-the-mcat', 'how-to-use-practice-tests'],
-    lede: 'The PCAT is the test that decides pharmacy school — a 3.25-hour exam that tests biology, chemistry, physics, reading comprehension, and quantitative reasoning. But the PCAT rewards the same approach as any standardized test: learn the patterns, practice under timed conditions, and review every question. The students who improve are the ones who treat prep as a system, not a cram.',
+    lede: 'The PCAT is the pharmacy school admissions test — about 3.5 hours covering biology, chemistry, physics, reading, math, and a writing section. It\'s less famous than the MCAT or DAT, which means less competition for prep resources and a test that rewards students who actually read the format. The science sections are the bulk of your score; the writing section is the one most students under-practice.',
     takeaways: [
-      'Diagnose before you study — a practice test shows your weak spots immediately.',
-      'Science content, reading, quant, and writing — each needs a different strategy.',
-      'Drill, review, repeat — boring and effective.'
+      'Take a full PCAT practice test first — the score report shows whether your gap is science content, reading speed, or the writing section.',
+      'Biology and chemistry are the biggest sections — high-yield topics (cell bio, biochem, physiology, organic chem) matter more than comprehensive review.',
+      'The writing section is scored separately but still counts — practice timed essays early, not the week before.'
     ],
     faq: [
       {
@@ -5319,66 +5259,42 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'Inside the exam',
+        h2: 'The format: six sections, ~3.5 hours',
         blocks: [
-          { k: 'p', t: 'The PCAT has five sections: Biology, Chemistry, Organic Chemistry, Reading Comprehension, and Quantitative Reasoning. The science sections are passage-based — they test whether you can apply concepts to scenarios, not just recall definitions. The verbal reasoning section rewards passage-map skills under time.' },
-          { k: 'p', t: 'The PCAT has five sections: Biology, Chemistry, Physics, Reading Comprehension, Quantitative Reasoning, and a Writing section. Each section is scored separately, and the test is 3.25 hours long. Knowing the format prevents wasted effort.' },
-          { k: 'table', head: ['Section', 'Questions', 'Time', 'Focus'], rows: [
-            ['Biology', '48', '30 min', 'Cell biology, genetics, physiology'],
-            ['Chemistry', '29', '30 min', 'General, organic, biochemistry'],
-            ['Physics', '28', '30 min', 'Mechanics, electricity, waves'],
-            ['Reading Comprehension', '36', '45 min', 'Passage analysis, inference'],
-            ['Quantitative Reasoning', '40', '45 min', 'Algebra, geometry, data analysis'],
-            ['Writing', '1', '30 min', 'Essay response to a prompt'],
+          { k: 'p', t: 'The PCAT has six scored sections: Biology (~48 questions, 30 min), Chemistry (~29 questions, 30 min), Physics (~28 questions, 30 min), Reading Comprehension (~36 questions, 45 min), Quantitative Reasoning (~40 questions, 45 min), and Writing (1 essay, 30 min). The science sections are passage-based — you\'re reading scenarios and answering questions, not just recalling definitions.' },
+          { k: 'p', t: 'The science sections are the bulk of your score — Biology and Chemistry are the largest, and they test *application* under time pressure. The questions give you a passage or scenario and ask you to apply what you know, not just identify it. A student who memorized "the Krebs cycle" but can\'t explain what a mitochondria does in a passage will miss questions.' },
+          { k: 'table', head: ['Section', 'Questions', 'Time', 'What it tests'], rows: [
+            ['Biology', '~48', '30 min', 'Cell bio, genetics, physiology, ecology'],
+            ['Chemistry', '~29', '30 min', 'General, organic, biochemistry'],
+            ['Physics', '~28', '30 min', 'Mechanics, electricity, waves, optics'],
+            ['Reading Comprehension', '~36', '45 min', 'Passage analysis, inference, main idea'],
+            ['Quantitative Reasoning', '~40', '45 min', 'Algebra, geometry, data analysis'],
+            ['Writing', '1 essay', '30 min', 'Organization, development, language use'],
           ]},
-          { k: 'p', t: 'Start with a full practice test — timed, honest, no notes. The score breakdown tells you where to focus — a student who scores 400 in Bio but 350 in Quant should spend most of their time on Quant.' },
+          { k: 'p', t: 'Take a full PCAT practice test before you study anything — the official practice tests from the PCAT website are the only ones that replicate the real format. The score report breaks down your performance by section; a student who scores 400 in Biology but 350 in Quant should spend disproportionate time on Quant.' },
         ],
       },
       {
-        h2: 'The PCAT study loop',
+        h2: 'The science sections: content plus application',
         blocks: [
-          { k: 'p', t: 'PCAT prep works best as a cycle:' },
-          { k: 'steps', items: [
-            'Run one section against the clock — no pauses.',
-            'Check every answer, including the lucky hits.',
-            'Find the sections costing you the most points.',
-            'Rebuild those sections with targeted reps.',
-            'Do it again on the clock and compare.',
-          ]},
-          { k: 'keypoint', t: 'The real study starts here — working through what the test exposed.' },
-        ],
-      },
-      {
-        h2: 'The science sections: content plus strategy',
-        blocks: [
-          { k: 'p', t: 'The Biology, Chemistry, and Physics sections test content knowledge — you need to know the material, not just the patterns. Focus on the high-yield topics: cell biology, biochemistry, anatomy, organic chemistry, and physics formulas.' },
-          { k: 'p', t: 'Practice problems are the study method — the exam rewards speed and accuracy. Work through problems until the patterns are automatic.' },
-          { k: 'tool', tool: 'flashcards', t: 'Flashcards drills the high-yield science content — the vocabulary and formulas that every question assumes you know.' },
+          { k: 'p', t: 'The Biology, Chemistry, and Physics sections test content knowledge — but the questions are *application-based*. You\'re not asked "what is photosynthesis"; you\'re asked "a plant is placed in darkness for 48 hours — what happens to its glucose production?" The content is the same, but the format requires you to *use* it.' },
+          { k: 'p', t: 'The high-yield topics: cell biology (organelles, membrane transport, cell division), biochemistry (metabolism, enzymes, genetics), anatomy and physiology (major systems, not every detail), general chemistry (stoichiometry, bonding, thermodynamics), organic chemistry (functional groups, reactions), and physics (mechanics, electricity, waves). Focus on these — they\'re what the exam actually tests.' },
+          { k: 'p', t: 'The study method: practice problems are the curriculum. Work through PCAT-style questions and review every miss. The questions test whether you can *apply* the content to a scenario, not whether you memorized it.' },
+          { k: 'tool', tool: 'flashcards', t: 'Flashcards suits PCAT science for the vocabulary and formulas you need instant access to — biochemical terms, physics equations, organic chemistry functional groups — so the question-reading doesn\'t stall on recall.' },
         ],
       },
       {
         h2: 'Reading and Quant: the familiar game',
         blocks: [
-          { k: 'p', t: 'The verbal and quant sections transfer directly from other exams — same passage-map and problem-solving skills, different content.' },
-          { k: 'p', t: 'Quant is high-school math under time pressure — algebra, geometry, data analysis. Reps build the speed.' },
+          { k: 'p', t: 'Reading Comprehension and Quantitative Reasoning work like other standardized tests — passages with questions, and math problems. For Reading, the passages lean science-heavy (biology, chemistry topics) but the questions test comprehension and inference, not science knowledge. For Quant, the math is mostly high-school level — algebra, geometry, data analysis — under time pressure.' },
+          { k: 'p', t: 'The strategy is the same as the SAT or GRE: read the questions first, then the passage with those questions in mind; for Quant, answer the easy problems first and flag the hard ones. Practice problems are the study method — the exam rewards speed and accuracy, not deep understanding.' },
         ],
       },
       {
-        h2: 'The writing section: the essay game',
+        h2: 'The writing section: 30 minutes, one essay',
         blocks: [
-          { k: 'p', t: 'The Writing section gives you a prompt and 30 minutes to write an essay. The essay is scored on organization, development, and language use — not on the "correct" answer.' },
-          { k: 'p', t: 'Practice writing essays under timed conditions. The structure matters: introduction, body paragraphs, conclusion. The best essays are clear, organized, and well-supported.' },
-        ],
-      },
-      {
-        h2: 'How students lose the most points',
-        blocks: [
-          { k: 'deflist', items: [
-            { t: 'Underestimating the writing section', d: 'The essay is scored separately but still counts — an unpracticed timed essay caps your composite score.' },
-            { t: 'Practicing science without timing', d: 'The science sections are passage-based and fast — untimed review builds knowledge, not the exam skill.' },
-            { t: 'Ignoring verbal reasoning', d: 'The verbal section is half the battle for many students — it rewards passage-map skills, not vocabulary drills.' },
-            { t: 'Taking the exam cold-turkey', d: 'PCAT scores are percentile-based — a diagnostic practice test tells you whether you need months or weeks.' },
-          ]},
+          { k: 'p', t: 'The Writing section gives you a prompt and 30 minutes to write an essay. It\'s scored separately, but the score still counts toward your composite — and it\'s the section most applicants under-practice because it feels different from the multiple-choice sections.' },
+          { k: 'p', t: 'The essay is scored on organization, development, and language use — not on whether you picked the "right" side of an argument. The structure that works: a clear thesis in the introduction, two or three body paragraphs each with a topic sentence and supporting detail, and a conclusion that doesn\'t just repeat the intro. Practice writing essays under timed conditions starting early — a timed essay written cold in week one will be noticeably better by week six.' },
         ],
       },
       {
@@ -5396,10 +5312,20 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The crux',
+        h2: 'A realistic prep plan',
         blocks: [
-          { k: 'quote', t: 'You are not preparing for the exam. You are preparing for the version of yourself that sits it.' },
-          { k: 'p', t: 'The exam rewards a system: learn the format, drill the patterns, autopsy every mistake, manage the clock ruthlessly. The PCAT is beatable with a system.' },
+          { k: 'deflist', items: [
+            { t: 'Weeks 1–2', d: 'Diagnostic practice test, then content review where the report shows gaps — focus on the science topics you actually missed.' },
+            { t: 'Weeks 3–6', d: 'Science content practice (flashcards + problems) + first timed writing essays. The writing habit starts here.' },
+            { t: 'Weeks 7–10', d: 'Timed section practice, full practice tests every 1–2 weeks, review every miss with rationales.' },
+            { t: 'Final weeks', d: 'Light review of your error log, one final practice test, then rest. Sleep and nutrition matter — the test is long.' },
+          ]},
+          { k: 'mistakes', items: [
+            { bad: 'Practicing science without timing', good: 'The science sections run ~40 seconds per question — untimed review builds knowledge, not exam speed' },
+            { bad: 'Skipping writing practice', good: 'The essay is scored separately and counts — an unpracticed timed essay caps your composite' },
+            { bad: 'Cramming organic chemistry formulas', good: 'Focus on reaction mechanisms and functional groups — the exam tests application, not memorization' },
+            { bad: 'Ignoring the score breakdown after practice tests', good: 'Score reports only help if you read them — sort every miss by section and topic before planning the next week' },
+          ]},
         ],
       },
     ],
@@ -5410,102 +5336,101 @@ export const GUIDES = [
     title: 'How to study for the <em>OAT</em>',
     seoTitle: 'How to Study for the OAT: Strategy, Content, Timing',
     description:
-      'Beat the OAT with a system: know the format, practice the science content, drill physics and reading, and manage your timing — the OAT rewards preparation, not cramming.',
+      'How to prepare for the OAT: take a diagnostic test first, prioritize the natural sciences and physics content, and practice reading and quant under real timing.',
     kicker: 'Test Prep',
     datePublished: '2026-10-16',
-    dateModified: '2026-10-17',
-    readMinutes: 7,
+    dateModified: '2026-11-28',
+    readMinutes: 8,
     keywords: ['how to study for the OAT', 'OAT prep', 'optometry admission test', 'OAT practice test'],
     tools: ['timer', 'flashcards'],
     related: ['how-to-study-for-the-dat', 'how-to-study-for-the-pcat', 'how-to-use-practice-tests'],
-    lede: 'The OAT is the test that decides optometry school — a 4-hour exam that tests natural sciences, reading comprehension, physics, and quantitative reasoning. But the OAT rewards the same approach as any standardized test: learn the patterns, practice under timed conditions, and review every question. The students who improve are the ones who treat prep as a system, not a cram.',
+    lede: 'The OAT is the optometry school admissions test — about 4 hours covering natural sciences, reading, physics, and quant, with a dedicated physics section most students don\'t expect. It\'s less common than the DAT or MCAT, which means fewer prep resources and a test where students who actually read the format have a real advantage.',
     takeaways: [
-      'Begin with a practice test; the breakdown tells you where the hours go.',
-      'Science content, physics, reading, and quant — each needs a different strategy.',
-      'Practice it, review it, repeat it — the loop does the work.'
+      'Take a full OAT practice test first — the score report shows whether your gap is science content, physics, or reading speed.',
+      'The dedicated Physics section is the differentiator — it\'s heavier than the DAT or PCAT physics and needs its own practice block.',
+      'Natural sciences is the heavyweight — biology, general chemistry, and organic chemistry applied to scenarios, not isolated facts.'
     ],
     faq: [
       {
         q: 'How long should I study for the OAT?',
-        a: 'Most students need 2-3 months of consistent prep. An 8-12 week plan at 5-10 hours a week beats any last-minute cram — start with a practice test to find the weak spots, then schedule around them.',
+        a: 'Most students need 2–3 months of consistent prep — about 5–10 hours a week. A diagnostic practice test first tells you where those hours should go; the OAT rewards spaced practice because the science sections test applied knowledge.',
       },
       {
         q: 'How is the OAT different from the DAT?',
-        a: 'They test similar content but with different formats. The OAT has a dedicated Physics section; the DAT has the unique PAT (perceptual ability) section. The study strategy is similar — practice tests, pattern recognition, and timing.',
+        a: 'Similar content, different format. The OAT has a dedicated Physics section with more weight than the DAT\'s physics coverage; the DAT has the unique PAT (perceptual ability) section. If you\'re weak in physics, the OAT will feel harder.',
       },
       {
         q: 'What\'s the hardest section on the OAT?',
-        a: 'It varies by student — the science sections test content knowledge, physics tests formulas, and reading tests comprehension. Take a practice test to identify your weakest section, then focus your prep there.',
+        a: 'It varies by student — the science sections test applied content, physics tests formulas under time, and reading tests comprehension speed. Take a practice test to identify your weakest section, then focus your prep there.',
       },
     ],
     sections: [
       {
-        h2: 'The exam, decoded',
+        h2: 'The format: four sections, ~4 hours',
         blocks: [
-          { k: 'p', t: 'The OAT has four sections: Survey of Natural Sciences (biology, general chemistry, organic chemistry), Reading Comprehension, Physics, and Quantitative Reasoning. The natural sciences section is the heavyweight — it tests whether you can apply chemistry and biology to novel scenarios, not just recall facts.' },
-          { k: 'p', t: 'The OAT has four sections: Survey of Natural Sciences (Biology, General Chemistry, Organic Chemistry), Physics, Reading Comprehension, and Quantitative Reasoning. Each section is scored separately, and the test is 4 hours long. Knowing the format prevents wasted effort.' },
-          { k: 'table', head: ['Section', 'Questions', 'Time', 'Focus'], rows: [
-            ['Survey of Natural Sciences', '100', '90 min', 'Biology, chemistry, physics'],
-            ['Physics', '50', '50 min', 'Mechanics, electricity, optics'],
-            ['Reading Comprehension', '50', '60 min', 'Passage analysis, inference'],
-            ['Quantitative Reasoning', '40', '45 min', 'Math, data analysis'],
+          { k: 'p', t: 'The OAT has four scored sections: Survey of Natural Sciences (~100 questions, 90 min), Physics (~50 questions, 50 min), Reading Comprehension (~50 questions, 60 min), and Quantitative Reasoning (~40 questions, 45 min). Total test time is about 4 hours.' },
+          { k: 'p', t: 'The Survey of Natural Sciences covers biology, general chemistry, and organic chemistry — content you\'ve seen before, but the questions test *application* to scenarios under time pressure. The dedicated Physics section is the differentiator: it covers mechanics, electricity, optics, and waves at a level that requires real study, not just formula recall.' },
+          { k: 'table', head: ['Section', 'Questions', 'Time', 'What it tests'], rows: [
+            ['Survey of Natural Sciences', '~100', '90 min', 'Biology, general chem, organic chem'],
+            ['Physics', '~50', '50 min', 'Mechanics, electricity, optics, waves'],
+            ['Reading Comprehension', '~50', '60 min', 'Passage analysis, inference, main idea'],
+            ['Quantitative Reasoning', '~40', '45 min', 'Algebra, geometry, data analysis'],
           ]},
-          { k: 'p', t: 'Your first move is a full practice test, taken under real conditions. The score breakdown tells you where to focus — a student who scores 350 in Bio but 300 in Quant should spend most of their time on Quant.' },
+          { k: 'p', t: 'Take a full OAT practice test before you study anything — the score report breaks down your performance by section. A student who scores well in science but struggles in physics should spend disproportionate time on physics, because that\'s the section that improves fastest with targeted practice.' },
         ],
       },
       {
-        h2: 'The OAT study loop',
+        h2: 'Physics: the section most students under-prepare',
         blocks: [
-          { k: 'p', t: 'OAT prep works best as a cycle:' },
-          { k: 'steps', items: [
-            'Run a section with exam rules — timed, closed-book.',
-            'Verify each answer against the key — correct ones too.',
-            'Mark which sections bleed the most points.',
-            'Practice just the weak sections until they flip.',
-            'Retest timed — improvement shows up in the score, not in vibes.',
-          ]},
-          { k: 'p', t: 'A test without a debrief is data without action — review is where it becomes studying.' },
+          { k: 'p', t: 'The OAT\'s Physics section is heavier than most students expect — ~50 questions in 50 minutes covering mechanics (kinematics, dynamics, energy, momentum), electricity and magnetism, optics, and waves. The questions test *application*: you\'re given a scenario and asked to solve for a variable, not just identify a formula.' },
+          { k: 'p', t: 'The high-yield topics: kinematics equations, Newton\'s laws, work-energy theorem, conservation of momentum, Ohm\'s law and circuits, lens/mirror equations, and wave properties (frequency, wavelength, speed). These are high-school physics topics, but the exam tests whether you can *set up* the problem correctly — the formula is easy; the setup is the test.' },
+          { k: 'p', t: 'The study method: practice problems are the curriculum. Work through OAT-style physics problems and review every miss. Write down the formula before you solve — it prevents the most common error, which is using the right formula with the wrong variables.' },
+          { k: 'tool', tool: 'timer', t: 'Timer builds physics speed — the section runs ~60 seconds per question, and the setup time is what most students underestimate. Practice at real pace.' },
         ],
       },
       {
-        h2: 'The science sections: content plus strategy',
+        h2: 'Survey of Natural Sciences: the content game',
         blocks: [
-          { k: 'p', t: 'The Survey of Natural Sciences and Physics sections test content knowledge — you need to know the material, not just the patterns. Focus on the high-yield topics: cell biology, biochemistry, anatomy, organic chemistry, and physics formulas.' },
-          { k: 'p', t: 'Speed and accuracy come from reps — work problems until the patterns are reflexes.' },
-          { k: 'tool', tool: 'flashcards', t: 'Flashcards drills the high-yield science content — the vocabulary and formulas that every question assumes you know.' },
+          { k: 'p', t: 'The SNS section covers biology, general chemistry, and organic chemistry — the content you\'ve seen in undergrad prerequisites, but the questions test *application* under time pressure. The questions give you a passage or scenario and ask you to apply what you know.' },
+          { k: 'p', t: 'The high-yield topics: cell biology (organelles, membrane transport, cell division), biochemistry (metabolism, enzymes, genetics), anatomy and physiology (major systems), general chemistry (stoichiometry, bonding, thermodynamics), and organic chemistry (functional groups, reactions, mechanisms). Focus on these — they\'re what the exam actually tests.' },
+          { k: 'p', t: 'The study method: practice problems are the curriculum. Work through OAT-style questions and review every miss. The questions test whether you can *apply* the content to a scenario, not whether you memorized it.' },
+          { k: 'tool', tool: 'flashcards', t: 'Flashcards suits OAT science for the vocabulary and formulas you need instant access to — biochemical terms, organic chemistry functional groups, physics constants — so the question-reading doesn\'t stall on recall.' },
         ],
       },
       {
         h2: 'Reading and Quant: the familiar game',
         blocks: [
-          { k: 'p', t: 'RC and QR work like they do everywhere: questions first, then the text, then the math.' },
-          { k: 'p', t: 'The quant math tops out at high-school level; the exam tests fluency, not difficulty.' },
+          { k: 'p', t: 'Reading Comprehension and Quantitative Reasoning work like other standardized tests — passages with questions, and math problems. For Reading, the passages lean science-heavy but the questions test comprehension and inference, not science knowledge. For Quant, the math is mostly high-school level — algebra, geometry, data analysis — under time pressure.' },
+          { k: 'p', t: 'The strategy is the same as the SAT or DAT: read the questions first, then the passage with those questions in mind; for Quant, answer the easy problems first and flag the hard ones. Practice problems are the study method — the exam rewards speed and accuracy, not deep understanding.' },
         ],
       },
       {
-        h2: 'Time management under pressure',
+        h2: 'Pacing: the 4-hour problem',
         blocks: [
-          { k: 'p', t: 'OAT timing is tight — about 60 seconds per science question, 50 per physics, 50 per reading, and 65 per quant. The strategy: answer the easy questions first, flag the hard ones, and come back.' },
-          { k: 'p', t: 'For science, read the questions first, then the passage — you know what you\'re looking for. For reading, the same approach works.' },
-          { k: 'tool', tool: 'timer', t: 'Timer replicates the OAT\'s timed pressure — practice sections at real speed until pacing becomes automatic.' },
-        ],
-      },
-      {
-        h2: 'The errors worth avoiding',
-        blocks: [
-                    { k: 'mistakes', items: [
-            { bad: 'Assuming OAT prep equals DAT prep', good: 'Use OAT-specific materials — the physics-heavy science section and timing differ' },
-            { bad: 'Neglecting the physics section', good: 'Give physics its own practice block — it is uniquely heavy on this exam' },
-            { bad: 'Practicing reading untimed', good: 'Time every reading section — pace is a trainable skill the dense passages demand' },
-            { bad: 'Skipping the quantitative diagnostic', good: 'Take a quant diagnostic first — it shows which strand is actually weak' }
+          { k: 'p', t: 'The OAT is a long test — 4 hours with limited breaks — and pacing matters. The SNS section is the longest (90 minutes for ~100 questions = ~54 seconds per question), which means you can\'t afford to spend 3 minutes on a single question. The strategy: answer the easy questions first, flag the hard ones, and come back.' },
+          { k: 'steps', items: [
+            'First pass: answer every question you can in under ~45 seconds. Flag the rest.',
+            'Second pass: work through flagged questions with remaining time.',
+            'Never leave blank — there\'s no penalty for guessing, and a random guess is worth the same as a skip: zero.',
+            'For physics specifically, if you\'re stuck on a setup after 2 minutes, guess and move on — a partial section is better than no section.',
           ]},
         ],
       },
       {
-        h2: 'The core idea',
+        h2: 'A realistic prep plan',
         blocks: [
-          { k: 'quote', t: 'Patterns beat content. The exam asks the same shapes in new clothes.' },
-          { k: 'p', t: 'Consistency beats intensity — a little prep every day, every miss reviewed, the clock respected ruthlessly. The OAT is beatable with a system.' },
+          { k: 'deflist', items: [
+            { t: 'Weeks 1–2', d: 'Diagnostic practice test, then content review where the report shows gaps — focus on the science topics you actually missed.' },
+            { t: 'Weeks 3–6', d: 'Physics practice (problems + formulas) + science content review. Physics gets its own block because it\'s the differentiator.' },
+            { t: 'Weeks 7–10', d: 'Timed section practice. Full practice tests every 1–2 weeks. Track score trends.' },
+            { t: 'Final weeks', d: 'Light review of your error log, one final practice test, then rest. Sleep and nutrition matter.' },
+          ]},
+          { k: 'mistakes', items: [
+            { bad: 'Assuming DAT prep transfers directly', good: 'The OAT has a heavier physics section — use OAT-specific materials and practice physics separately' },
+            { bad: 'Neglecting physics until the end', good: 'Physics is the differentiator — give it its own practice block starting early' },
+            { bad: 'Studying biochemistry as disconnected facts', good: 'Learn metabolic pathways as connected systems — the OAT tests applied biology, not isolated terms' },
+            { bad: 'Practicing only in short bursts', good: 'Build long practice blocks — the real exam runs 4 hours and stamina is trained' },
+          ]},
         ],
       },
     ],
@@ -5516,19 +5441,19 @@ export const GUIDES = [
     title: 'How to study for the <em>FE exam</em>',
     seoTitle: 'How to Study for the FE Exam: Strategy, Content, Timing',
     description:
-      'Beat the FE exam with a system: know the format, practice the engineering content, drill your discipline, and manage your timing — the FE rewards preparation, not cramming.',
+      'How to prepare for the FE exam: take a diagnostic first, split your prep between the general morning section and your afternoon discipline, and practice problems under real timing.',
     kicker: 'Test Prep',
     datePublished: '2026-10-18',
-    dateModified: '2026-10-20',
-    readMinutes: 7,
+    dateModified: '2026-11-28',
+    readMinutes: 8,
     keywords: ['how to study for the FE exam', 'FE exam prep', 'fundamentals of engineering', 'FE practice test'],
     tools: ['timer', 'flashcards'],
     related: ['how-to-study-engineering', 'how-to-study-for-the-mcat', 'how-to-use-practice-tests'],
-    lede: 'The FE exam is the first step toward PE licensure — a 6-hour test that covers every engineering discipline. But the FE rewards the same approach as any big exam: know the format, practice the patterns, and review every question. The students who pass aren\'t the ones who study the most — they\'re the ones who study *smart*.',
+    lede: 'The FE exam is the first step toward PE licensure — about 6 hours split into a general-engineering morning section and a discipline-specific afternoon section. It\'s the broadest exam most engineers ever take, which means cramming fails by design. The students who pass are the ones who diagnose first, then spend their hours where the score report says they\'re weak.',
     takeaways: [
-      'A practice test first — it turns "study everything" into "study this".',
-      'Morning is general engineering, afternoon is your discipline — each needs different prep.',
-      'The loop is the method: practice, review, repeat.'
+      'Sit a full FE practice test before studying anything — the score breakdown turns "study everything" into "study this".',
+      'The morning section (math, statics, dynamics, materials, ethics) is shared by everyone — a weak morning caps your total regardless of discipline.',
+      'The afternoon discipline section is where hours matter most — pick the topics your practice test flagged, not a generic syllabus.'
     ],
     faq: [
       {
@@ -5546,70 +5471,63 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'Know the test before you study for it',
+        h2: 'The format: two parts, ~6 hours',
         blocks: [
-          { k: 'p', t: 'The FE exam is a 6-hour test split into morning (general engineering: math, statics, dynamics, mechanics of materials, fluid mechanics, electrical, thermodynamics) and afternoon (discipline-specific: civil, mechanical, electrical, chemical, etc.). The breadth is the challenge — you cannot cram everything, so prioritization is the strategy.' },
-          { k: 'p', t: 'The FE exam has two parts: a morning section (120 questions, 5.5 hours) covering general engineering topics, and an afternoon section (60 questions, 5.5 hours) covering your chosen discipline. Each part is scored separately. Knowing the format prevents wasted effort.' },
+          { k: 'p', t: 'The FE exam runs about 6 hours across two timed parts. The morning section covers general engineering — mathematics, probability and statistics, engineering economics, statics, dynamics, mechanics of materials, materials science, and engineering ethics — shared by every discipline. The afternoon section covers your chosen discipline: civil, mechanical, electrical, computer, chemical, environmental, industrial, or other.' },
+          { k: 'p', t: 'Each part is scored separately, and the breadth is the real challenge — you cannot cram every topic, so prioritization is the strategy. The morning section is where breadth hurts most: a student who aces their discipline but misses the shared math and statics questions still fails.' },
           { k: 'table', head: ['Part', 'Questions', 'Time', 'Content'], rows: [
-            ['Morning (General)', '120', '5.5 hours', 'Math, stats, economics, statics, dynamics, materials, ethics'],
-            ['Afternoon (Discipline)', '60', '5.5 hours', 'Civil, mechanical, electrical, chemical, etc.'],
+            ['Morning (General)', '~120', '5.5 hours', 'Math, stats, economics, statics, dynamics, materials, ethics'],
+            ['Afternoon (Discipline)', '~60', '5.5 hours', 'Civil, mechanical, electrical, computer, chemical, etc.'],
           ]},
-          { k: 'p', t: 'Sit the full practice test first, before you open a single chapter. The score breakdown tells you where to focus — a student who scores 140 in the morning but struggles with afternoon discipline should spend most of their time on the discipline section.' },
-        ],
-      },
-      {
-        h2: 'The FE study loop',
-        blocks: [
-          { k: 'p', t: 'FE prep works best as a cycle:' },
-          { k: 'steps', items: [
-            'Book one timed practice block — real clock, real pressure.',
-            'Redo all of them — lucky guesses don\'t count as mastery.',
-            'Identify the topics you miss most.',
-            'Drill those topics with focused practice.',
-            'Retest on the clock — the score difference is the progress report.',
-          ]},
-          { k: 'keypoint', t: 'Review is the payoff: every missed question becomes a rep for next time.' },
+          { k: 'p', t: 'Sit a full FE practice test before you open a single chapter — the score report breaks down performance by topic, which turns "study everything" into "study this." A student who scores well in the morning but struggles in their discipline should spend most of their hours on the discipline topics the report flags.' },
         ],
       },
       {
         h2: 'The morning section: general engineering',
         blocks: [
-          { k: 'p', t: 'The morning section covers mathematics, probability and statistics, engineering economics, statics, dynamics, mechanics of materials, materials science, and engineering ethics. The questions are mostly content-based — you need to know the material.' },
-          { k: 'p', t: 'Focus on the high-yield topics: calculus, differential equations, statics, dynamics, and materials science. Practice problems are the study method — the exam rewards speed and accuracy.' },
-          { k: 'tool', tool: 'flashcards', t: 'Flashcards drills the high-yield engineering content — the formulas and concepts that every problem assumes you know.' },
+          { k: 'p', t: 'The morning section is shared by every FE candidate — mathematics (calculus, differential equations), probability and statistics, engineering economics (present worth, depreciation), statics, dynamics, mechanics of materials, materials science, and engineering ethics. The questions test whether you can *apply* concepts — a truss problem, a beam deflection, an NPV calculation — not just recall formulas.' },
+          { k: 'p', t: 'The high-yield topics: calculus (integrals for area/volume/centroid), statics (equilibrium equations, truss analysis), dynamics (kinematics, kinetics), and engineering economics (time value of money — it\'s pure plug-and-chug once you know the formulas). Practice problems are the study method — work through FE-style problems until the setups are automatic.' },
+          { k: 'p', t: 'The math section is where most students lose points — not because the math is hard, but because the problems are long and the clock is short. The strategy: write down the formula before you solve, check your units on every problem, and flag the problems that will take more than 3 minutes.' },
+          { k: 'tool', tool: 'flashcards', t: 'Flashcards suits FE prep for the formulas and constants you need instant access to — the FE doesn\'t provide a formula sheet, so memorization is part of the test.' },
         ],
       },
       {
         h2: 'The afternoon section: your discipline',
         blocks: [
-          { k: 'p', t: 'The afternoon section covers your chosen discipline — civil, mechanical, electrical, chemical, environmental, industrial, or computer engineering. The questions are discipline-specific — you need to know the material for your field.' },
-          { k: 'p', t: 'Focus on the topics that appear most often in your discipline. Practice problems are the study method — work through them until the patterns are automatic.' },
+          { k: 'p', t: 'The afternoon section covers your chosen discipline — civil, mechanical, electrical, computer, chemical, environmental, industrial, or other. The questions are discipline-specific and test whether you can apply the concepts you learned in school to realistic engineering problems.' },
+          { k: 'p', t: 'The high-yield topics depend on your discipline: civil (structural analysis, geotechnical, transportation, water resources), mechanical (thermodynamics, fluid mechanics, machine design), electrical (circuits, power systems, signals), computer (algorithms, digital logic, software engineering). Focus on the topics that appear most often in your discipline\'s practice problems — the FE rewards depth in your field over breadth across all engineering.' },
+          { k: 'p', t: 'The study method: practice problems are the curriculum. Work through discipline-specific problems and review every miss. The questions test whether you can *set up* the problem correctly — the formula is easy; the setup is the test.' },
         ],
       },
       {
-        h2: 'Seconds per question',
+        h2: 'Pacing: the ~3-minute problem',
         blocks: [
-          { k: 'p', t: 'FE timing is tight — about 2.75 minutes per question in the morning, 5.5 minutes per question in the afternoon. The strategy: answer the easy questions first, flag the hard ones, and come back.' },
-          { k: 'p', t: 'For both sections, write down the formula before you start solving — it prevents careless errors. And check your units on every problem — unit errors are the most common mistake.' },
-          { k: 'tool', tool: 'timer', t: 'Timer replicates the FE\'s timed pressure — practice sections at real speed until pacing becomes automatic.' },
-        ],
-      },
-      {
-        h2: 'Where prep actually fails',
-        blocks: [
-                    { k: 'mistakes', items: [
-            { bad: 'Studying breadth instead of depth', good: 'Go deep on fundamentals — the FE rewards mastery of core topics over coverage' },
-            { bad: 'Ignoring the shared morning section', good: 'Prep the general section seriously — a weak morning score caps your total' },
-            { bad: 'Practicing on the wrong calculator', good: 'Use an FE-approved model — the exam restricts calculator choice on purpose' },
-            { bad: 'Testing before a diagnostic says pass', good: 'Take a practice exam first — a failed attempt means a waiting period' }
+          { k: 'p', t: 'FE timing is tight — roughly 2.75 minutes per question in the morning and 5.5 minutes in the afternoon (which sounds generous until you realize the afternoon problems are longer). The strategy: answer the easy questions first, flag the hard ones, and come back with remaining time.' },
+          { k: 'steps', items: [
+            'First pass: answer every question you can in under ~2 minutes. Flag the rest.',
+            'Second pass: work through flagged questions with remaining time.',
+            'Never leave blank — there\'s no penalty for guessing, and a random guess is worth the same as a skip: zero.',
+            'Write down the formula before you solve — it prevents the most common error, which is using the right formula with the wrong variables.',
+            'Check your units on every problem — unit errors are the most common mistake on the FE.',
           ]},
+          { k: 'tool', tool: 'timer', t: 'Timer replicates the FE\'s timed pressure — practice sections at real speed until pacing becomes automatic. The exam rewards speed as much as accuracy.' },
         ],
       },
       {
-        h2: 'The practical upshot',
+        h2: 'A realistic prep plan',
         blocks: [
-          { k: 'quote', t: 'The best study plan is the one you actually finish.' },
-          { k: 'p', t: 'Know the format, practice the patterns, review every question, and manage your time ruthlessly. The FE exam is beatable with a system.' },
+          { k: 'deflist', items: [
+            { t: 'Weeks 1–2', d: 'Diagnostic practice test, then content review where the report shows gaps — focus on the general topics you actually missed.' },
+            { t: 'Weeks 3–6', d: 'Morning section practice (math, statics, dynamics) + afternoon discipline practice. Both sections get time because both count.' },
+            { t: 'Weeks 7–10', d: 'Timed section practice. Full practice tests every 1–2 weeks. Track score trends.' },
+            { t: 'Final weeks', d: 'Light review of your error log, one final practice test, then rest. Sleep and nutrition matter — the exam is 6 hours.' },
+          ]},
+          { k: 'mistakes', items: [
+            { bad: 'Studying breadth instead of depth', good: 'Go deep on the topics your diagnostic flagged — the FE rewards mastery of core topics over coverage' },
+            { bad: 'Ignoring the morning section', good: 'The morning section is shared by everyone — a weak morning score caps your total regardless of discipline' },
+            { bad: 'Practicing on the wrong calculator', good: 'Use an FE-approved model — the exam restricts calculator choice on purpose' },
+            { bad: 'Testing before a diagnostic says pass', good: 'Take a practice exam first — a failed attempt means a waiting period before you can retake' },
+          ]},
         ],
       },
     ],
@@ -5620,19 +5538,19 @@ export const GUIDES = [
     title: 'How to study for the <em>TOEFL</em>',
     seoTitle: 'How to Study for the TOEFL: Strategy, Sections, Timing',
     description:
-      'Beat the TOEFL with a system: know the format, practice the section patterns, review every answer, and manage your timing — the TOEFL rewards preparation, not cramming.',
+      'How to prepare for the TOEFL: take a practice test first, learn the format of each section, and build timed practice habits — especially for speaking, the section most students under-practice.',
     kicker: 'Test Prep',
     datePublished: '2026-10-20',
-    dateModified: '2026-10-21',
-    readMinutes: 7,
+    dateModified: '2026-11-28',
+    readMinutes: 8,
     keywords: ['how to study for the TOEFL', 'TOEFL prep', 'TOEFL strategy', 'TOEFL practice test'],
     tools: ['timer', 'proof'],
     related: ['how-to-learn-a-language', 'how-to-study-for-the-sat', 'how-to-use-practice-tests'],
-    lede: 'The TOEFL is the test that decides whether you can study in English — a 3-hour exam that tests reading, listening, speaking, and writing. But the TOEFL rewards the same approach as any standardized test: know the format, practice the patterns, and review every question. The students who improve are the ones who treat prep as a system, not a cram.',
+    lede: 'The TOEFL is the English proficiency test for studying abroad — about 3 hours covering reading, listening, speaking, and writing. It\'s computer-based, which means the speaking section is recorded rather than face-to-face, and the integrated tasks (read a passage, hear a lecture, then speak or write about both) are unlike anything most test-takers have seen. The section most students under-prepare is speaking — it feels awkward to practice alone, so they skip it until too late.',
     takeaways: [
-      'Your first move is a diagnostic — the score report tells you which sections deserve the time.',
-      'Four sections: reading, listening, speaking, writing — each needs a different strategy.',
-      'Reps, review, reps — that is the whole method.'
+      'Take a full TOEFL practice test first — the score breakdown shows which of the four sections needs the most work.',
+      'Speaking is the differentiator — it\'s recorded, timed, and the section most students skip practicing. Record yourself early and often.',
+      'The integrated tasks are the format quirk — reading + listening + speaking/writing in one task. Practice them specifically, not just general English.'
     ],
     faq: [
       {
@@ -5650,68 +5568,62 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'Learn the format before you study for it',
+        h2: 'The format: four sections, ~3 hours',
         blocks: [
-          { k: 'p', t: 'The TOEFL has four sections: Reading, Listening, Speaking, and Writing. The Speaking section is the differentiator — integrated tasks require you to synthesize a reading and a lecture, then respond in 45 seconds. Every section rewards structured response under time, not just language knowledge.' },
-          { k: 'p', t: 'The TOEFL has four sections: Reading, Listening, Speaking, and Writing. Each section is scored separately, and the test is 3 hours long (plus 10 minutes for the speaking section). Knowing the format prevents wasted effort.' },
-          { k: 'table', head: ['Section', 'Questions', 'Time', 'Score Range'], rows: [
-            ['Reading', '30-40', '54-72 min', '0-30'],
-            ['Listening', '28-39', '41-57 min', '0-30'],
-            ['Speaking', '4 tasks', '17 min', '0-4 per task'],
-            ['Writing', '2 tasks', '50 min', '0-5 per task'],
+          { k: 'p', t: 'The TOEFL has four scored sections: Reading (~30–40 questions, 54–72 min), Listening (~28–39 questions, 41–57 min), Speaking (4 tasks, 17 min), and Writing (2 tasks, 50 min). Total test time is about 3 hours including breaks.' },
+          { k: 'p', t: 'The format quirk is the *integrated* tasks — Speaking Task 3 and Writing Task 2 require you to read a passage, hear a lecture, then respond to both. You\'re not just answering a question; you\'re synthesizing two sources under time pressure. This is the task type most students have never practiced before, which is why it\'s where scores are won or lost.' },
+          { k: 'table', head: ['Section', 'Tasks/Questions', 'Time', 'Score Range'], rows: [
+            ['Reading', '~30–40 questions', '54–72 min', '0–30'],
+            ['Listening', '~28–39 questions', '41–57 min', '0–30'],
+            ['Speaking', '4 tasks', '17 min', '0–4 per task'],
+            ['Writing', '2 tasks', '50 min', '0–5 per task'],
           ]},
-          { k: 'p', t: 'Take a full practice test before you study anything. The score breakdown tells you where to focus — a student who scores 25 in Reading but 20 in Speaking should spend most of their time on Speaking.' },
-        ],
-      },
-      {
-        h2: 'The TOEFL study loop',
-        blocks: [
-          { k: 'p', t: 'TOEFL prep works best as a cycle:' },
-          { k: 'steps', items: [
-            'One timed section, exam rules on — clock running, book closed.',
-            'Debrief every item, hits and misses both.',
-            'Sort your losses by section.',
-            'Run focused sets on the sections that beat you.',
-            'Sit the timer again and watch the score move.',
-          ]},
-          { k: 'p', t: 'The teaching happens in the review — the test just shows you where to look.' },
+          { k: 'p', t: 'Take a full TOEFL practice test before you study anything — ETS offers official practice tests, and the score report breaks down your performance by section and skill. A student who scores 25 in Reading but 20 in Speaking should spend disproportionate time on Speaking, because that\'s the section that improves fastest with targeted practice.' },
         ],
       },
       {
         h2: 'Reading and Listening: the comprehension game',
         blocks: [
-          { k: 'p', t: 'The Reading and Listening sections test whether you can understand academic English — passages, lectures, and conversations. The questions are formulaic: identify the main idea, make inferences, and understand vocabulary in context.' },
-          { k: 'p', t: 'The strategy: read the questions first, then the passage or audio with those questions in mind. You\'re looking for specific answers, not reading for pleasure.' },
+          { k: 'p', t: 'The Reading and Listening sections test whether you can understand academic English — passages, lectures, and conversations. The questions are formulaic: identify the main idea, make inferences, understand vocabulary in context, and recognize how ideas connect. The passages are university-level content (science, history, arts), not casual English.' },
+          { k: 'p', t: 'The strategy: read the questions first, then the passage or audio with those questions in mind. You\'re looking for specific answers, not reading for pleasure. For Listening, take notes actively — the questions test whether you caught the detail, not whether you heard the whole lecture.' },
+          { k: 'tool', tool: 'timer', t: 'Timer builds section speed — the Reading section gives you ~20 minutes per passage and the Listening section plays audio once, so practice under real timing until the pace feels natural.' },
         ],
       },
       {
-        h2: 'Speaking: the fluency game',
+        h2: 'Speaking: the section most students skip',
         blocks: [
-          { k: 'p', t: 'The Speaking section gives you 6 tasks — 2 independent (your opinion) and 4 integrated (listen/read/speak). The tasks are timed — you have 15-30 seconds to prepare and 45-60 seconds to speak.' },
-          { k: 'p', t: 'The strategy: practice speaking under timed conditions. The best speakers are clear, organized, and fluent — not necessarily perfect. Record yourself and listen back to identify areas for improvement.' },
+          { k: 'p', t: 'The Speaking section has 4 tasks: 2 independent (express your opinion on a familiar topic) and 2 integrated (read a passage, hear a lecture, then respond synthesizing both). You get 15–30 seconds to prepare and 45–60 seconds to speak — recorded, not face-to-face.' },
+          { k: 'p', t: 'The scoring rubric rewards delivery (pace, pronunciation, fluency), language use (grammar, vocabulary), and topic development (organization, completeness). The best speakers aren\'t necessarily flawless — they\'re clear, organized, and structured. A student who speaks perfectly but runs out of time at 30 seconds scores worse than one who speaks simply but completes the task.' },
+          { k: 'p', t: 'The study method: practice speaking under timed conditions, and *record yourself*. Listening back is uncomfortable but it\'s the only way to hear what the raters hear — pacing problems, filler words, and unfinished sentences are invisible to you until you hear them.' },
         ],
       },
       {
-        h2: 'Writing: the essay game',
+        h2: 'Writing: two essays, two different skills',
         blocks: [
-          { k: 'p', t: 'The Writing section gives you 2 tasks — an integrated task (read, listen, write) and an independent task (write your opinion). Each task is 20-30 minutes.' },
-          { k: 'p', t: 'The strategy: practice writing essays under timed conditions. The structure matters: introduction, body paragraphs, conclusion. The best essays are clear, organized, and well-supported.' },
+          { k: 'p', t: 'The Writing section has 2 tasks: an integrated task (read a passage, hear a lecture that contradicts or extends it, then write about the relationship — 20 minutes) and an independent task (write your opinion on a topic — 30 minutes). Each is scored 0–5.' },
+          { k: 'p', t: 'The integrated task is the format quirk — you\'re not just writing an essay; you\'re synthesizing two sources. The strategy: spend the first 5 minutes reading and listening carefully, then write a response that accurately represents both sources. The independent task is more familiar — a standard opinion essay with introduction, body paragraphs, and conclusion.' },
           { k: 'tool', tool: 'proof', t: 'Proof helps structure the essay — introduction, body paragraphs, conclusion — so the argument holds together under timed pressure.' },
         ],
       },
       {
-        h2: 'Where students lose the most points',
+        h2: 'A realistic prep plan',
         blocks: [
           { k: 'deflist', items: [
-            { t: 'Practicing speaking alone', d: 'TOEFL speaking is recorded and rated on delivery — solo practice without recording leaves your weakest skill unmeasured.' },
-            { t: 'Reading without note-taking', d: 'The listening and lecture sections assume active notes — passive listening guarantees you miss the detail questions.' },
-            { t: 'Memorizing templates for writing', d: 'ETS scores language use and development — rigid templates read as memorized and cap your score.' },
-            { t: 'Skipping full mock tests', d: 'Section practice hides the fatigue of a three-hour exam — take a full mock under real conditions at least twice.' },
+            { t: 'Weeks 1–2', d: 'Diagnostic practice test, then section-specific practice where the report shows gaps — most students need Speaking and Writing most.' },
+            { t: 'Weeks 3–6', d: 'Speaking practice (recorded, timed) + Writing practice (timed essays). The integrated tasks get dedicated practice.' },
+            { t: 'Weeks 7–10', d: 'Timed section practice, full practice tests every 1–2 weeks, review every miss.' },
+            { t: 'Final weeks', d: 'Light review, one final practice test, then rest. Sleep matters — the test is 3 hours.' },
+          ]},
+          { k: 'mistakes', items: [
+            { bad: 'Practicing speaking alone without recording', good: 'Record yourself — the raters hear what you sound like, and you can\'t improve what you can\'t hear' },
+            { bad: 'Memorizing templates for writing', good: 'ETS scores language use and development — rigid templates read as memorized and cap your score' },
+            { bad: 'Skipping full mock tests', good: 'Section practice hides the fatigue of a 3-hour exam — take a full mock under real conditions at least twice' },
+            { bad: 'Practicing general English instead of TOEFL format', good: 'The integrated tasks are unique — practice read+listen+speak/write specifically, not just general English skills' },
           ]},
         ],
       },
       {
-        h2: 'A worked integrated question',
+        h2: 'A worked reading question',
         blocks: [
           { k: 'p', t: 'Here is the method applied to a classic TOEFL reading question: a passage describes how beavers engineer wetlands, and asks "According to the passage, why do beavers build dams?" Four options — the method finds the one the text actually supports.' },
           { k: 'steps', items: [
@@ -5724,13 +5636,6 @@ export const GUIDES = [
           { k: 'p', t: 'TOEFL reading questions are won by discipline, not vocabulary — the passage contains the answer; the test is whether you can find it under time pressure. Practice locating before you read for meaning.' },
         ],
       },
-      {
-        h2: 'The reminder',
-        blocks: [
-          { k: 'quote', t: 'Mistakes are the syllabus the exam never published.' },
-          { k: 'p', t: 'Learn the patterns, practice them under timed conditions, review every miss, and manage the clock ruthlessly. The TOEFL is beatable with a system.' },
-        ],
-      },
     ],
   },
 
@@ -5739,7 +5644,7 @@ export const GUIDES = [
     title: 'How to study for the <em>IELTS</em>',
     seoTitle: 'How to Study for the IELTS: Strategy, Sections, Timing',
     description:
-      'Beat the IELTS with a system: know the format, practice the section patterns, review every answer, and manage your timing — the IELTS rewards preparation, not cramming.',
+      'How to prepare for the IELTS: take a diagnostic test first, learn the format of each section, and build timed practice habits — especially for Writing Task 2, the section that carries the most marks.',
     kicker: 'Test Prep',
     datePublished: '2026-10-21',
     dateModified: '2026-10-22',
@@ -5747,11 +5652,11 @@ export const GUIDES = [
     keywords: ['how to study for the IELTS', 'IELTS prep', 'IELTS strategy', 'IELTS practice test'],
     tools: ['timer', 'proof'],
     related: ['how-to-study-for-the-toefl', 'how-to-learn-a-language', 'how-to-use-practice-tests'],
-    lede: 'The IELTS is the test that decides whether you can study or work in English — a 3-hour exam that tests listening, reading, writing, and speaking. But the IELTS rewards the same approach as any standardized test: know the format, practice the patterns, and review every question. The students who improve are the ones who treat prep as a system, not a cram.',
+    lede: 'The IELTS is the English proficiency test for studying, working, or immigrating to English-speaking countries — about 3 hours covering listening, reading, writing, and a face-to-face speaking interview. It\'s the alternative to the TOEFL, and the key difference is the speaking section: IELTS is a live interview with an examiner, while TOEFL is recorded. The Writing section is where most candidates lose marks — Task 2 is worth double Task 1 and rewards structure under time.',
     takeaways: [
-      'Begin with one timed practice test — the results tell you where to aim.',
-      'Four sections: listening, reading, writing, speaking — each needs a different strategy.',
-      'Practice, review, repeat — the review is where learning happens.'
+      'Take a full IELTS practice test first — the band score report shows which section is holding you back.',
+      'Writing is the differentiator — Task 2 (the essay) is worth double Task 1. Practice timed essays early, not the week before.',
+      'Speaking is a live interview, not a recording — practice with a partner or record yourself, because fluency and coherence are scored, not perfection.'
     ],
     faq: [
       {
@@ -5769,63 +5674,57 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'What the exam actually tests',
+        h2: 'The format: four sections, ~3 hours',
         blocks: [
-          { k: 'p', t: 'The IELTS has four sections: Listening, Reading, Writing (Task 1 report/letter + Task 2 essay), and Speaking (face-to-face interview). The Writing section is the differentiator — Task 2 is worth double Task 1 and rewards structure under time. Every section tests whether you can produce or comprehend academic English under pressure.' },
-          { k: 'p', t: 'The IELTS has four sections: Listening, Reading, Writing, and Speaking. Each section is scored separately, and the test is 3 hours long (plus 11-14 minutes for the speaking interview). Knowing the format prevents wasted effort.' },
-          { k: 'table', head: ['Section', 'Questions', 'Time', 'Score Range'], rows: [
-            ['Listening', '40', '30 min', '0-9'],
-            ['Reading', '40', '60 min', '0-9'],
-            ['Writing', '2 tasks', '60 min', '0-9'],
-            ['Speaking', '3 parts', '11-14 min', '0-9'],
+          { k: 'p', t: 'The IELTS has four scored sections: Listening (~40 questions, 30 min), Reading (~40 questions, 60 min), Writing (2 tasks, 60 min), and Speaking (3 parts, 11–14 min face-to-face interview). Total test time is about 3 hours, though the Speaking interview may be on a different day.' },
+          { k: 'p', t: 'The format quirk is the Writing section — Task 1 asks you to describe a chart, graph, or diagram (20 min, worth half the writing score) and Task 2 asks you to write an essay (40 min, worth the other half but generally considered harder). Most candidates lose marks here because they practice general English instead of the specific task formats.' },
+          { k: 'table', head: ['Section', 'Tasks/Questions', 'Time', 'Score Range'], rows: [
+            ['Listening', '~40 questions', '30 min', '0–9'],
+            ['Reading', '~40 questions', '60 min', '0–9'],
+            ['Writing', '2 tasks', '60 min', '0–9'],
+            ['Speaking', '3 parts', '11–14 min', '0–9'],
           ]},
-          { k: 'p', t: 'Before a single study hour, take a full practice test under real timing. The score breakdown tells you where to focus — a student who scores 7 in Reading but 6 in Speaking should spend most of their time on Speaking.' },
-        ],
-      },
-      {
-        h2: 'The IELTS study loop',
-        blocks: [
-          { k: 'p', t: 'IELTS prep works best as a cycle:' },
-          { k: 'steps', items: [
-            'One timed run, real conditions — section or full exam.',
-            'Audit every answer, wrong ones especially.',
-            'Figure out which sections cost you points.',
-            'Work the weak sections in isolation.',
-            'Re-time it and measure the gap closed.',
-          ]},
-          { k: 'keypoint', t: 'The review converts measurement into practice; skip it and you only measured.' },
+          { k: 'p', t: 'Take a full IELTS practice test before you study anything — Cambridge offers official practice tests, and the band score report breaks down your performance by section and criterion. A student who scores 7 in Reading but 6 in Writing should spend disproportionate time on Writing, because that\'s the section that improves fastest with targeted practice.' },
         ],
       },
       {
         h2: 'Listening and Reading: the comprehension game',
         blocks: [
-          { k: 'p', t: 'The Listening and Reading sections test whether you can understand English — recordings, passages, and conversations. The questions are formulaic: identify the main idea, make inferences, and understand vocabulary in context.' },
-          { k: 'p', t: 'The strategy: read the questions first, then the audio or passage with those questions in mind. You\'re looking for specific answers, not reading for pleasure.' },
+          { k: 'p', t: 'The Listening and Reading sections test whether you can understand English — recordings, passages, and conversations. The questions are formulaic: identify the main idea, make inferences, understand vocabulary in context, and recognize how ideas connect. The passages are academic or semi-academic English, not casual.' },
+          { k: 'p', t: 'The strategy: read the questions first, then the audio or passage with those questions in mind. You\'re looking for specific answers, not reading for pleasure. For Listening, you hear each recording once — active note-taking is essential because the questions test whether you caught the detail.' },
+          { k: 'tool', tool: 'timer', t: 'Timer builds section speed — the Reading section gives you 60 minutes for 40 questions across 3 passages, and the Listening section plays audio once. Practice under real timing until the pace feels natural.' },
         ],
       },
       {
-        h2: 'Writing: the essay game',
+        h2: 'Writing: the section that carries the marks',
         blocks: [
-          { k: 'p', t: 'The Writing section gives you 2 tasks — Task 1 (describe a chart, graph, or diagram) and Task 2 (write an essay). Each task is 20-60 minutes.' },
-          { k: 'p', t: 'The strategy: practice writing under timed conditions. The structure matters: introduction, body paragraphs, conclusion. The best essays are clear, organized, and well-supported.' },
+          { k: 'p', t: 'The Writing section has 2 tasks: Task 1 asks you to describe visual information — a chart, graph, table, or diagram — in at least 150 words (20 min recommended). Task 2 asks you to write an essay responding to a point of view, argument, or problem — at least 250 words (40 min recommended). Task 2 is generally considered harder and is worth more marks.' },
+          { k: 'p', t: 'The scoring rubric rewards Task Achievement/Response (did you answer the question?), Coherence and Cohesion (is it organized?), Lexical Resource (vocabulary range and accuracy), and Grammatical Range and Accuracy. The best essays aren\'t the most complex — they\'re the clearest. A simple position argued coherently outscores a complex one argued chaotically.' },
           { k: 'tool', tool: 'proof', t: 'Proof helps structure the essay — introduction, body paragraphs, conclusion — so the argument holds together under timed pressure.' },
         ],
       },
       {
-        h2: 'Speaking: the interview game',
+        h2: 'Speaking: the live interview',
         blocks: [
-          { k: 'p', t: 'The Speaking section is a face-to-face interview with an examiner — 3 parts covering personal topics, a cue card, and a discussion. The interview is 11-14 minutes.' },
-          { k: 'p', t: 'The strategy: practice speaking with a partner or recording yourself. Focus on fluency, coherence, and vocabulary — not perfection. The best speakers are clear and organized, not necessarily flawless.' },
+          { k: 'p', t: 'The Speaking section is a face-to-face interview with an examiner — 3 parts: an introduction and interview (personal topics), a cue card (speak for 2 minutes on a topic), and a discussion (deeper questions related to the cue card). The interview is 11–14 minutes.' },
+          { k: 'p', t: 'The scoring rubric rewards Fluency and Coherence (can you speak smoothly and logically?), Lexical Resource (vocabulary range), Grammatical Range and Accuracy, and Pronunciation. The best speakers aren\'t necessarily flawless — they\'re clear, organized, and confident. A student who speaks simply but completes every part scores better than one who freezes trying to sound perfect.' },
+          { k: 'p', t: 'The study method: practice speaking with a partner or record yourself. Listening back is uncomfortable but it\'s the only way to hear what the examiner hears — pacing problems, filler words, and unfinished sentences are invisible to you until you hear them.' },
         ],
       },
       {
-        h2: 'The errors that cost marks',
+        h2: 'A realistic prep plan',
         blocks: [
-                    { k: 'mistakes', items: [
+          { k: 'deflist', items: [
+            { t: 'Weeks 1–2', d: 'Diagnostic practice test, then section-specific practice where the report shows gaps — most candidates need Writing and Speaking most.' },
+            { t: 'Weeks 3–6', d: 'Writing practice (timed Task 1 + Task 2 essays) + Speaking practice (recorded or with a partner). The integrated format gets dedicated practice.' },
+            { t: 'Weeks 7–10', d: 'Timed section practice, full practice tests every 1–2 weeks, review every miss.' },
+            { t: 'Final weeks', d: 'Light review, one final practice test, then rest. Sleep matters — the test is 3 hours.' },
+          ]},
+          { k: 'mistakes', items: [
             { bad: 'Practicing only one English variety', good: 'Pick one consistent register — IELTS accepts all standard varieties but punishes mixing' },
             { bad: 'Writing Task 2 essays with no position', good: 'Commit to an opinion defended with examples — a balanced non-answer scores lower' },
             { bad: 'Practicing speaking without the rubric', good: 'Record yourself against the four criteria — fluency, vocabulary, grammar, pronunciation' },
-            { bad: 'Reading for full comprehension', good: 'Skim for answers — 60 minutes for 40 questions does not allow slow reading' }
+            { bad: 'Reading for full comprehension', good: 'Skim for answers — 60 minutes for 40 questions does not allow slow reading' },
           ]},
         ],
       },
@@ -5843,13 +5742,6 @@ export const GUIDES = [
           { k: 'p', t: 'IELTS writing rewards structure under time — a simple position argued coherently outscores a complex one argued chaotically. Practice the skeleton until it is automatic, then fill it with your own ideas.' },
         ],
       },
-      {
-        h2: 'Where to begin',
-        blocks: [
-          { k: 'quote', t: 'The difference between a good score and a great one is usually review.' },
-          { k: 'p', t: 'Format first, patterns second, review always — the system does the rest, so manage the clock ruthlessly. The IELTS is beatable with a system.' },
-        ],
-      },
     ],
   },
 
@@ -5858,7 +5750,7 @@ export const GUIDES = [
     title: 'How to study for the <em>NCLEX</em>',
     seoTitle: 'How to Study for the NCLEX: Prep Strategy & Timing',
     description:
-      'Beat the NCLEX with a system: know the CAT format, practice the prioritization and safety patterns, review every question, and focus your prep on the high-yield content areas.',
+      'How to prepare for the NCLEX: learn the CAT format, practice prioritization and safety question patterns, review every rationale, and focus on the high-yield content areas.',
     kicker: 'Test Prep',
     datePublished: '2026-10-23',
     dateModified: '2026-10-23',
@@ -5866,11 +5758,11 @@ export const GUIDES = [
     keywords: ['how to study for the NCLEX', 'NCLEX prep', 'NCLEX practice questions', 'NCLEX study plan'],
     tools: ['flashcards', 'timer'],
     related: ['how-to-study-for-nursing-school', 'how-to-ace-multiple-choice-tests', 'how-to-use-practice-tests'],
-    lede: 'The NCLEX is the final boss of nursing school — a computerized adaptive test that decides whether you\'re safe to practice. But the NCLEX rewards the same approach as any big exam: know the format, practice the patterns, and review every question. The students who pass aren\'t the ones who study the most — they\'re the ones who study *smart*.',
+    lede: 'The NCLEX is the licensure exam every nursing student must pass — a computerized adaptive test (CAT) that adjusts question difficulty based on your answers. It\'s not a fixed-length test: you answer until the computer is confident it knows whether you\'re safe to practice. Most students finish in 85–150 questions over up to 5 hours. The exam doesn\'t test what you memorized in nursing school — it tests whether you can *think* like a nurse: prioritization, delegation, and safety.',
     takeaways: [
-      'Your first session should be a practice test — the misses map your study plan.',
-      'Prioritization, delegation, and safety questions dominate — practice those patterns.',
-      'Pharmacology and med-surg are the high-yield content areas.',
+      'Take a full NCLEX practice test first — the CAT format is unlike anything you\'ve seen, and the score report shows which content areas need work.',
+      'Prioritization, delegation, and safety questions dominate — practice those patterns specifically, not just content review.',
+      'Pharmacology and med-surg are the high-yield areas — they\'re the largest content categories and the ones most students under-prepare.'
     ],
     faq: [
       {
@@ -5888,25 +5780,18 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'Inside the exam',
+        h2: 'The CAT format: why it\'s different',
         blocks: [
-          { k: 'p', t: 'The NCLEX is a computerized adaptive test (CAT) — the questions get harder or easier based on your answers. It\'s not a fixed-length test; you answer until the computer is confident in your ability. The test covers all nursing content areas: management of care, safety, pharmacology, and more.' },
-          { k: 'p', t: 'Start with a full practice test — timed, honest, no notes. The score breakdown tells you where to focus — a student who struggles with pharmacology should spend most of their time on medications.' },
-          { k: 'tool', tool: 'timer', t: 'Timer replicates the NCLEX\'s adaptive pressure — practice sections at real speed until pacing becomes automatic.' },
-        ],
-      },
-      {
-        h2: 'The NCLEX study loop',
-        blocks: [
-          { k: 'p', t: 'NCLEX prep works best as a cycle:' },
-          { k: 'steps', items: [
-            'A timed section, exam pace, real pressure.',
-            'Review every question — right and wrong — with rationales.',
-            'Identify the content areas you miss most.',
-            'Drill those areas with focused practice.',
-            'Second timed run — the score change is the feedback.',
+          { k: 'p', t: 'The NCLEX is a computerized adaptive test — the questions get harder or easier based on your answers. You answer until the computer is confident it knows whether you pass or fail; the minimum is 75 questions and the maximum is 145. You won\'t know the total until the test ends, which makes pacing unpredictable.' },
+          { k: 'p', t: 'The CAT format means there\'s no "finishing early" — the test ends when the computer decides, not when you run out of questions. This also means every question matters: a string of easy questions means the computer thinks you\'re doing well and will start giving you harder ones. The strategy is to answer every question thoughtfully, not to rush.' },
+          { k: 'table', head: ['Feature', 'What it means for you'], rows: [
+            ['Adaptive difficulty', 'Questions get harder if you\'re doing well, easier if you\'re struggling'],
+            ['Variable length', '75–145 questions; you won\'t know the total until the end'],
+            ['No penalty for guessing', 'A random guess is worth the same as a skip: zero — always answer'],
+            ['One question at a time', 'You can\'t go back and review — each answer is final'],
           ]},
-          { k: 'p', t: 'This is the payoff section: the test found the gaps, now you fill them.' },
+          { k: 'p', t: 'Take a full NCLEX practice test before you study anything — the CAT format is unlike anything you\'ve seen in nursing school, and the practice test shows you which content areas need work. The score report breaks down your performance by category; a student who struggles with pharmacology should spend disproportionate time on medications.' },
+          { k: 'tool', tool: 'timer', t: 'Timer replicates the NCLEX\'s pacing pressure — practice sections at real speed until you can answer a prioritization question in under 90 seconds.' },
         ],
       },
       {
@@ -5954,21 +5839,20 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'What separates a pass from a fail',
+        h2: 'A realistic prep plan',
         blocks: [
-                    { k: 'mistakes', items: [
+          { k: 'deflist', items: [
+            { t: 'Weeks 1–2', d: 'Diagnostic practice test, then content review where the report shows gaps — most students need Pharmacology and Med-Surg most.' },
+            { t: 'Weeks 3–6', d: 'Daily practice questions (50–100/day) focused on your weak areas + pharmacology review. The question types (prioritization, delegation, safety) get dedicated practice.' },
+            { t: 'Weeks 7–10', d: 'Timed CAT-style practice tests every 1–2 weeks. Review every miss with rationales.' },
+            { t: 'Final weeks', d: 'Light review of your error log, one final practice test, then rest. Sleep and nutrition matter — the test is up to 5 hours.' },
+          ]},
+          { k: 'mistakes', items: [
             { bad: 'Choosing answers from personal experience', good: 'Answer from safe practice — NCLEX tests protocol, not what you have seen' },
             { bad: 'Skipping prioritization questions', good: 'Drill ABCs, Maslow, acute-vs-chronic — they are the exam\'s backbone' },
             { bad: 'Memorizing drug names alone', good: 'Learn classification, antidotes, and teaching points — names without use are noise' },
-            { bad: 'Practicing only in groups', good: 'Do solo CAT-style practice — groups build confidence, not accuracy' }
+            { bad: 'Practicing only in groups', good: 'Do solo CAT-style practice — groups build confidence, not accuracy' },
           ]},
-        ],
-      },
-      {
-        h2: 'The synthesis',
-        blocks: [
-          { k: 'quote', t: 'Practice does not make perfect. Practiced review makes prepared.' },
-          { k: 'p', t: 'The exam rewards a system: learn the format, drill the patterns, autopsy every mistake, manage the clock ruthlessly. The NCLEX is beatable with a system.' },
         ],
       },
     ],
@@ -5979,7 +5863,7 @@ export const GUIDES = [
     title: 'How to learn <em>GRE vocabulary</em>',
     seoTitle: 'How to Learn GRE Vocabulary: Context, Not Lists',
     description:
-      'Beat the GRE vocabulary with context-based learning: focus on the 300-500 words that actually appear, practice daily, and review every question — not generic word lists.',
+      'How to build GRE vocabulary that actually sticks: learn words in context sentences, focus on the 300–500 words that appear most, and drill daily with spaced repetition.',
     kicker: 'Test Prep',
     datePublished: '2026-10-24',
     dateModified: '2026-10-25',
@@ -5987,11 +5871,11 @@ export const GUIDES = [
     keywords: ['GRE vocabulary', 'how to learn GRE words', 'GRE verbal prep', 'GRE vocab list'],
     tools: ['flashcards', 'ink'],
     related: ['how-to-study-for-the-gre', 'how-to-study-for-the-sat', 'how-to-learn-a-language'],
-    lede: 'GRE vocabulary is the highest-leverage skill on the test — the Verbal section is half the exam, and half of Verbal is vocabulary-in-context. But most students waste time memorizing word lists that never stick. The GRE rewards a different approach: learn words in context, not isolation, and focus on the words that actually appear.',
+    lede: 'GRE vocabulary is the highest-leverage skill on the test — Verbal is half the exam, and Text Completion plus Sentence Equivalence are pure vocabulary-in-context questions. The catch: most students waste months memorizing word lists that never stick. The GRE rewards a different approach: learn words in context sentences, focus on the few hundred words that actually appear, and drill daily with spaced repetition.',
     takeaways: [
-      'Take a practice test first — the vocabulary questions you miss tell you which words to learn.',
-      'Learn words in context, not isolation — flashcards with sentences, not dictionary definitions.',
-      'Focus on the 300-500 words that actually appear, not the 3,000 that might.',
+      'Take a GRE practice test first — the vocabulary questions you miss tell you which words to learn, not a generic 3,000-word list.',
+      'Learn words in context, not isolation — a flashcard with "ephemeral — lasting a very short time — The beauty of cherry blossoms is ephemeral" teaches the word better than a dictionary entry.',
+      'Consistency beats intensity — 15–20 flashcards a day for 8 weeks teaches more than 200 crammed on a weekend.'
     ],
     faq: [
       {
@@ -6009,7 +5893,7 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'Know the vocabulary game before you study it',
+        h2: 'How GRE vocabulary is actually tested',
         blocks: [
           { k: 'p', t: 'The GRE tests vocabulary in context — Text Completion and Sentence Equivalence — not in isolation. You\'re not asked to define "ephemeral"; you\'re asked to choose the word that fits a blank in a sentence. This means you need to know words *and* how they\'re used, not just their dictionary definitions.' },
           { k: 'p', t: 'Take a practice test first. The vocabulary questions you miss tell you exactly which words to learn — you don\'t need to memorize 3,000 words; you need to learn the 300-500 that actually appear.' },
@@ -6019,20 +5903,6 @@ export const GUIDES = [
             { v: '15-20', l: 'Flashcards per day for consistent progress' },
             { v: '6-12', l: 'Weeks of daily practice for real improvement' },
           ]},
-        ],
-      },
-      {
-        h2: 'The vocabulary study loop',
-        blocks: [
-          { k: 'p', t: 'GRE vocabulary prep works best as a cycle:' },
-          { k: 'steps', items: [
-            'Take a timed practice section.',
-            'Review every vocabulary question — right and wrong.',
-            'Identify the words you missed.',
-            'Drill those words with flashcards and context sentences.',
-            'Take another practice section to measure progress.',
-          ]},
-          { k: 'keypoint', t: 'The measurement is free; the learning is in the review.' },
         ],
       },
       {
@@ -6086,13 +5956,6 @@ export const GUIDES = [
           ]},
         ],
       },
-      {
-        h2: 'If nothing else',
-        blocks: [
-          { k: 'quote', t: 'Vocabulary isn\'t about memorizing words — it\'s about recognizing them in context.' },
-          { k: 'p', t: 'Learn words in context, focus on the words that matter, practice daily, and review every question. The GRE vocabulary is beatable with a system.' },
-        ],
-      },
     ],
   },
 
@@ -6101,7 +5964,7 @@ export const GUIDES = [
     title: 'How to study <em>physics</em>',
     seoTitle: 'How to Study Physics: Concepts, Problems & Understanding',
     description:
-      'Beat physics by understanding the principles, not just memorizing formulas: practice problems, explain concepts in your own words, and check your units — the grade is a measure of understanding.',
+      'How to actually learn physics: diagnose your weak topics first, practice problems with a method instead of guessing, and balance calculation reps with conceptual understanding.',
     kicker: 'Subject Guides',
     datePublished: '2026-10-26',
     dateModified: '2026-10-28',
@@ -6109,11 +5972,11 @@ export const GUIDES = [
     keywords: ['how to study physics', 'physics study tips', 'physics problems', 'physics concepts'],
     tools: ['proof', 'margin'],
     related: ['how-to-study-math', 'how-to-study-engineering', 'how-to-study-science'],
-    lede: 'Physics is the subject that separates "I can solve problems" from "I understand the world." But most students treat it like math with extra steps — they memorize formulas and plug in numbers. Physics rewards a different approach: understand the *why* behind the formula, and practice explaining concepts in your own words.',
+    lede: 'Physics is the subject that separates "I can solve problems" from "I understand the world." Most students treat it like math with extra steps — memorize the formula, plug in the numbers, hope for the best. That works until the exam asks a question you\'ve never seen, which it will. Physics rewards a different approach: understand *why* the formula works, and practice explaining concepts in your own words until the gaps show up.',
     takeaways: [
-      'Take a diagnostic first — the problems you can\'t solve tell you which concepts to review.',
-      'Understand the principles, not just the formulas — explain concepts in your own words.',
-      'Balance problems and concepts — 60% practice, 40% understanding.',
+      'Take a diagnostic first — the problems you can\'t solve tell you exactly which concepts to review.',
+      'Understand the principles, not just the formulas — if you can explain F=ma in your own words, you understand it; if you can only plug in numbers, you don\'t.',
+      'Balance problems and concepts — roughly 60% practice for fluency, 40% concept work for understanding. You need both.'
     ],
     faq: [
       {
@@ -6131,7 +5994,7 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'What physics actually tests',
+        h2: 'The math-and-models half of physics',
         blocks: [
           { k: 'p', t: 'Physics is built on a few core principles — Newton\'s laws, conservation of energy, conservation of momentum, and electromagnetism. Everything else is application. If you understand the principles, the problems solve themselves; if you don\'t, you\'re just memorizing patterns.' },
           { k: 'table', head: ['Topic', 'Key Concepts', 'Problem Types'], rows: [
@@ -6146,9 +6009,9 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The physics study loop',
+        h2: 'How a physics session actually goes',
         blocks: [
-          { k: 'p', t: 'Physics prep works best as a cycle:' },
+          { k: 'p', t: 'A productive physics session runs like this:' },
           { k: 'steps', items: [
             'Review the concept — read the textbook or watch a lecture.',
             'Work through example problems — understand *why* each step works.',
@@ -6222,7 +6085,7 @@ export const GUIDES = [
     title: 'How to study <em>chemistry</em>',
     seoTitle: 'How to Study Chemistry: Concepts, Problems & Balance',
     description:
-      'Beat chemistry by understanding the core ideas, not just memorizing formulas: practice the problem types, explain concepts in your own words, and balance problems with concepts.',
+      'How to study chemistry effectively: learn the core ideas (stoichiometry, bonding, equilibrium), practice the problem types, and explain concepts in your own words.',
     kicker: 'Subject Guides',
     datePublished: '2026-10-27',
     dateModified: '2026-10-28',
@@ -6252,7 +6115,7 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'Inside chemistry',
+        h2: 'The core ideas everything hangs on',
         blocks: [
           { k: 'p', t: 'Chemistry is built on a few core ideas — atomic structure, bonding, stoichiometry, and equilibrium. Everything else is application. If you understand the core ideas, the problems solve themselves; if you don\'t, you\'re just memorizing patterns.' },
           { k: 'table', head: ['Topic', 'Key Concepts', 'Problem Types'], rows: [
@@ -6267,9 +6130,9 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The chemistry study loop',
+        h2: 'Chemistry: the session that sticks',
         blocks: [
-          { k: 'p', t: 'Chemistry prep works best as a cycle:' },
+          { k: 'p', t: 'A chemistry session that builds understanding looks like this:' },
           { k: 'steps', items: [
             'Go back over the concept in the text or a lecture — fill the gap before the problems.',
             'Work the examples slowly — the *why* behind each step is the point.',
@@ -6343,7 +6206,7 @@ export const GUIDES = [
     title: 'How to study <em>biology</em>',
     seoTitle: 'How to Study Biology: Systems, Not Just Facts',
     description:
-      'Beat biology by understanding the systems — cells, genetics, evolution, physiology, ecology — then memorizing the details that attach. Systems first, facts second.',
+      'How to study biology effectively: understand the systems — cells, genetics, evolution, physiology, ecology — then memorize the details that attach. Systems first, facts second.',
     kicker: 'Subject Guides',
     datePublished: '2026-10-29',
     dateModified: '2026-10-30',
@@ -6373,7 +6236,7 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'biology, decoded',
+        h2: 'The systems everything hangs on',
         blocks: [
           { k: 'p', t: 'Biology is built on a few core systems — cells, genetics, evolution, physiology, and ecology. Everything else is application. If you understand the systems, the details make sense; if you don\'t, you\'re just memorizing disconnected facts.' },
           { k: 'table', head: ['System', 'Key Concepts', 'Details to Memorize'], rows: [
@@ -6388,9 +6251,9 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The biology study loop',
+        h2: 'Biology: studying systems, not facts',
         blocks: [
-          { k: 'p', t: 'Biology prep works best as a cycle:' },
+          { k: 'p', t: 'A biology session that sticks looks like this:' },
           { k: 'steps', items: [
             'Review the system — read the textbook or watch a lecture.',
             'Study worked examples until you can predict each step before it appears.',
@@ -6464,7 +6327,7 @@ export const GUIDES = [
     title: 'How to study for the <em>MCAT CARS</em>',
     seoTitle: 'How to Study for MCAT CARS: Reading, Not Memorizing',
     description:
-      'Beat MCAT CARS with argument analysis: read actively, identify the main idea and evidence, practice at real speed, and review every question — it\'s about how well you read, not what you know.',
+      'How to study for MCAT CARS: practice argument analysis — read actively, identify main ideas and evidence, work at real speed, and review every question. It\'s about how well you read, not what you know.',
     kicker: 'Test Prep',
     datePublished: '2026-10-30',
     dateModified: '2026-10-30',
@@ -6494,7 +6357,7 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'Know CARS before you study it',
+        h2: 'The section that decides the MCAT',
         blocks: [
           { k: 'p', t: 'CARS is 90 minutes, 53 questions, 9 passages — humanities and social sciences topics written at a college level. The questions test whether you can identify the main idea, the supporting evidence, the author\'s assumptions, and the logical structure. It\'s not about what you know; it\'s about how well you read.' },
           { k: 'p', t: 'Take a practice section first. The questions you miss tell you exactly which skills to drill — main idea, inference, author\'s tone, or structural analysis. You don\'t need to practice everything; you need to shore up the weak spots.' },
@@ -6502,9 +6365,9 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The CARS study loop',
+        h2: 'The CARS rep',
         blocks: [
-          { k: 'p', t: 'CARS prep works best as a cycle:' },
+          { k: 'p', t: 'A CARS practice block looks like this:' },
           { k: 'steps', items: [
             'Read a passage slowly — identify the main argument.',
             'Answer the questions without looking back — test your comprehension.',
@@ -6542,7 +6405,7 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'Beat the clock',
+        h2: 'Pacing the 90 minutes',
         blocks: [
           { k: 'p', t: 'CARS is 90 minutes for 9 passages — about 10 minutes per passage. The strategy: spend 3-4 minutes reading, 6-7 minutes answering questions. Don\'t spend more than 12 minutes on any single passage.' },
           { k: 'p', t: 'For difficult passages, don\'t panic — move on and come back if you have time. The CAT doesn\'t penalize guessing, so answer every question.' },
@@ -6588,7 +6451,7 @@ export const GUIDES = [
     title: 'How to study <em>statistics</em>',
     seoTitle: 'How to Study Statistics: Concepts, Calculations & Meaning',
     description:
-      'Beat statistics by understanding the core ideas, not just memorizing formulas: practice the problem types, explain concepts in your own words, and balance calculations with interpretation.',
+      'How to study statistics effectively: understand the core ideas, practice the problem types, explain concepts in your own words, and balance calculations with interpretation.',
     kicker: 'Subject Guides',
     datePublished: '2026-11-01',
     dateModified: '2026-11-02',
@@ -6618,7 +6481,7 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'What statistics actually tests',
+        h2: 'The calculations-and-interpretation balance',
         blocks: [
           { k: 'p', t: 'Statistics is built on a few core ideas — descriptive statistics, probability, hypothesis testing, and regression. Everything else is application. If you understand the core ideas, the problems solve themselves; if you don\'t, you\'re just memorizing formulas.' },
           { k: 'table', head: ['Topic', 'Key Concepts', 'Problem Types'], rows: [
@@ -6633,9 +6496,9 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The statistics study loop',
+        h2: 'The statistics rep',
         blocks: [
-          { k: 'p', t: 'Statistics prep works best as a cycle:' },
+          { k: 'p', t: 'A statistics study block looks like this:' },
           { k: 'steps', items: [
             'Revisit the concept until it is solid — problems expose what review hides.',
             'Trace example solutions step by step — understand the reasoning, not just the answer.',
@@ -6709,7 +6572,7 @@ export const GUIDES = [
     title: 'How to study for the <em>ACC</em>',
     seoTitle: 'How to Study for the ACC: Accounting Certification Prep',
     description:
-      'Beat the ACC with understanding, not memorization: learn the standards, practice the problem types, explain concepts in your own words, and focus on the high-yield content areas.',
+      'How to study for the ACC: learn the accounting standards, practice the problem types, explain concepts in your own words, and focus on the high-yield content areas.',
     kicker: 'Test Prep',
     datePublished: '2026-11-03',
     dateModified: '2026-11-05',
@@ -6739,7 +6602,7 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'Inside the ACC',
+        h2: 'The format, honestly assessed',
         blocks: [
           { k: 'p', t: 'The ACC is a professional certification exam — it covers financial accounting, managerial accounting, and auditing. The questions are practical: journal entries, financial statements, cost calculations, and audit procedures. It\'s not a trivia test; it\'s a skills test.' },
           { k: 'table', head: ['Area', 'Topics', 'Question Types'], rows: [
@@ -6753,9 +6616,9 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The ACC study loop',
+        h2: 'The accounting rep',
         blocks: [
-          { k: 'p', t: 'ACC prep works best as a cycle:' },
+          { k: 'p', t: 'An ACC study session looks like this:' },
           { k: 'steps', items: [
             'Review the standard or concept — read the text or watch a lecture.',
             'Learn from worked examples: follow each step and ask why it is there.',
@@ -6832,7 +6695,7 @@ export const GUIDES = [
     title: 'How to study for the <em>CPA</em>',
     seoTitle: 'How to Study for the CPA: Four Sections, One Strategy',
     description:
-      'Beat the CPA with understanding, not memorization: learn the standards, practice the question types, explain concepts in your own words, and conquer all four sections.',
+      'How to study for the CPA: learn the standards, practice the question types, explain concepts in your own words, and conquer all four sections.',
     kicker: 'Test Prep',
     datePublished: '2026-11-04',
     dateModified: '2026-11-05',
@@ -6862,7 +6725,7 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'the CPA, decoded',
+        h2: 'The four sections, honestly assessed',
         blocks: [
           { k: 'p', t: 'The CPA exam has four sections: Auditing and Attestation (AUD), Business Environment and Concepts (BEC), Financial Accounting and Reporting (FAR), and Regulation (REG). Each section is 4 hours, and you can take them in any order, spread over 18 months. The questions are practical: journal entries, financial statements, audit procedures, and tax calculations.' },
           { k: 'table', head: ['Section', 'Topics', 'Question Types'], rows: [
@@ -6876,9 +6739,9 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The CPA study loop',
+        h2: 'The CPA study session',
         blocks: [
-          { k: 'p', t: 'CPA prep works best as a cycle:' },
+          { k: 'p', t: 'A CPA prep block looks like this:' },
           { k: 'steps', items: [
             'Go back over the standard or concept in the text.',
             'Trace worked examples until the reasoning is yours.',
@@ -7080,7 +6943,7 @@ export const GUIDES = [
     title: 'How to study for the <em>CLEP</em>',
     seoTitle: 'How to Study for the CLEP: Credit-by-Exam Prep Guide',
     description:
-      'Beat the CLEP with a system: know the format, practice the patterns, review every question, and focus on the high-yield topics for your specific exam — the shortcut to college credit.',
+      'How to study for the CLEP: know the exam format, practice the question types, review every answer, and focus on the high-yield topics for your specific exam — a shortcut to college credit.',
     kicker: 'Test Prep',
     datePublished: '2026-11-07',
     dateModified: '2026-11-07',
@@ -7110,7 +6973,7 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'Know the CLEP before you study it',
+        h2: 'The credit-for-exam game',
         blocks: [
           { k: 'p', t: 'The CLEP has 34 exams covering college subjects — English, math, science, history, and more. Each exam is 90 minutes, mostly multiple choice, and scores on a 20-80 scale. A score of 50 is equivalent to a "C" grade — enough to earn credit at most colleges.' },
           { k: 'table', head: ['Subject', 'Exam', 'Content Focus'], rows: [
@@ -7124,9 +6987,9 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The CLEP study loop',
+        h2: 'The CLEP practice cycle',
         blocks: [
-          { k: 'p', t: 'CLEP prep works best as a cycle:' },
+          { k: 'p', t: 'CLEP prep runs on a simple loop:' },
           { k: 'steps', items: [
             'Take a timed practice test — the full 90 minutes.',
             'Review every question — right and wrong — with the answer explanations.',
@@ -7210,7 +7073,7 @@ export const GUIDES = [
     title: 'How to study <em>anatomy</em>',
     seoTitle: 'How to Study Anatomy: Systems, Not Just Structures',
     description:
-      'Beat anatomy by understanding the systems — skeletal, muscular, nervous, cardiovascular — then drawing the structures and memorizing the details that attach. Visualization beats memorization.',
+      'How to study anatomy effectively: understand the systems — skeletal, muscular, nervous, cardiovascular — then draw the structures and memorize the details that attach. Visualization beats memorization.',
     kicker: 'Subject Guides',
     datePublished: '2026-11-09',
     dateModified: '2026-11-10',
@@ -7240,7 +7103,7 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'What anatomy actually tests',
+        h2: 'Why anatomy punishes pure memorization',
         blocks: [
           { k: 'p', t: 'Anatomy is organized into systems — skeletal, muscular, nervous, cardiovascular, respiratory, digestive, urinary, reproductive, and integumentary. Each system has structures, functions, and relationships. If you understand the systems, the details make sense; if you don\'t, you\'re just memorizing disconnected facts.' },
           { k: 'table', head: ['System', 'Key Structures', 'Functions'], rows: [
@@ -7255,9 +7118,9 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The anatomy study loop',
+        h2: 'The anatomy session',
         blocks: [
-          { k: 'p', t: 'Anatomy prep works best as a cycle:' },
+          { k: 'p', t: 'An anatomy study session looks like this:' },
           { k: 'steps', items: [
             'Re-read the system in your notes or text.',
             'Draw the structures — visualize the anatomy, don\'t just read about it.',
@@ -7331,7 +7194,7 @@ export const GUIDES = [
     title: 'How to study for the <em>CFA</em>',
     seoTitle: 'How to Study for the CFA: Three Levels, One Strategy',
     description:
-      'Beat the CFA with understanding, not memorization: learn the concepts, practice the question types, explain the ideas, and conquer all three levels — the hardest test in finance.',
+      'How to study for the CFA: learn the concepts across all three levels, practice the question types, explain the ideas in your own words — the hardest test in finance rewards understanding over memorization.',
     kicker: 'Test Prep',
     datePublished: '2026-11-10',
     dateModified: '2026-11-12',
@@ -7361,7 +7224,7 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'Inside the CFA',
+        h2: 'Three levels, one brutal format',
         blocks: [
           { k: 'p', t: 'The CFA has three levels — Level I, Level II, and Level III. Each level is a separate exam, taken in order, with Level I offered in February, May, August, and November. Each exam is 4.5 hours, covers 10 topic areas, and uses multiple choice and constructed response questions. A pass rate of ~40% means preparation matters.' },
           { k: 'table', head: ['Level', 'Format', 'Focus'], rows: [
@@ -7374,9 +7237,9 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The CFA study loop',
+        h2: 'The CFA study session',
         blocks: [
-          { k: 'p', t: 'CFA prep works best as a cycle:' },
+          { k: 'p', t: 'A CFA prep block looks like this:' },
           { k: 'steps', items: [
             'Review the concept — read the curriculum or watch a lecture.',
             'Take the examples slowly; the reasoning is the lesson.',
@@ -7454,7 +7317,7 @@ export const GUIDES = [
     title: 'How to study for the <em>PMP</em>',
     seoTitle: 'How to Study for the PMP: Project Management Cert Prep',
     description:
-      'Beat the PMP with understanding, not memorization: learn the processes, practice the situational questions, explain concepts in your own words, and conquer all three domains.',
+      'How to study for the PMP: learn the project management processes, practice the situational questions, explain concepts in your own words, and cover all three domains.',
     kicker: 'Test Prep',
     datePublished: '2026-11-12',
     dateModified: '2026-11-13',
@@ -7484,7 +7347,7 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'the PMP, decoded',
+        h2: 'What the PMP actually asks',
         blocks: [
           { k: 'p', t: 'The PMP exam is 180 questions, 4 hours, based on the PMBOK Guide and Agile practices. It covers three domains: People (42%), Process (50%), and Business Environment (8%). The questions are situational — you\'re given a scenario and asked what to do next.' },
           { k: 'table', head: ['Domain', 'Weight', 'Focus'], rows: [
@@ -7497,9 +7360,9 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The PMP study loop',
+        h2: 'The PMP study session',
         blocks: [
-          { k: 'p', t: 'PMP prep works best as a cycle:' },
+          { k: 'p', t: 'A PMP prep block looks like this:' },
           { k: 'steps', items: [
             'Review the process or concept — read the PMBOK or watch a lecture.',
             'Work through example questions — understand *why* each answer is correct.',
@@ -7576,7 +7439,7 @@ export const GUIDES = [
     title: 'How to study for the <em>USMLE</em>',
     seoTitle: 'How to Study for the USMLE: Step 1, 2 CK and 3 Strategy',
     description:
-      'Beat the USMLE with a system: know the three steps, learn the content, drill questions daily, review every rationale, and track NBME scores — the loop that passes Step 1.',
+      'How to study for the USMLE: know the three steps, learn the content systematically, drill questions daily, review every rationale, and track your NBME scores.',
     kicker: 'Test Prep',
     datePublished: '2026-11-13',
     dateModified: '2026-11-14',
@@ -7606,7 +7469,7 @@ export const GUIDES = [
     ],
     sections: [
       {
-        h2: 'Know the USMLE before you study it',
+        h2: 'Three exams, three different games',
         blocks: [
           { k: 'p', t: 'The USMLE is three separate exams, and confusing them is the first mistake. Step 1 tests basic science — pharmacology, biochemistry, pathology and friends. Step 2 CK tests clinical knowledge — diagnosis and management. Step 3 tests clinical management across two days. Each demands a different preparation.' },
           { k: 'table', head: ['Step', 'What it tests', 'Format', 'Prep focus'], rows: [
@@ -7619,9 +7482,9 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The USMLE study loop',
+        h2: 'A week of Step 1 prep that works',
         blocks: [
-          { k: 'p', t: 'Step 1 prep works best as a cycle of content, questions, and review:' },
+          { k: 'p', t: 'A week of Step 1 prep that actually works:' },
           { k: 'steps', items: [
             'Learn the core content — First Aid chapters, Pathoma videos, your school\'s lectures.',
             'Do UWorld questions in blocks — ten to twenty per sitting, subjects grouped.',
@@ -7732,7 +7595,7 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The CS study loop',
+        h2: 'A week of CS that works',
         blocks: [
           { k: 'p', t: 'A week of CS study that actually works:' },
           { k: 'steps', items: [
@@ -7841,7 +7704,7 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The law school study loop',
+        h2: 'A week of law school that works',
         blocks: [
           { k: 'p', t: 'A week of law school study that actually works:' },
           { k: 'steps', items: [
@@ -7951,7 +7814,7 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The med school study loop',
+        h2: 'A week of med school that works',
         blocks: [
           { k: 'p', t: 'A week of med school study that actually works:' },
           { k: 'steps', items: [
@@ -8056,7 +7919,7 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The business study loop',
+        h2: 'A week of business that works',
         blocks: [
           { k: 'p', t: 'A week of business study that actually works:' },
           { k: 'steps', items: [
@@ -8176,7 +8039,7 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The communications study loop',
+        h2: 'A week of communications that works',
         blocks: [
           { k: 'p', t: 'A week of communications study that actually works:' },
           { k: 'steps', items: [
@@ -8228,10 +8091,10 @@ export const GUIDES = [
         blocks: [
                     { k: 'mistakes', items: [
             { bad: 'Summarizing instead of analyzing', good: 'Explain why the message works — description is not analysis' },
-            { bad: 'Treating theory as trivia', good: 'Apply every framework to a fresh example — an unapplied theory is unknown' },
+            { bad: 'Memorizing theorists without their arguments', good: 'Learn each framework by what it predicts, not who said it — agenda-setting is a claim, not a name' },
             { bad: 'Using only textbook examples', good: 'Analyze the ads you actually see — the real world is the better casebook' },
             { bad: 'Writing essays without a thesis', good: 'Argue a claim about how a message works — a summary is not an essay' },
-            { bad: 'Waiting until exam week to analyze', good: 'Analyze weekly — the skill compounds across the semester' }
+            { bad: 'Practicing analysis only before exams', good: 'Analyze the messages you consume all week — one real ad a day beats a cram session' }
           ]},
         ],
       },
@@ -8288,7 +8151,7 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The sociology study loop',
+        h2: 'A week of sociology that works',
         blocks: [
           { k: 'p', t: 'A week of sociology study that actually works:' },
           { k: 'steps', items: [
@@ -8342,11 +8205,11 @@ export const GUIDES = [
         h2: 'The mistakes that cost sociology students points',
         blocks: [
                     { k: 'mistakes', items: [
-            { bad: 'Treating theory as trivia', good: 'Apply every theory to a new example — an unapplied theory is unknown' },
-            { bad: 'Describing instead of analyzing', good: 'Argue a claim about why something happens — summaries score low' },
-            { bad: 'Ignoring the evidence', good: 'Back every claim with data or examples — sociology is empirical' },
+            { bad: 'Memorizing theorist names and dates', good: 'Each theory makes predictions — test functionalism or conflict theory against a real trend you noticed' },
+            { bad: 'Describing a social pattern instead of explaining it', good: 'Argue why something happens — "inequality exists" is a description, not an analysis' },
+            { bad: 'Making claims without data', good: 'Back every claim with data or examples — sociology is empirical' },
             { bad: 'Dropping the intersectional lens', good: 'Race, class, gender, and sexuality intersect — analysis that ignores them is incomplete' },
-            { bad: 'Waiting until exam week for theory', good: 'Apply theory weekly — a semester of practice beats a week of cramming' }
+            { bad: 'Applying theory only in exam essays', good: 'Run one theory against the news every week — the habit of seeing structure in ordinary life is the actual course' }
           ]},
         ],
       },
@@ -8411,7 +8274,7 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The political science study loop',
+        h2: 'A week of political science that works',
         blocks: [
           { k: 'p', t: 'A week of political science study that actually works:' },
           { k: 'steps', items: [
@@ -8466,11 +8329,11 @@ export const GUIDES = [
         h2: 'The mistakes that cost political science students points',
         blocks: [
                     { k: 'mistakes', items: [
-            { bad: 'Treating theory as trivia', good: 'Apply every approach to a new case — an unapplied framework is unknown' },
-            { bad: 'Describing instead of analyzing', good: 'Argue a claim about why something happens — description is not analysis' },
-            { bad: 'Ignoring the evidence', good: 'Support claims with data or institutional analysis — the discipline is empirical' },
+            { bad: 'Learning approaches as labels, not tools', good: 'Each approach answers a different question — pick the lens that fits the case, not the one you like' },
+            { bad: 'Narrating events instead of analyzing them', good: 'Argue which approach explains the outcome and why rivals fail — description is not analysis' },
+            { bad: 'Asserting without institutional evidence', good: 'Support claims with data or institutional analysis — the discipline is empirical' },
             { bad: 'Forgetting institutional context', good: 'Ask what rules and history shape the outcome — institutions are the missing variable' },
-            { bad: 'Waiting until exam week for theory', good: 'Apply approaches weekly — think in semesters, not weeks' }
+            { bad: 'Applying approaches only on exams', good: 'Pick one current event a week and run two approaches on it — the comparison is where the skill lives' }
           ]},
         ],
       },
@@ -8535,7 +8398,7 @@ export const GUIDES = [
         ],
       },
       {
-        h2: 'The education study loop',
+        h2: 'A week of education that works',
         blocks: [
           { k: 'p', t: 'A week of education study that actually works:' },
           { k: 'steps', items: [
@@ -8590,11 +8453,11 @@ export const GUIDES = [
         h2: 'The mistakes that cost education students points',
         blocks: [
                     { k: 'mistakes', items: [
-            { bad: 'Treating theory as trivia', good: 'Apply every framework to a real classroom moment — an unapplied theory is unknown' },
-            { bad: 'Describing instead of analyzing', good: 'Argue a claim about why something worked — lesson summaries are not analysis' },
+            { bad: 'Memorizing theorists without their arguments', good: 'Each framework predicts different things — test constructivism or behaviorism against a lesson you actually observed' },
+            { bad: 'Summarizing a lesson instead of theorizing it', good: 'Argue why something worked or failed — "the class was engaging" is a summary, not an analysis' },
             { bad: 'Ignoring developmental context', good: 'Match the analysis to age and stage — development is the mechanism' },
             { bad: 'Forgetting differentiation', good: 'Ask how the lesson reaches every learner — a single-learner analysis is incomplete' },
-            { bad: 'Waiting until exam week for reflection', good: 'Reflect weekly — a semester of analysis beats a week of cramming' }
+            { bad: 'Reflecting only before exams', good: 'Write one short reflection per field observation — a semester of analysis beats a week of cramming' }
           ]},
         ],
       },
@@ -8666,7 +8529,7 @@ export const GUIDES = [
           ]
         },
         {
-          h2: 'The anthropology study loop',
+          h2: 'A week of anthropology that works',
           blocks: [
             {
               k: 'steps',

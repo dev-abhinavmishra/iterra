@@ -1,5 +1,6 @@
 import path from 'path';
 import fs from 'fs';
+import { pathToFileURL } from 'url';
 import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -67,6 +68,27 @@ function devApiPlugin(): Plugin {
     };
 }
 
+/* The production SEO pass emits static resource pages; render those same
+   pages during Vite development so their links do not fall through to the SPA. */
+function devMarketingPages(): Plugin {
+    return {
+        name: 'dev-marketing-pages',
+        apply: 'serve',
+        async configureServer(server) {
+            const seo = await import(/* @vite-ignore */ pathToFileURL(path.resolve(__dirname, '../scripts/seo-pages.mjs')).href);
+            server.middlewares.use((req, res, next) => {
+                if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+                const pathname = new URL(req.url || '/', 'http://localhost').pathname;
+                const result = seo.resolveSeoRequest(pathname);
+                if (!result) return next();
+                res.statusCode = result.status;
+                res.setHeader('Content-Type', result.type);
+                res.end(req.method === 'HEAD' ? undefined : result.body);
+            });
+        },
+    };
+}
+
 export default defineConfig(({ mode }) => {
     /* env can live at the repo root (.env for the whole terrain) or in
        shell/ — root wins so one file configures apps AND api handlers. */
@@ -85,7 +107,7 @@ export default defineConfig(({ mode }) => {
     }
 
     return {
-        plugins: [react(), tailwindcss(), devApiPlugin()],
+        plugins: [react(), tailwindcss(), devApiPlugin(), devMarketingPages()],
         build: {
             // The release build uses this source-keyed graph to generate the
             // service-worker's core/tool/feature precache policy. Keep hashed
