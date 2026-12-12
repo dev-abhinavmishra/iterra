@@ -308,18 +308,18 @@ const LibraryView: React.FC<LibraryViewProps> = ({
 
     return (
         <main
-            className="flex-1 flex flex-col min-w-0 relative overflow-hidden bg-paper"
+            className="flex-1 flex flex-col min-w-0 relative overflow-y-auto md:overflow-hidden bg-paper"
             onDragEnter={onDragEnter}
             onDragOver={onDragOver}
             onDragLeave={onDragLeave}
             onDrop={onDrop}
         >
-            <header className="shrink-0 h-14 border-b border-line flex items-baseline px-5 md:px-8 pt-4 gap-3">
+            <header className="shrink-0 min-h-14 border-b border-line flex flex-wrap items-center px-4 md:px-8 py-2 gap-x-3 gap-y-1">
                 <h1 key={pageTitle} className="font-serif text-[20px] text-ink leading-none ink-write ink-underline">{pageTitle}</h1>
                 <span className="font-mono text-[11px] text-ink-3">
                     {visibleNotes.length} {visibleNotes.length === 1 ? 'material' : 'materials'}
                 </span>
-                <nav className="ml-auto flex items-center gap-1" aria-label="Library views">
+                <nav className="sm:ml-auto flex items-center gap-1" aria-label="Library views">
                     {([
                         { view: View.LIBRARY, label: 'All' },
                         { view: View.BOOKMARKS, label: 'Pinned' },
@@ -353,7 +353,7 @@ const LibraryView: React.FC<LibraryViewProps> = ({
                 />
             </div>
 
-            <div className="flex-1 overflow-y-auto custom-scrollbar page-lines pl-5 pr-5 md:pr-8 lg:pl-[76px] py-6">
+            <div className="shrink-0 md:flex-1 md:overflow-y-auto custom-scrollbar page-lines pl-5 pr-5 md:pr-8 lg:pl-[76px] py-6">
                 {visibleNotes.length === 0 ? (
                     emptyState()
                 ) : (

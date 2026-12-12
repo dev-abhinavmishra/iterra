@@ -6,7 +6,7 @@ import { useNow } from '../../lib/useNow';
 import clsx from 'clsx';
 import { formatDistanceToNow, format } from 'date-fns';
 import { Search, Pin, Trash2, ArrowUpDown, Check, PenLine, Droplet } from 'lucide-react';
-import { InkBlot, PenRest, ProofCircle } from '../../lib/ink';
+import { InkBlot, ProofCircle } from '../../lib/ink';
 import { penOf } from '../../lib/pens';
 
 interface NoteListProps {
@@ -197,9 +197,9 @@ export const NoteList: React.FC<NoteListProps> = ({ filter = 'all', title }) => 
       <div className="flex-1 overflow-y-auto px-2.5 py-2 pb-20 md:pb-4 custom-scrollbar">
         {visibleSorted.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-2.5 py-16 text-center px-6">
-            {!searchQuery && <PenRest className="w-24 h-12 mb-1 opacity-80" />}
+            {!searchQuery && <img src="/atlas/valley-1.png" className="w-full rounded-md md:hidden" alt="" />}
             <p className="font-serif text-[15px] text-ink-faint">
-              {searchQuery ? 'Nothing matches that search.' : 'An empty drawer.'}
+              {searchQuery ? 'Nothing matches that search.' : 'No notes in this view.'}
             </p>
             {!searchQuery && (
               <button onClick={() => addNote()} className="text-[13px] font-medium text-pencil hover:text-pencil-deep transition-colors">

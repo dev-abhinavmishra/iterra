@@ -1,3 +1,4 @@
+import { toolIcons } from '../../toolIcons';
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { placeActive } from '../../active';
@@ -7,6 +8,8 @@ import { PlacePortal } from '../../portal';
 export function Icon({ name, size = 20, fill = false, className = '' }: {
   name: string; size?: number; fill?: boolean; className?: string;
 }) {
+  const Glyph = toolIcons[name];
+  if (Glyph) return <Glyph aria-hidden="true" size={size} className={`shrink-0 ${className}`} />;
   return (
     <span
       className={`material-symbols-outlined shrink-0 ${className}`}

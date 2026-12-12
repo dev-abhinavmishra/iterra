@@ -33,8 +33,8 @@ export const PLACES: Place[] = [
     label: 'Daily Board',
     place: 'Boxed',
     app: 'Boxed',
-    shortDesc: 'Dump it all, pick what matters, and time-box the work',
-    tagline: 'Capture everything, choose what matters, and give it a place in the day.',
+    shortDesc: 'Set aside time for today’s tasks',
+    tagline: 'List your tasks, then choose when to work on each one.',
     glyph: (
       <svg viewBox="0 0 32 32" {...S}>
         <rect x="4.5" y="5" width="23" height="22" rx="1.5" />
@@ -56,8 +56,8 @@ export const PLACES: Place[] = [
     label: 'Planning',
     place: 'the Folio',
     app: 'Syllabus',
-    shortDesc: 'Courses, commitments, and daily work blocks',
-    tagline: 'Course schedule, commitments, and prioritized daily work blocks.',
+    shortDesc: 'Plan classes and assignment deadlines',
+    tagline: 'Add your class schedule and plan around deadlines.',
     glyph: (
       <svg viewBox="0 0 32 32" {...S}>
         <rect x="7" y="4" width="18" height="24" rx="1.5" />
@@ -79,8 +79,8 @@ export const PLACES: Place[] = [
     label: 'Attendance',
     place: 'the Register',
     app: 'Rhythm',
-    shortDesc: 'Habits, weekly routines, and study cadence',
-    tagline: 'Weekly routines, attendance logs, and study consistency.',
+    shortDesc: 'Track attendance and weekly habits',
+    tagline: 'Pick days for a routine and check off each session.',
     glyph: (
       <svg viewBox="0 0 32 32" {...S}>
         <rect x="5" y="6" width="22" height="20" rx="1.5" />
@@ -102,8 +102,8 @@ export const PLACES: Place[] = [
     label: 'Flashcards',
     place: 'the Cardfile',
     app: 'Flashcards',
-    shortDesc: 'Decks, active recall, quizzes, and writing drills',
-    tagline: 'Decks, spaced review, multiple-choice quizzes, and written recall.',
+    shortDesc: 'Quiz yourself on a deck of cards',
+    tagline: 'Review due cards, type answers or take a quiz.',
     glyph: (
       <svg viewBox="0 0 32 32" {...S}>
         <rect x="6" y="9" width="20" height="14" rx="1.5" transform="rotate(-4 16 16)" />
@@ -124,8 +124,8 @@ export const PLACES: Place[] = [
     label: 'Notes',
     place: 'the Desk',
     app: 'Ink',
-    shortDesc: 'Long-form writing, linked notes, and daily pages',
-    tagline: 'Long-form writing desk with wiki-links, folders, and focus prose.',
+    shortDesc: 'Write and link your notes',
+    tagline: 'Link lecture notes and keep a daily journal.',
     glyph: (
       <svg viewBox="0 0 32 32" {...S}>
         <path d="M20 5l7 7-13 13-3 1 1-3L20 5z" />
@@ -147,8 +147,8 @@ export const PLACES: Place[] = [
     label: 'Study Materials',
     place: 'the Margin',
     app: 'Margin',
-    shortDesc: 'Store and organize recordings, documents, and class files',
-    tagline: 'Your shelf for class materials — recordings, imports, and handouts filed by course. Write in Notes.',
+    shortDesc: 'Find handouts and lecture recordings',
+    tagline: 'Keep recordings and handouts with the course they belong to.',
     glyph: (
       <svg viewBox="0 0 32 32" {...S}>
         <path d="M8 4v24" />
@@ -169,8 +169,8 @@ export const PLACES: Place[] = [
     label: 'Assessments',
     place: 'the Practice Book',
     app: 'GradeStack',
-    shortDesc: 'Take practice tests, scan sheets, and review misses',
-    tagline: 'Digital assessments, answer-sheet scanning, and personal score review.',
+    shortDesc: 'Score a test and check your answers',
+    tagline: 'Create a test, scan answer sheets and review scores.',
     glyph: (
       <svg viewBox="0 0 32 32" {...S}>
         <rect x="7" y="4" width="18" height="24" rx="1.5" />
@@ -194,8 +194,8 @@ export const PLACES: Place[] = [
     label: 'Timer',
     place: 'the Instruments',
     app: 'Timer',
-    shortDesc: 'Focus sessions, intervals, stopwatch, and time logs',
-    tagline: 'Focus countdowns, interval routes, stopwatch, and session ledger.',
+    shortDesc: 'Time a study session or a break',
+    tagline: 'Start a countdown, alternate work and breaks or use the stopwatch.',
     glyph: (
       <svg viewBox="0 0 32 32" {...S}>
         <rect x="5" y="8" width="22" height="16" rx="2" />
@@ -222,8 +222,8 @@ export const PLACES: Place[] = [
     label: 'Calculations',
     place: 'the Workbench',
     app: 'Proof',
-    shortDesc: 'Step-by-step math problems, proofs, and an error log',
-    tagline: 'Math problem sets, step-by-step derivations, and error review.',
+    shortDesc: 'Work through a math problem',
+    tagline: 'Check each step and save mistakes to try again later.',
     glyph: (
       <svg viewBox="0 0 32 32" {...S}>
         <path d="M11 7h10l-7 8 7 10H11" />

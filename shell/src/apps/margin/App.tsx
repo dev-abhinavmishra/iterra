@@ -399,7 +399,7 @@ const App: React.FC<{ query?: string }> = ({ query = '' }) => {
                     object="margin"
                     place="margin"
                     title="Study Materials"
-                    sub="Your shelf for class materials — recordings, imports, and handouts, filed by course. Write in Notes."
+                    sub="Record a lecture or file a handout by course."
                     className="mx-4 md:mx-6 mt-4 mb-3 shrink-0"
                 />
             )}
@@ -411,7 +411,7 @@ const App: React.FC<{ query?: string }> = ({ query = '' }) => {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.18, ease: 'easeOut' }}
-                    className="flex-1 flex flex-col min-w-0"
+                    className="flex-1 flex flex-col min-h-0 min-w-0"
                 >
                     {renderView()}
                 </motion.div>

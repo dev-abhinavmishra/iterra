@@ -12,14 +12,14 @@ export const COMPARE_PAGES = [
     section: 'compare',
     kind: 'vs',
     rival: 'Notion',
-    title: 'Iterra vs Notion for Students — Honest Comparison',
+    title: 'Iterra vs Notion for Students — Comparison',
     description:
-      'Iterra vs Notion for students: Notion is a flexible workspace you build yourself; Iterra is a ready-made study terrain with planner, flashcards, notes, timer and grading. Compare features, price and privacy.',
+      'Do you want to design your own course dashboard? Notion gives you more room to customize it. Iterra comes with a planner and flashcards you can use as soon as you open it.',
     h1: 'Iterra <em>vs</em> Notion',
     kicker: 'Head-to-head',
     datePublished: '2026-09-08',
     dateModified: '2026-10-21',
-    lede: 'Notion can become anything — including a study system — if you invest the hours to build it. Iterra is already built: nine study tools wired into one course-aware workspace. Here is where each actually wins.',
+    lede: 'Do you want to design your own course dashboard? Notion gives you more room to customize it. Iterra comes with a planner and flashcards you can use as soon as you open it.',
     table: T(
       ['Quality', 'Iterra', 'Notion'],
       [
@@ -27,15 +27,15 @@ export const COMPARE_PAGES = [
         ['Account required', 'No', 'Yes, to sync'],
         ['Where data lives', 'Your browser (local-first)', 'Notion cloud'],
         ['Works offline', 'Fully, by design', 'Limited'],
-        ['Setup time', 'Minutes — open and go', 'Hours to days for a study system'],
+        ['Setup time', 'Minutes — open and go', 'Depends on the template'],
         ['Flashcards / spaced repetition', 'Built in (the Cardfile)', 'Community templates; no native SRS'],
         ['Notes', 'Ink — linked, course-tagged', 'Excellent block-based docs'],
         ['Planner / time-blocking', 'Syllabus + Boxed + Timer', 'Build it yourself or template it'],
         ['Grading / assessments', 'GradeStack bubble sheets', 'Not built for it'],
         ['Mobile app', 'Mobile browser', 'Native iOS/Android apps'],
-        ['Real-time collaboration', 'Single-user, local', 'Best-in-class multiplayer'],
+        ['Real-time collaboration', 'Single-user, local', 'Shared editing'],
         ['AI features', 'Optional document chat in Margin', 'Notion AI built in'],
-        ['Extensibility', 'Fixed nine-tool terrain', 'Unlimited — databases, embeds, API'],
+        ['Extensibility', 'Nine built-in tools', 'Unlimited — databases, embeds, API'],
       ],
     ),
     iterraWins: [
@@ -83,9 +83,9 @@ export const COMPARE_PAGES = [
       F('Which is better for exam season?',
         'For closed-book recall — flashcards, problem work, timed sessions — Iterra’s integrated review loop is stronger. For organizing group projects and shared docs, Notion wins.'),
       F('Is Iterra good for students who hate building systems?',
-        'That is exactly who it is for. Notion rewards the builder; Iterra rewards the studier. If you have ever abandoned a Notion template after day three, the ready-made terrain is the point.'),
+        'Yes. You can add your first class and start taking notes without choosing a template.'),
       F('Can Iterra and Notion work together?',
-        'Yes — many students keep a light Notion dashboard for life-admin and do all actual studying in Iterra. The tools do not compete for the same job.'),
+        'You can keep a group project in Notion and review your own cards in Iterra. You’ll need to move any shared material yourself.'),
       F('What happens to my Iterra data if I want to leave?',
         'Everything exports — JSON backup/restore covers the workspace and Ink notes export as text. Local-first means leaving is a feature, not a hostage negotiation.'),
     ],
@@ -102,12 +102,12 @@ export const COMPARE_PAGES = [
     rival: 'Quizlet',
     title: 'Iterra vs Quizlet — Flashcards Plus Everything Else',
     description:
-      'Iterra vs Quizlet: Quizlet owns shared flashcard sets and Learn modes; Iterra is a full local-first study workspace where flashcards connect to your planner, notes, timer and courses. Honest comparison.',
+      'If your class already shares Quizlet sets, start there. If you write your own cards, compare how the two apps handle practice and scheduling.',
     h1: 'Iterra <em>vs</em> Quizlet',
     kicker: 'Head-to-head',
     datePublished: '2026-09-15',
     dateModified: '2026-10-28',
-    lede: 'Quizlet is the flashcard utility billions of students know. Iterra starts where Quizlet ends: cards wired into a whole study terrain. Here’s how it actually divides.',
+    lede: 'If your class already shares Quizlet sets, start there. If you write your own cards, compare how the two apps handle practice and scheduling.',
     table: T(
       ['Quality', 'Iterra', 'Quizlet'],
       [
@@ -147,7 +147,7 @@ export const COMPARE_PAGES = [
         ],
       },
       {
-        h2: 'The honest Quizlet wins',
+        h2: 'Where Quizlet works well',
         blocks: [
           { k: 'deflist', items: [
             { t: 'Shared sets', d: 'The biggest shortcut in studying — often your exact chapter already exists.' },
@@ -189,12 +189,12 @@ export const COMPARE_PAGES = [
     rival: 'Anki',
     title: 'Iterra vs Anki — Spaced Repetition Without the Setup',
     description:
-      'Iterra vs Anki: Anki is the spaced-repetition gold standard with a steep learning curve; Iterra offers spaced review inside a ready-made, free, local-first study workspace. Honest comparison for students.',
+      'Anki gives you fine control over card templates and review settings. Iterra shows due cards alongside the rest of your coursework.',
     h1: 'Iterra <em>vs</em> Anki',
     kicker: 'Head-to-head',
     datePublished: '2026-09-29',
     dateModified: '2026-11-03',
-    lede: 'Anki is the engine room of memorization — brutally efficient, famously austere. Iterra gives you spaced review inside a warm, finished workspace. Different philosophies; here’s the map.',
+    lede: 'Anki gives you fine control over card templates and review settings. Iterra shows due cards alongside the rest of your coursework.',
     table: T(
       ['Quality', 'Iterra', 'Anki'],
       [
@@ -270,12 +270,12 @@ export const COMPARE_PAGES = [
     rival: 'StudySmarter (Vaia)',
     title: 'Iterra vs StudySmarter (Vaia) — Two All-in-One Study Apps',
     description:
-      'Iterra vs StudySmarter/Vaia: both bundle flashcards, notes, planning and AI. Iterra is free, local-first and account-free; StudySmarter is cloud-based with ads and premium tiers. Honest comparison.',
+      'Both apps combine notes, flashcards and planning. The choice depends in part on whether you want help generating study material or prefer to write your own cards.',
     h1: 'Iterra <em>vs</em> StudySmarter',
     kicker: 'Head-to-head',
     datePublished: '2026-10-06',
     dateModified: '2026-11-10',
-    lede: 'StudySmarter (now Vaia) is the closest commercial cousin: flashcards, notes, planner and AI in one subscription. Iterra takes the opposite bet — free, private, local-first, no account. The differences matter.',
+    lede: 'Both apps combine notes, flashcards and planning. The choice depends in part on whether you want help generating study material or prefer to write your own cards.',
     table: T(
       ['Quality', 'Iterra', 'StudySmarter / Vaia'],
       [
@@ -308,7 +308,7 @@ export const COMPARE_PAGES = [
     ],
     sections: [
       {
-        h2: 'The AI gap, honestly',
+        h2: 'Making study materials with AI',
         blocks: [
           { k: 'p', t: 'StudySmarter’s headline feature is real: drop in a PDF or lecture recording and it drafts flashcards, summaries and practice tests. For a student drowning in unread readings, that pipeline is genuinely valuable — it converts passive material into active study objects automatically.' },
           { k: 'p', t: 'Iterra’s AI story is narrower on purpose. Margin can analyze and chat with documents through optional providers, which helps you interrogate a reading — but it will not auto-build your deck. The bet is that understanding a text beats being handed a summary of it.' },
@@ -349,14 +349,14 @@ export const COMPARE_PAGES = [
     section: 'compare',
     kind: 'vs',
     rival: 'Structured',
-    title: 'Iterra vs Structured — Time-Blocking vs a Whole Study Terrain',
+    title: 'Iterra vs Structured — Planning your study time',
     description:
-      'Iterra vs Structured: Structured is a beautiful visual day planner with optional AI scheduling; Iterra is a full local-first study workspace where time-blocking connects to flashcards, notes, timer and grading.',
+      'Structured puts your day on a timeline. Iterra also gives you a place to keep the readings and practice questions you plan to work on.',
     h1: 'Iterra <em>vs</em> Structured',
     kicker: 'Head-to-head',
     datePublished: '2026-10-20',
     dateModified: '2026-11-17',
-    lede: 'Structured makes your day look gorgeous — color-coded timeline blocks you drag around. Iterra asks what happens inside those blocks: recall, notes, timed focus, grading. Different scopes; the comparison below.',
+    lede: 'Structured puts your day on a timeline. Iterra also gives you a place to keep the readings and practice questions you plan to work on.',
     table: T(
       ['Quality', 'Iterra', 'Structured'],
       [
@@ -433,12 +433,12 @@ export const COMPARE_PAGES = [
     rival: 'Quizlet',
     title: 'Best Quizlet Alternatives for Students (2026)',
     description:
-      'Looking for a Quizlet alternative? Compare Iterra, Anki and StudySmarter on flashcards, privacy, price and what else the app does — honest picks for different study styles.',
+      'What would you miss most about Quizlet? Start with the sets you use, then check how each alternative handles importing and reviewing cards.',
     h1: 'Best <em>Quizlet</em> alternatives',
     kicker: 'Alternatives',
     datePublished: '2026-09-02',
     dateModified: '2026-10-16',
-    lede: 'Quizlet is great at one thing — shared flashcard sets — but it is ads-and-subscription shaped and stops there. These are the alternatives worth knowing, depending on what you actually need.',
+    lede: 'What would you miss most about Quizlet? Start with the sets you use, then check how each alternative handles importing and reviewing cards.',
     table: T(
       ['App', 'Best for', 'Price', 'The catch'],
       [
@@ -510,16 +510,16 @@ export const COMPARE_PAGES = [
     rival: 'Notion',
     title: 'Best Notion Alternatives for Students (2026)',
     description:
-      'Notion is a blank workspace — great if you love building systems. These are the best Notion alternatives for students who want studying tools that already work: Iterra, Obsidian, RemNote compared.',
+      'If you spend more time adjusting your course template than taking notes, try a simpler setup. Here are options for writing, planning and reviewing.',
     h1: 'Best <em>Notion</em> alternatives for students',
     kicker: 'Alternatives',
     datePublished: '2026-09-19',
     dateModified: '2026-11-01',
-    lede: 'Notion’s superpower is that it can be anything. Its tax is that you have to build the study system yourself — templates, databases, discipline. These alternatives meet you further along.',
+    lede: 'If you spend more time adjusting your course template than taking notes, try a simpler setup. Here are options for writing, planning and reviewing.',
     table: T(
       ['App', 'Best for', 'Price', 'The catch'],
       [
-        ['Iterra', 'Ready-made study terrain: planner, flashcards, notes, timer, grading', 'Free, no account', 'Web-only; less flexible than Notion'],
+        ['Iterra', 'Study tools including planner, flashcards, notes, timer, grading', 'Free, no account', 'Web-only; less flexible than Notion'],
         ['Obsidian', 'Local-first linked notes with a huge plugin ecosystem', 'Free (sync paid)', 'You still assemble the study system yourself'],
         ['RemNote', 'Notes that integrate spaced-repetition flashcards', 'Freemium', 'Learning curve; subscription for full power'],
         ['OneNote', 'Free-form notebooks, good handwriting/Office ties', 'Free', 'Clunky for structured study workflows'],
@@ -587,12 +587,12 @@ export const COMPARE_PAGES = [
     rival: 'Anki',
     title: 'Best Anki Alternatives for Students (2026)',
     description:
-      'Anki’s spaced repetition is unmatched but its setup is infamous. These are the best Anki alternatives — Iterra, Quizlet and RemNote — compared on ease, price and what else they do.',
+      'Before moving a deck, check what happens to images, custom cards and review dates. Those details matter more once you’ve spent a semester building it.',
     h1: 'Best <em>Anki</em> alternatives',
     kicker: 'Alternatives',
     datePublished: '2026-10-03',
     dateModified: '2026-11-08',
-    lede: 'Anki is the most powerful flashcard engine ever made and also one of the least friendly. If you bounced off it, these alternatives keep the spaced-repetition idea and lose the friction.',
+    lede: 'Before moving a deck, check what happens to images, custom cards and review dates. Those details matter more once you’ve spent a semester building it.',
     table: T(
       ['App', 'Best for', 'Price', 'The catch'],
       [
@@ -658,12 +658,12 @@ export const COMPARE_PAGES = [
     rival: 'StudySmarter',
     title: 'Best StudySmarter (Vaia) Alternatives for Students',
     description:
-      'StudySmarter/Vaia bundles AI study tools behind ads and Premium. These are the best alternatives — Iterra, Quizlet, Anki — compared on price, privacy and what they actually do.',
+      'Think about the last thing you did in StudySmarter. Making cards from slides and planning a week of classes call for different tools.',
     h1: 'Best <em>StudySmarter</em> alternatives',
     kicker: 'Alternatives',
     datePublished: '2026-10-14',
     dateModified: '2026-11-14',
-    lede: 'StudySmarter (now Vaia) does a lot — flashcards, notes, planner, AI generation — but monetizes with ads and a premium wall. If that trade bothers you, these are the realistic exits.',
+    lede: 'Think about the last thing you did in StudySmarter. Making cards from slides and planning a week of classes call for different tools.',
     table: T(
       ['App', 'Best for', 'Price', 'The catch'],
       [
@@ -735,12 +735,12 @@ export const COMPARE_PAGES = [
     rival: 'generic planners',
     title: 'Free Study Planners Compared — What “Free” Actually Means',
     description:
-      'The best free study planners compared honestly: Iterra, MyStudyLife, Google Calendar, Structured and paper. No account, offline, ads and hidden paywalls — what each free tier really gives you.',
-    h1: 'Free study planners, <em>actually compared</em>',
+      'Can you plan a full semester on the free version? We compare calendars, daily planners and a paper option.',
+    h1: 'Which planners <em>are free?</em>',
     kicker: 'Alternatives',
     datePublished: '2026-10-27',
     dateModified: '2026-11-18',
-    lede: '“Free” means five different things across study planners — free forever, free trial, free with ads, free-but-cloud-only, and free-if-you-assemble-it-yourself. Here is what each really offers.',
+    lede: 'Can you plan a full semester on the free version? We compare calendars, daily planners and a paper option.',
     table: T(
       ['Planner', 'Free tier reality', 'Account', 'Offline', 'Beyond planning'],
       [
@@ -807,16 +807,16 @@ export const COMPARE_PAGES = [
     section: 'alternatives',
     kind: 'roundup',
     rival: 'roundup',
-    title: 'Best Study Apps for Students in 2026 — Honest Ranking',
+    title: 'Best Study Apps for Students in 2026 — Our picks',
     description:
-      'The best study apps for students in 2026, ranked: Iterra, Quizlet, Anki, Notion, StudySmarter, Structured. What each does best, what it costs, and who should actually use it.',
-    h1: 'The best study apps, <em>honestly ranked</em>',
+      'We make Iterra and included it in this list. Here’s where we’d use it ourselves and when we’d pick another app.',
+    h1: 'Study apps <em>by task</em>',
     kicker: 'Roundup',
     datePublished: '2026-11-10',
     dateModified: '2026-11-24',
-    lede: 'Every “best study apps” list is secretly a list of the writer’s favorites. Here is ours — including where each tool loses, because the right app depends on whether you need flashcards, notes, planning or all three.',
+    lede: 'We make Iterra and included it in this list. Here’s where we’d use it ourselves and when we’d pick another app.',
     table: T(
-      ['Rank', 'App', 'Best at', 'Price', 'Honest weakness'],
+      ['Rank', 'App', 'Best at', 'Price', 'Limitation'],
       [
         ['1', 'Iterra', 'All-in-one free study workspace — planner, cards, notes, timer, grading', 'Free, no account', 'Web-only; no AI content generation'],
         ['2', 'Quizlet', 'Flashcards + shared class sets', 'Freemium', 'Single-purpose; ads; cloud-only'],
@@ -859,22 +859,21 @@ export const COMPARE_PAGES = [
       },
     ],
     verdict:
-      'For most students the honest answer is Iterra first — it is the only free, private, all-in-one option — with Quizlet or Anki added for specialty needs. Power builders still want Notion; AI-material seekers still want StudySmarter.',
+      'For a shared project, try Notion. For a large deck you plan to review for years, consider Anki. Iterra suits students who want their course schedule and study materials together.',
     faqs: [
       F('What is the best free study app in 2026?',
         'Iterra for an all-in-one private workspace; Quizlet for flashcards specifically; Anki for serious spaced repetition. All have meaningful free tiers.'),
       F('What is the best all-in-one study app?',
         'Iterra (free, local-first, nine integrated tools) or StudySmarter/Vaia (freemium, AI-heavy). Iterra wins on price and privacy; Vaia on AI content generation.'),
       F('Do I need more than one study app?',
-        'Ideally no — juggling five single-purpose apps is why studying fragments. Iterra was built specifically to collapse that into one terrain.'),
+        'One app may be enough. If your class shares decks elsewhere, you can keep using those alongside your planner.'),
       F('Are these study apps safe for student data?',
-        'Iterra keeps data in your browser by default — the most private option listed. Others store study data on company servers; check each privacy policy.'),
+        'Iterra saves work in this browser by default. Check the privacy and sharing settings of any app before adding sensitive information.'),
       F('What is the best study app for exam week specifically?',
         'Iterra — due flashcard reviews surface on Today next to your plan, timed sessions file back into the schedule, and GradeStack self-quizzing gives instant feedback. The loop is designed for exactly that week.'),
       F('Do any of these apps work without Wi-Fi?',
         'Iterra works fully offline after first load — local-first by design. Most others need connectivity for sync, AI features or account checks.'),
-      F('Should I pick one app or combine several?',
-        'One, ideally — app-hopping is where study time goes to die. Iterra was built to collapse the planner/cards/notes/timer stack into a single terrain so you stop context-switching.'),
+
     ],
     related: [
       { href: '/compare', label: 'All comparisons' },

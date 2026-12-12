@@ -561,14 +561,6 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
 
       {/* ── command strip ── */}
       <header className="bx-header">
-        <div className="bx-brand">
-          <span className="bx-mark" aria-hidden="true"><span /><span /></span>
-          <div>
-            <div className="bx-wordmark">BOXED</div>
-            <div className="bx-subtitle">TIME BOXING · BRAIN DUMP</div>
-          </div>
-        </div>
-
         <div className="bx-daynav">
           <button aria-label="Previous day" onClick={() => board.stepDay(-1)}><ChevronLeft size={17} /></button>
           <div className="bx-daylabel">

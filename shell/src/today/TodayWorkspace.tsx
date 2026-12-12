@@ -884,10 +884,10 @@ export function TodayWorkspace({
                 </>
               ) : heroSubParts.length > 0 ? (
                 <>
-                  {heroSubParts.join(' · ')} — pick the next move below.
+                  {heroSubParts.join(' · ')}.
                 </>
               ) : (
-                'A clear board. Set up courses in Planning, then the day starts planning itself.'
+                'Start with a course, a note or a focused study session.'
               )}
             </p>
             <div className="today-hero-actions">
@@ -1223,7 +1223,7 @@ export function TodayWorkspace({
                 <EmptyState
                   icon={<FileText className="h-4 w-4" />}
                   title="Start with your courses"
-                  description="Add your courses first. Then bring in deadlines so Today can suggest a realistic study session."
+                  description="Add deadlines to see what’s coming up. You can also start with a note or deck."
                   actions={
                     <>
                       <Button variant="primary" size="xs" icon={<Calendar className="h-3.5 w-3.5" />} onClick={() => onEnter('syllabus')}>
@@ -1387,7 +1387,7 @@ export function TodayWorkspace({
                   compact
                   icon={<Calendar className="h-4 w-4" />}
                   title="No study blocks scheduled for today"
-                  description="Add a study task in Planning. If you're new, Planning helps you set up a course first."
+                  description="Schedule a task or start a timer for unscheduled work."
                   actions={
                     <>
                       <Button variant={showStarterCards ? 'secondary' : 'primary'} size="xs" onClick={() => onGo('#/p/syllabus?p=today')}>
@@ -1403,7 +1403,7 @@ export function TodayWorkspace({
             </section>}
 
             {/* ── 6. RECENT WORK ── */}
-            {(recentWork.length > 0 || showStarterCards) && <section aria-label="Recent work" className="anim-rise" style={{ animationDelay: '160ms' }}>
+            {recentWork.length > 0 && <section aria-label="Recent work" className="anim-rise" style={{ animationDelay: '160ms' }}>
               <SectionHeader title="Recent Work"
                 count={recentWork.length}
                 action={
@@ -1416,7 +1416,6 @@ export function TodayWorkspace({
                   </button>
                 }
               />
-              {recentWork.length > 0 ? (
                 <div className="overflow-hidden rounded-[6px] border border-[var(--color-line)] bg-[var(--color-sheet)]">
                   {recentWork.map((item) => (
                     <ObjectRow
@@ -1429,26 +1428,6 @@ export function TodayWorkspace({
                     />
                   ))}
                 </div>
-              ) : (
-                <EmptyState
-                  compact
-                  title="No recent work yet"
-                  description="Notes, flashcard decks, study sheets, problems, and assessments you create will appear here with direct links."
-                  actions={
-                    <>
-                      <Button variant="secondary" size="xs" onClick={() => onEnter('ink')}>
-                        Write a Note
-                      </Button>
-                      <Button variant="secondary" size="xs" onClick={() => onEnter('flashcards')}>
-                        Build a Deck
-                      </Button>
-                      <Button variant="secondary" size="xs" onClick={() => onEnter('proof')}>
-                        Add a Calculation Problem
-                      </Button>
-                    </>
-                  }
-                />
-              )}
             </section>}
           </div>}
 
@@ -1756,7 +1735,7 @@ export function TodayWorkspace({
         {/* ── 7. SPECIALIZED TOOLS DIRECTORY STRIP (Compact, functional names first) ── */}
         <section aria-label="Workspace tools" className="anim-rise pt-2 border-t border-[var(--color-line)]" style={{ animationDelay: '260ms' }}>
           <SectionHeader title="Tools" />
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {PLACES.map((p) => {
               const pres = presences[p.id];
               const stale = isStale(pres);
@@ -1770,7 +1749,7 @@ export function TodayWorkspace({
                   type="button"
                   onClick={() => onEnter(p.id)}
                   title={`${p.app} — ${p.tagline}`}
-                  className="place-card group flex flex-col justify-between rounded-[6px] border border-[var(--color-line)] bg-[var(--color-sheet)] p-3 text-left hover:border-[var(--color-accent)] hover:bg-[var(--color-sheet-hover)] cursor-pointer"
+                  className="place-card group flex flex-col justify-between rounded-[8px] border border-[var(--color-line)] bg-[var(--color-sheet)] p-4 text-left hover:border-[var(--color-accent)] hover:bg-[var(--color-sheet-hover)] cursor-pointer"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -1778,7 +1757,7 @@ export function TodayWorkspace({
                         <span className="h-5 w-5 shrink-0 text-[var(--color-accent)] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                           {p.glyph}
                         </span>
-                        <span className="text-[13.5px] font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)] truncate">
+                        <span className="text-[17px] font-semibold text-[var(--color-ink)] group-hover:text-[var(--color-accent)] truncate">
                           {p.label}
                         </span>
                       </div>
@@ -1798,9 +1777,9 @@ export function TodayWorkspace({
                       </div>
                     </div>
                     <div className="mt-0.5 font-mono text-[10px] text-[var(--color-faint)]">
-                      {p.place}
+                      {p.app === p.place ? p.app : p.app + ' · ' + p.place}
                     </div>
-                    <p className="mt-1.5 text-[11.5px] leading-snug text-[var(--color-mute)]">
+                    <p className="mt-1.5 text-[13px] leading-normal text-[var(--color-mute)]">
                       {liveLines.length > 0 ? liveLines[0].text : p.shortDesc}
                     </p>
                   </div>

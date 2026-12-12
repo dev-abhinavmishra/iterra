@@ -2444,6 +2444,8 @@ export function mountFlashcards(rootEl: HTMLElement, query: string) {
         const PLACE_LABEL = { ink: 'Ink', margin: 'Margin', proof: 'Proof', syllabus: 'Planning' };
         const srcs = (ents || []).filter(e =>
           e && e.title && e.app !== 'flashcards' && ['note', 'material', 'problem', 'sheet'].includes(e.type));
+        const sourceBox = $('ws-source-wrap');
+        if (sourceBox) sourceBox.hidden = !srcs.length;
         sel.innerHTML = '<option value="">Write or paste cards by hand…</option>' + srcs.map(e =>
           `<option value="${esc(`${e.app}:${e.type}:${e.id}`)}" data-course="${esc(e.course || '')}">${esc(PLACE_LABEL[e.app] || e.app)} · ${esc(e.title)}</option>`
         ).join('');
@@ -2457,8 +2459,22 @@ export function mountFlashcards(rootEl: HTMLElement, query: string) {
       }).catch(() => {});
     } catch {}
 
+    let flipped = false;
+    const paintCard = () => {
+      const cards = parsePasted(cardsEl.value);
+      const first = cards[0] ?? { q: 'What powers a cell?', a: 'ATP supplies energy for cellular processes.' };
+      $('ws-preview-label').textContent = cards.length ? 'Card 01' : 'Example card';
+      $('ws-face').textContent = flipped ? 'Answer' : 'Question';
+      $('ws-content').textContent = flipped ? first.a : first.q;
+      return cards.length;
+    };
+    $('ws-flip')?.addEventListener('click', () => {
+      flipped = !flipped;
+      paintCard();
+    });
     cardsEl.addEventListener('input', () => {
-      const n = parsePasted(cardsEl.value).length;
+      flipped = false;
+      const n = paintCard();
       preview.textContent = n
         ? `${n} valid card${n === 1 ? '' : 's'} found`
         : 'Type or paste cards to see the count';

@@ -52,14 +52,15 @@ export const FLASHCARDS_MARKUP = `<div class="app">
       <div class="ws-create-panel" id="ws-create-stage" hidden>
         <div class="ws-create-head">
           <div>
-            <span class="ws-kicker">Flashcards · New deck</span>
-            <h1 class="ws-title">Start a deck, or build one from your notes</h1>
-            <p class="ws-sub">Decks save automatically to your workspace and link up with your courses, notes, and focus sessions.</p>
+            <span class="ws-kicker">New deck</span>
+            <h1 class="ws-title">What do you want to remember?</h1>
+            <p class="ws-sub">Type or paste one card per line. Separate the question and answer with a colon.</p>
           </div>
           <span class="ws-course-pill" id="ws-active-course-pill" hidden></span>
         </div>
 
         <div class="ws-create-body">
+          <div class="ws-editor">
           <div class="ws-field-grid">
             <div>
               <label class="field-label" for="ws-deck-title">Deck title</label>
@@ -72,20 +73,29 @@ export const FLASHCARDS_MARKUP = `<div class="app">
             </div>
           </div>
 
-          <div class="ws-source-box" id="ws-source-wrap">
-            <label class="field-label" for="ws-source-select">Fill from something you already have (optional)</label>
+          <div class="ws-source-box" hidden id="ws-source-wrap">
+            <label class="field-label" for="ws-source-select">Link a study source (optional)</label>
             <select class="field-input" id="ws-source-select">
               <option value="">Write or paste cards by hand…</option>
             </select>
-            <p class="field-hint">Pick a note from Ink, study material from Margin, or a problem from Proof to pre-fill the cards and keep the link.</p>
+            <p class="field-hint">Use the source title and course for any blank fields. You’ll still write the cards.</p>
           </div>
 
           <div>
-            <label class="field-label" for="ws-deck-cards">Cards (one per line — <code>term : answer</code> or <code>term | note</code>)</label>
-            <textarea class="field-textarea" id="ws-deck-cards" rows="7" placeholder="mitochondria : powerhouse of the cell&#10;ATP synthase : enzyme that synthesizes ATP | inner membrane&#10;glycolysis : breakdown of glucose to pyruvate"></textarea>
-            <div class="parse-preview" id="ws-parse-preview">Type or paste your cards to see the count</div>
+            <label class="field-label" for="ws-deck-cards">Cards · <code>question : answer</code></label>
+            <textarea class="field-textarea" id="ws-deck-cards" rows="5" placeholder="mitochondria : powerhouse of the cell&#10;ATP synthase : enzyme that synthesizes ATP | inner membrane&#10;glycolysis : breakdown of glucose to pyruvate"></textarea>
+            <div class="parse-preview" id="ws-parse-preview" role="status">Type or paste your cards to see the count</div>
           </div>
 
+          </div>
+          <aside class="ws-preview">
+            <span class="ws-kicker" id="ws-preview-label">Example card</span>
+            <button type="button" id="ws-flip" aria-label="Flip preview card" aria-describedby="ws-face ws-content">
+              <span id="ws-face">Question</span>
+              <strong id="ws-content" aria-live="polite">What powers a cell?</strong>
+              <small>Flip card ↻</small>
+            </button>
+          </aside>
           <div class="ws-create-actions">
             <button type="button" class="btn primary" id="ws-create-btn">Create deck</button>
             <button type="button" class="btn ghost" id="ws-import-file-btn">Import a file (.json, .csv, .txt)…</button>

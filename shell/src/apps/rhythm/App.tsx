@@ -202,52 +202,25 @@ function ChassisShell({
   return (
     <div className="flex min-h-full flex-col">
       {/* the artwork cartouche — the register's front page only, and
-          hidden on the bare onboarding chassis */}
-      {!bare && view === 'today' && (
-        <div className="mx-auto w-full max-w-4xl px-4 pt-4 sm:px-6">
+          also used during initial setup */}
+      {view === 'today' && (
+        <div className="mx-auto w-full max-w-4xl px-4 sm:px-6">
           <AtlasMasthead
             compact
             object="wave"
             place="rhythm"
-            title="Attendance"
-            sub="Weekly routines, attendance logs, and study consistency."
+            title={bare ? 'Build a study routine' : 'Attendance'}
+            sub={bare ? 'Choose a weekly target and decide what counts on a busy day.' : 'Weekly routines, attendance logs, and study consistency.'}
             className="mb-3"
           />
         </div>
       )}
 
       {/* the unit's top edge */}
-      <header className="no-print shrink-0 px-4 pt-4 sm:px-6">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <div className="flex items-center gap-3">
-            <span className="led" aria-hidden="true" title="power" />
-            <span className="disp silk text-[21px] font-bold tracking-[0.22em]" style={{ color: 'var(--color-ink)' }}>
-              RHYTHM
-            </span>
-            <span className="mono silk hidden text-[9.5px] uppercase tracking-[0.26em] sm:inline" style={{ color: 'var(--color-ink-faint)' }}>
-              weekly sequencer
-            </span>
-            <span className="mono hidden text-[8px] uppercase tracking-[0.3em] lg:inline" style={{ color: 'var(--color-ink-faint)' }} aria-hidden="true">
-              model rh-7
-            </span>
-          </div>
-          {!bare && (
-            <div className="flex items-center gap-3">
-              <span className="mono flex items-center gap-1.5 text-[9px] uppercase tracking-[0.2em]" style={{ color: 'var(--color-ink-faint)' }}>
-                <span className={cx('led', motionEnabled && 'led--tick')} aria-hidden="true" />
-                run
-              </span>
-              <span className="lcd px-2.5 py-1 text-[10.5px] uppercase tracking-[0.16em]">
-                {fmtDayFull(todayISO())}
-              </span>
-            </div>
-          )}
-        </div>
-
+      {!bare && <header className="no-print shrink-0 px-4 sm:px-6">
         {/* the selector bank */}
-        {!bare && (
-          <nav className="mx-auto mt-3 max-w-4xl" role="tablist" aria-label="deck sections">
-            <div className="flex gap-1.5 overflow-x-auto pb-1">
+          <nav className="mx-auto flex max-w-4xl items-center justify-between gap-3" aria-label="Routine sections">
+            <div role="tablist" aria-label="Routine sections" className="flex gap-1.5 overflow-x-auto pb-1">
               {TABS.filter(t => !isIntegrated() || t.key !== 'settings').map((t) => (
                 <button
                   key={t.key}
@@ -265,13 +238,16 @@ function ChassisShell({
                 </span>
               )}
             </div>
+            <span className="lcd hidden shrink-0 items-center gap-2 px-2 py-1 text-xs lg:flex">
+              <span className={cx('led', motionEnabled && 'led--tick')} aria-hidden="true" />
+              {fmtDayFull(todayISO())}
+            </span>
           </nav>
-        )}
-      </header>
+      </header>}
 
       {/* the deck */}
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 pb-16 sm:px-6">
-        <div className={cx('deck mt-3 min-h-[70vh] px-6 py-6 sm:px-9 sm:py-7', bare && 'px-4 sm:px-9')}>
+        <div className={cx('deck mt-3 py-6 sm:px-9 sm:py-7', bare ? 'px-4' : 'min-h-[70vh] px-6')}>
           {children}
         </div>
       </main>

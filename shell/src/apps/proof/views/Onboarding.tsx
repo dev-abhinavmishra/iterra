@@ -1,58 +1,37 @@
 import type { ViewKey } from '../components/TopTabs';
-import { Layers, Lightbulb, RotateCcw, ClipboardList } from 'lucide-react';
 
-/** First-run sheet — empty state, no seed data. The bank starts empty by design. */
 export function Onboarding({ goView, onAddProblem }: { goView: (v: ViewKey) => void; onAddProblem: () => void }) {
   return (
-    <div className="mx-auto max-w-3xl px-4 pb-16">
-      <div className="pad mt-4 p-5 sm:mt-8 sm:p-8">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded bg-[var(--color-blueprint)] text-[var(--terrain-accent-text,#fff)]">
-            <svg width="24" height="24" viewBox="0 0 15 15" aria-hidden="true">
-            <path d="M4 2v11M4 7.5h7" stroke="currentColor" strokeWidth="2" strokeLinecap="square" fill="none" />
-          </svg>
-          </span>
-          <div>
-            <div className="serif text-[24px] font-semibold">Proof</div>
-            <div className="kicker">problem practice</div>
-          </div>
-        </div>
-        <p className="mt-3 text-[13.5px] leading-relaxed text-[var(--color-ink-soft)] sm:mt-4 sm:text-[14px]">
-          Practice solving problems before you look at the solution. Show your work, use a hint
-          when you need one, then compare your answer with the worked solution and record what
-          went wrong. Problems return when they are due for review. Inside the terrain, problems can
-          also arrive from Planning, a course dossier, Search, or another app's send menu.
+    <div className="mx-auto grid max-w-5xl items-center gap-8 px-5 py-8 lg:grid-cols-2 lg:gap-14 lg:py-16">
+      <section>
+        <div className="kicker">Proof · Problem practice</div>
+        <h2 className="serif mt-4 text-[clamp(36px,4vw,56px)] leading-[1.04] tracking-[-.04em]">
+          Solve it first.<br /><em className="text-[var(--color-blueprint)]">Check each step.</em>
+        </h2>
+        <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[var(--color-ink-soft)]">
+          Write a question or bring in a worksheet. Try it with the solution hidden, then compare your work and flag mistakes for review.
         </p>
-        <div className="mt-4 flex flex-wrap gap-2 sm:mt-6 sm:gap-3">
+        <div className="mt-6 flex flex-wrap gap-3">
           <button className="btn btn--blueprint" onClick={onAddProblem}>Add your first problem</button>
           <button className="btn btn--ghost" onClick={() => goView('import')}>Import a worksheet</button>
         </div>
-        <div className="mt-4 grid gap-2 sm:mt-5 sm:grid-cols-2 sm:gap-3">
-          <div className="film rounded p-3 sm:p-3.5">
-            <ClipboardList size={15} className="text-[var(--color-blueprint)]" />
-            <div className="mt-1.5 text-[13px] font-medium">Add problems</div>
-            <div className="text-[12px] text-[var(--color-ink-soft)]">Write questions with Markdown or LaTeX, add hints, and choose how to check answers.</div>
-          </div>
-          <div className="film rounded p-3 sm:p-3.5">
-            <Lightbulb size={15} className="text-[var(--color-hint)]" />
-            <div className="mt-1.5 text-[13px] font-medium">Try it before checking</div>
-            <div className="text-[12px] text-[var(--color-ink-soft)]">Show your work, rate your confidence, and reveal hints only when you need them.</div>
-          </div>
-          <div className="film rounded p-3 sm:p-3.5">
-            <Layers size={15} className="text-[var(--color-correct)]" />
-            <div className="mt-1.5 text-[13px] font-medium">Review your work</div>
-            <div className="text-[12px] text-[var(--color-ink-soft)]">Compare your steps with the solution, record what went wrong, and send a reminder to Flashcards or Ink.</div>
-          </div>
-          <div className="film rounded p-3 sm:p-3.5">
-            <RotateCcw size={15} className="text-[var(--color-blueprint)]" />
-            <div className="mt-1.5 text-[13px] font-medium">Practice again later</div>
-            <div className="text-[12px] text-[var(--color-ink-soft)]">Missed problems return for review. Mixed sessions help you choose the right method.</div>
-          </div>
+      </section>
+      <section className="pad overflow-hidden" aria-label="Example problem">
+        <img src="/atlas/valley-2.png" width="480" height="220" alt="" className="block w-full" />
+        <div className="p-6 sm:p-8">
+          <div className="kicker">Example · Algebra</div>
+          <h3 className="serif mt-4 text-2xl">Find both roots</h3>
+          <p className="serif my-5 text-center text-3xl italic">x² − 5x + 6 = 0</p>
+          <details className="border-t border-[var(--color-rule)] py-3 text-sm">
+            <summary className="cursor-pointer font-medium">Hint</summary>
+            <p className="mt-2">Look for two numbers that multiply to 6 and add up to −5.</p>
+          </details>
+          <details className="border-t border-[var(--color-rule)] pt-3 text-sm">
+            <summary className="cursor-pointer font-medium">Worked solution</summary>
+            <p className="mt-2">Factor the left side into (x − 2)(x − 3). The product is zero when either factor is zero, so x = 2 or x = 3.</p>
+          </details>
         </div>
-        <div className="mt-3 text-[11.5px] text-[var(--color-ink-faint)] sm:mt-4">
-          Your work is saved on this device. You can export a full backup from Settings at any time.
-        </div>
-      </div>
+      </section>
     </div>
   );
 }

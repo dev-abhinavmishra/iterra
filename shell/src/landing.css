@@ -131,3 +131,42 @@
 .atlas-nav-links > :is(button,a):hover { background:#e1ebd312; }
 .atlas-nav :focus-visible { outline:2px solid #edcf94; outline-offset:1px; }
 #atlas-tools { scroll-margin-top:20px; }
+
+.atlas-constellation { position:absolute; pointer-events:none; width:15%; left:35%; top:8%; color:#f3d797; }
+.atlas-constellation circle { filter:drop-shadow(0 0 4px #ffeea4); }
+.atlas-wordmark { font-size:clamp(10px,1cqi,13px); letter-spacing:.16em; }
+.atlas-aura { position:absolute; pointer-events:none; inset:0; border-radius:50%; background:radial-gradient(ellipse closest-side,#83b78555 72%,transparent 99%); }
+.atlas-globe { box-shadow:0 0 0 1px #eddfa775,0 0 16px #e5f9a632,0 0 70px #8dd38338,16px 28px 48px #08190d70; }
+.atlas-orbit { border-color:#f4cd88b0; }
+.atlas-dial::before { inset:5%; border-style:dashed; }
+.atlas-hero .atlas-controls.it-lens { right:0; bottom:0; }
+.atlas-enter { border-radius:6px; padding:0 21px; min-height:48px; box-shadow:0 5px 24px #06170f47; }
+.atlas-paths { margin-top:20px; display:flex; flex-wrap:wrap; gap:8px; }
+.atlas-paths button { font-size:14px; min-height:42px; padding:8px 16px; color:var(--color-mute); border-radius:6px; border:1px solid var(--color-line-2); }
+.atlas-paths button:hover { background:var(--color-sheet-hover); }
+.atlas-paths button[aria-pressed=true] { color:var(--color-accent-fg); background:var(--color-accent); border-color:var(--color-accent); }
+.atlas-terrain { border-radius:8px; }
+.atlas-tool { padding:17px 4px; }
+.atlas-tool:is(:hover,:focus-visible) { background:var(--color-sheet); }
+.atlas-tool strong { font:550 22px/1.4 Newsreader,Georgia,serif; letter-spacing:-.03em; }
+.atlas-tool small { display:block; font-size:14px; }
+@container (max-width:720px) {
+  .atlas-constellation { left:auto; right:7%; width:23%; top:5%; }
+  .atlas-hero { padding-bottom:80px; }
+  .atlas-hero .atlas-controls.it-lens { bottom:-56px; right:50%; translate:50% 0; }
+  .atlas-paths { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .atlas-paths button { font-size:13px; padding:8px; }
+}
+@media (max-width:380px) {
+  .atlas-nav-links a[href="/guides"] { display:none; }
+}
+
+.atlas-end-links { position:relative; isolation:isolate; }
+.atlas-end-links::before { content:""; position:absolute; z-index:-1; inset:-12px -16px; border-radius:6px; background:#0b261fe0; }
+@container (max-width:360px) {
+  .atlas-actions { gap:12px; }
+  .atlas-enter { padding:0 12px; }
+  .atlas-constellation { display:none; }
+}
+
+.atlas-terrain img { aspect-ratio:3.35; object-fit:cover; object-position:50% 46%; image-rendering:pixelated; }

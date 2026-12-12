@@ -49,3 +49,29 @@ test('the horizontal-scroll hint reflects actual table overflow', () => {
   assert.equal(hint.hidden, true);
   dom.window.close();
 });
+
+test('collection search reveals collapsed guides and restores the previous list on clear', () => {
+  const dom = page(`<div class="pt-guides"><main><section class="block">
+    <h3 class="topic">Planning</h3><ul class="rows"><li>Deadlines</li><li hidden>Semester map</li></ul>
+    <button class="rows-more" data-more>Show all</button>
+    <h3 class="topic">Memory</h3><ul class="rows"><li>Recall</li></ul>
+  </section></main></div>`);
+  const doc = dom.window.document;
+  const search = doc.querySelector('.collection-search input');
+  function filter(value) {
+    search.value = value;
+    search.dispatchEvent(new dom.window.Event('input'));
+  }
+  filter('semester');
+  assert.equal(doc.querySelector('[role=status]').textContent, '1 result');
+  assert.equal(doc.querySelector('li:nth-child(2)').hidden, false);
+  assert.equal(doc.querySelector('.rows-more').hidden, true);
+  assert.equal(doc.querySelectorAll('h3')[1].hidden, true);
+  filter('missing');
+  assert.match(doc.querySelector('[role=status]').textContent, /No matches/);
+  filter('');
+  assert.equal(doc.querySelector('li:nth-child(2)').hidden, true);
+  assert.equal(doc.querySelector('.rows-more').hidden, false);
+  assert.equal(doc.querySelectorAll('h3')[1].hidden, false);
+  dom.window.close();
+});

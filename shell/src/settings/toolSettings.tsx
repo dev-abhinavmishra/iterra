@@ -1,3 +1,4 @@
+import { AtlasMasthead } from '../mosaic/AtlasMasthead';
 import { Component, lazy, Suspense, useMemo, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { PLACE_MAP } from '../places';
@@ -103,12 +104,8 @@ export function ToolSettings({ tool, onBack }: { tool: string; onBack: () => voi
           <ArrowLeft className="h-3.5 w-3.5" />
           All settings
         </button>
-        <div className="mt-6 flex items-start gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--color-sheet-2)] text-[var(--color-accent)] [&>svg]:h-6 [&>svg]:w-6">
-            {place.glyph}
-          </span>
-          <div><p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--color-mute)]">App settings</p><h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-[var(--color-ink)]">{place.label}</h1><p className="mt-1 text-[13px] text-[var(--color-mute)]">Adjust preferences for {place.label}.</p></div>
-        </div>
+        <AtlasMasthead compact object="none" eyebrow="App settings"
+          title={place.label} sub={`Adjust preferences for ${place.label}.`} className="mt-4" />
       </div>
 
       <div className="settings-tool-content overflow-hidden rounded-lg border border-[var(--color-line)] bg-[var(--color-sheet)]">

@@ -1,97 +1,157 @@
-import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { useRef } from 'react';
+import { useState } from 'react';
+import { ArrowDown, ArrowRight, ArrowUpRight, Moon, Sun, Sunset } from 'lucide-react';
 import { PLACE_MAP } from './places';
+import { MosaicGlobe } from './mosaic/MosaicGlobe';
+import { MosaicScene } from './mosaic/MosaicScene';
 import './marketing.css';
 
-const groups = [
-  { number: '01', title: 'Make a plan', description: 'Turn a full semester into a day you can actually start.', ids: ['boxed', 'syllabus', 'rhythm'] },
-  { number: '02', title: 'Make it stick', description: 'Keep your materials close and return to what matters.', ids: ['ink', 'margin', 'flashcards'] },
-  { number: '03', title: 'Make progress', description: 'Settle into focused work, practice, and see how you’re doing.', ids: ['timer', 'proof', 'gradestack'] },
+const day = [
+  {
+    name: 'Morning', icon: Sun, scene: 0, time: '08:15', title: 'Plan the day',
+    heading: 'There’s half an hour', emphasis: 'before class.',
+    copy: 'Your lab report is due tomorrow. Use the next 30 minutes to finish the graphs, then set aside time after lunch to review cellular respiration.',
+    tools: ['boxed', 'syllabus', 'rhythm'],
+  },
+  {
+    name: 'Afternoon', icon: Sunset, scene: 2, time: '15:30', title: 'Review the lecture',
+    heading: 'How much ATP', emphasis: 'does glycolysis yield?',
+    copy: 'Your notes say four ATP. The handout says two. Turns out the cell uses two ATP before it makes four. Add a card asking for the net gain.',
+    tools: ['ink', 'margin', 'flashcards'],
+  },
+  {
+    name: 'Evening', icon: Moon, scene: 1, time: '19:00', title: 'Test your recall',
+    heading: 'Try it again', emphasis: 'without notes.',
+    copy: 'Give yourself ten minutes for a practice quiz. If you still mix up the ATP counts, try drawing the whole process from memory tomorrow.',
+    tools: ['gradestack', 'proof', 'timer'],
+  },
+];
+
+const reading = [
+  ['plan-a-semester', 'Planning', 'How to plan a semester from your syllabi'],
+  ['spaced-repetition-explained', 'Memory', 'When should you review a flashcard again?'],
+  ['pomodoro-technique-for-deep-study', 'Focus', 'How to use a Pomodoro timer for studying'],
 ];
 
 export function MarketingNav() {
-  return (
-    <header className="marketing-nav">
-      <a className="marketing-nav-brand" href="/marketing" aria-label="Iterra marketing home"><span className="marketing-mark" aria-hidden="true">✳</span> iterra</a>
-      <nav className="marketing-nav-links" aria-label="Main navigation">
-        <a href="/tools">Tools</a>
-        <a href="/guides">Guides</a>
-        <a href="/topics">Topics</a>
-        <a href="/compare">Compare</a>
-        <a className="marketing-nav-cta" href="/#/today">Open workspace <ArrowUpRight size={15} aria-hidden="true" /></a>
-      </nav>
-    </header>
-  );
+  return <header className="mk-nav">
+    <a className="mk-brand" href="/" aria-label="Iterra home"><img src="/atlas/globe.webp" width="32" height="32" alt="" />Iterra</a>
+    <nav aria-label="Main navigation">
+      <a href="/tools">Tools</a><a href="/guides">Guides</a><a href="/topics">Topics</a><a href="/compare">Compare</a>
+    </nav>
+    <a className="mk-cta" href="/#/today">Open workspace <ArrowUpRight size={16} /></a>
+  </header>;
 }
 
 export function MarketingPage({ onGo }: { onGo: (url: string) => void }) {
-  const directory = useRef<HTMLElement>(null);
-  return (
-    <main className="marketing-page" id="marketing-content">
-      <section className="marketing-hero" aria-labelledby="marketing-title">
-        <div className="marketing-hero-inner">
-          <div className="marketing-copy">
-            <div className="marketing-eyebrow"><span /> A little more room to think</div>
-            <h1 id="marketing-title">Your studies,<br /><em>all together.</em></h1>
-            <p>From the first plan to the final review, Iterra gives your courses, notes, and practice a place to work together.</p>
-            <div className="marketing-actions">
-              <button className="marketing-primary" onClick={() => onGo('#/today')}>Open your workspace <ArrowRight size={17} aria-hidden="true" /></button>
-              <button className="marketing-text-link" onClick={() => directory.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>See what’s inside <ArrowDown size={15} aria-hidden="true" /></button>
-            </div>
-            <div className="marketing-hero-note"><span>✳</span> A thoughtful space for the work of learning.</div>
+  const [index, setIndex] = useState(0);
+  const [tool, setTool] = useState(day[0].tools[0]);
+  const [zoom, setZoom] = useState(false);
+  const current = day[index];
+  const selected = PLACE_MAP[tool];
+  function selectPeriod(i: number) {
+    setIndex(i);
+    setTool(day[i].tools[0]);
+  }
+
+  return <main className="marketing-page" id="marketing-content">
+    <section className="mk-sky" aria-labelledby="marketing-title">
+      {day.map(({scene}) => <img key={scene} src={`/atlas/valley-${scene}.png`} alt=""
+        className="mk-land" data-active={scene === current.scene} />)}
+      <div className="mk-wrap mk-horizon">
+        <div className="mk-copy">
+          <div className="mk-label"><i /> Studying with Iterra</div>
+          <h1 id="marketing-title">What’s due<br /><em>this week?</em></h1>
+          <p>See deadlines for all your classes in Iterra. When it’s time to study, open a course to find your notes and practice questions.</p>
+          <div className="mk-actions">
+            <button className="mk-cta" onClick={() => onGo('#/today')}>Open workspace <ArrowRight size={17} /></button>
+            <a href="#study-day">See an example <ArrowDown size={16} /></a>
           </div>
-          <div className="marketing-preview">
-            <div className="marketing-preview-label"><span>YOUR STUDY WORKSPACE</span><span>01 / TODAY</span></div>
-            <div className="marketing-preview-window"><div className="marketing-window-bar"><span><i /><i /><i /></span><span>ITERRA / TODAY</span><span>✳</span></div><img src="/shots/today.webp" alt="Iterra Today workspace showing a study overview" width="1440" height="900" /></div>
-            <div className="marketing-preview-caption"><span>Everything has a place.</span><span>↗</span></div>
+          <small>Iterra is free and saves your work in this browser. No sign-up needed.</small>
+        </div>
+        <div className="mk-dial">
+          <div className="mk-label" aria-live="polite">{current.time} &nbsp; / &nbsp; {current.title}</div>
+          <div role="group" aria-label="Choose a time of day">
+            {day.map(({name, icon: Icon}, i) => <button key={name} aria-pressed={index === i}
+              onClick={() => selectPeriod(i)}><Icon size={16} />{name}</button>)}
           </div>
         </div>
-        <div className="marketing-hero-bottom"><span>AN INTEGRATED STUDY WORKSPACE</span><span>PLAN · LEARN · PRACTICE</span></div>
-      </section>
+      </div>
+    </section>
 
-      <section className="marketing-intro" aria-labelledby="marketing-intro-title">
-        <div className="marketing-section-label">THE IDEA <span> / 01</span></div>
-        <div><h2 id="marketing-intro-title">Less scattered.<br /><em>More in your element.</em></h2><p>Studying is more than a to-do list. It’s the plans you make, the ideas you collect, and the things you come back to. Iterra brings those pieces into one calm space, so it’s easier to find your next step.</p></div>
-      </section>
-
-      <section className="marketing-catalog" id="marketing-tools" ref={directory} aria-labelledby="marketing-tools-title">
-        <div className="marketing-catalog-heading"><div><div className="marketing-section-label">THE TOOLKIT <span> / 02</span></div><h2 id="marketing-tools-title">A place for every<br /><em>part of the process.</em></h2></div><p>Start wherever you are. Each tool has a job to do, and they feel right at home together.</p></div>
-        <div className="marketing-groups">
-          {groups.map(group => <section key={group.title} className="marketing-group">
-            <div className="marketing-group-top"><span>{group.number} /</span><span>✳</span></div>
-            <h3>{group.title}</h3><p>{group.description}</p>
-            <div className="marketing-tool-list">{group.ids.map(id => { const place = PLACE_MAP[id]; return <a key={id} className="marketing-tool" href={`/tools/${id}`}><span className="marketing-glyph" aria-hidden="true">{place.glyph}</span><span><strong>{place.app}</strong><small>{place.shortDesc}</small></span><ArrowUpRight size={17} aria-hidden="true" /></a>; })}</div>
-          </section>)}
-        </div>
-      </section>
-
-      <section className="marketing-story" aria-labelledby="marketing-story-title">
-        <div className="marketing-story-image"><img src="/shots/courses.webp" alt="Courses organized in the Iterra workspace" width="1440" height="900" loading="lazy" /></div>
-        <div className="marketing-story-copy"><div className="marketing-section-label">A SPACE THAT CONNECTS <span> / 03</span></div><h2 id="marketing-story-title">Your courses are<br /><em>the common thread.</em></h2><p>Give your work context. Keep the pieces of a course close, and move between planning, studying, and practice without losing sight of the bigger picture.</p><button className="marketing-text-link" onClick={() => onGo('#/courses')}>Explore courses <ArrowUpRight size={16} aria-hidden="true" /></button></div>
-      </section>
-
-      <section className="marketing-library" aria-labelledby="marketing-library-title">
-        <div className="marketing-library-head">
-          <div><div className="marketing-section-label">THE READING ROOM <span> / 04</span></div><h2 id="marketing-library-title">Good work starts with<br /><em>a good question.</em></h2></div>
-          <p>Explore practical guides, study methods, and honest comparisons for building a routine that works for you.</p>
-        </div>
-        <div className="marketing-reading-grid">
-          <a className="marketing-reading-feature" href="/guides/plan-a-semester">
-            <span className="marketing-reading-label">FEATURED GUIDE <span>01 / 03</span></span>
-            <span className="marketing-reading-art" aria-hidden="true"><span>✳</span><i /><i /><i /></span>
-            <span className="marketing-reading-category">THE LONG VIEW · PLANNING</span>
-            <strong>How to plan a semester that actually holds</strong>
-            <span className="marketing-reading-action">Read the guide <ArrowUpRight size={16} /></span>
-          </a>
-          <div className="marketing-reading-list">
-            <a href="/guides/spaced-repetition-explained"><span className="marketing-reading-label">STUDY SKILLS <span>02 / 03</span></span><strong>Spaced repetition, explained without the jargon</strong><span>Make the most of the time you spend reviewing. <ArrowUpRight size={17} /></span></a>
-            <a href="/guides/pomodoro-technique-for-deep-study"><span className="marketing-reading-label">FOCUS <span>03 / 03</span></span><strong>The pomodoro technique for deep study</strong><span>Build a little more focus into your day. <ArrowUpRight size={17} /></span></a>
+    <section id="study-day" className="mk-wrap mk-section" aria-labelledby="day-title">
+      <div className="mk-head"><div>
+        <div className="mk-label">Biology 201 · A sample study day</div>
+        <h2 id="day-title">The exam’s <em>on Friday.</em></h2>
+      </div><a href="/tools">Explore all nine tools <ArrowUpRight size={16} /></a></div>
+      <div className="mk-timeline" role="group" aria-label="Study day examples">
+        {day.map(({title, time}, i) => <button key={time} aria-pressed={index === i} onClick={() => selectPeriod(i)}>
+          <span>{time}</span>{title}
+        </button>)}
+      </div>
+      <div className="mk-tour">
+        <div>
+          <h3>{current.heading} <em>{current.emphasis}</em></h3>
+          <p>{current.copy}</p>
+          <div role="group" aria-label="Preview a tool" className="mk-tools">
+            {current.tools.map(id => <button key={id} onClick={() => setTool(id)} aria-pressed={tool === id}>
+              {PLACE_MAP[id].glyph}{PLACE_MAP[id].app}
+            </button>)}
           </div>
-          <div className="marketing-reading-index"><span className="marketing-reading-label">EXPLORE THE COLLECTION</span><h3>Find your<br /><em>next read.</em></h3><p>From exam season to note-taking, there’s more to explore.</p><nav aria-label="Explore marketing resources"><a href="/guides">All study guides <ArrowRight size={16} /></a><a href="/topics">Browse by topic <ArrowRight size={16} /></a><a href="/compare">Compare tools <ArrowRight size={16} /></a><a href="/alternatives">Find alternatives <ArrowRight size={16} /></a></nav></div>
         </div>
-      </section>
+        <figure>
+          <button className="mk-shot" aria-label={`Enlarge ${selected.app} preview`} onClick={() => setZoom(true)}>
+            <img src={`/shots/${tool}.webp`} alt={`${selected.app} with sample study work`} />
+          </button>
+          <figcaption aria-live="polite">
+            <span className="mk-caption">{selected.tagline}</span>
+            <a href={`/tools/${tool}`}>How {selected.app} works <ArrowUpRight size={15} /></a>
+            <button onClick={() => onGo('#/p/' + tool)}>Open {selected.app} <ArrowRight size={15} /></button>
+          </figcaption>
+        </figure>
+      </div>
+      {zoom && <dialog className="mk-zoom" aria-label={selected.app + ' preview'} ref={el => el?.showModal()}
+        onClose={() => setZoom(false)} onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
+        <form method="dialog"><button>Close preview ×</button></form>
+        <img src={`/shots/${tool}.webp`} alt={selected.app + ' workspace'} />
+      </dialog>}
+    </section>
 
-      <footer className="marketing-end"><div className="marketing-end-main"><div><div className="marketing-section-label">READY WHEN YOU ARE</div><h2>Make space for<br /><em>good work.</em></h2></div><button className="marketing-primary" onClick={() => onGo('#/today')}>Open your workspace <ArrowRight size={17} aria-hidden="true" /></button></div><div className="marketing-end-bottom"><div className="marketing-end-brand"><span>✳</span> iterra <small>A place for your studies.</small></div><nav aria-label="Resources"><a href="/tools">Tools</a><a href="/guides">Guides</a><a href="/topics">Topics</a><a href="/compare">Comparisons</a><a href="/alternatives">Alternatives</a><button onClick={() => onGo('#/settings')}>Data &amp; backup</button></nav></div></footer>
-    </main>
-  );
+    <section className="mk-course">
+      <div className="mk-wrap mk-section">
+        <div className="mk-orbit" aria-hidden="true"><MosaicGlobe className="mk-globe" /></div>
+        <div>
+          <div className="mk-label">Courses and library</div>
+          <h2>Where did I put<br /><em>that handout?</em></h2>
+          <p>Look in Biology 201 for the reading you saved with your lecture notes. Can’t remember which class it was for? Search the library across all your courses.</p>
+          <div className="mk-actions">
+            <button className="mk-cta" onClick={() => onGo('#/courses')}>Browse courses <ArrowRight size={16} /></button>
+            <button onClick={() => onGo('#/library')}>Open library <ArrowUpRight size={16} /></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section className="mk-wrap mk-section" aria-labelledby="reading-title">
+      <div className="mk-head"><div><div className="mk-label">Study guides</div>
+        <h2 id="reading-title">A few ways to <em>get started</em></h2></div><a href="/guides">All study guides <ArrowUpRight size={16} /></a></div>
+      <div className="mk-reading">
+        {reading.map(([slug, topic, title], i) => <a key={slug} href={'/guides/' + slug}>
+          <img src={`/atlas/valley-${i}.png`} width="480" height="220" loading="lazy" alt="" />
+          <div className="mk-label">{topic}<ArrowUpRight size={17} /></div><h3>{title}</h3>
+        </a>)}
+      </div>
+    </section>
+    <footer className="mk-foot">
+      <MosaicScene className="mk-sea" />
+      <div className="mk-wrap">
+        <h2>Plan the rest of <em>today.</em></h2>
+        <button className="mk-cta" onClick={() => onGo('#/today')}>Open workspace <ArrowRight size={17} /></button>
+        <nav aria-label="Resources">
+          <a href="/">Iterra home</a><a href="/tools">Tools</a><a href="/guides">Guides</a><a href="/topics">Topics</a>
+          <a href="/compare">Comparisons</a><a href="/alternatives">Alternatives</a>
+          <button onClick={() => onGo('#/settings')}>Data &amp; backup</button>
+        </nav>
+      </div>
+    </footer>
+  </main>;
 }

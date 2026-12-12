@@ -54,36 +54,26 @@ export const TOOLS = [
     id: 'boxed',
     path: '/tools/boxed',
     name: 'Boxed',
-    kicker: 'Daily Board',
-    title: 'Boxed — Time-Blocking & Brain-Dump Planner',
-    description:
-      'Boxed is a daily planner that captures every task in a brain dump, helps you pick what matters, and time-boxes the work into your day — inside Iterra’s all-in-one study workspace.',
-    h1: 'A day, <em>boxed</em> and planned',
-    lede: 'Dump everything on your mind, pick the few things that actually matter, and give each one a box of time. Boxed turns a scattered to-do list into a day you can execute.',
+    kicker: 'Daily planner',
+    title: 'Boxed | Daily planner for students',
+    description: 'Turn your to-do list into a schedule. Give each task a start time and see what fits between classes.',
+    h1: 'Make a plan for <em>today</em>',
+    lede: 'Turn your to-do list into a schedule. Give each task a start time and see what fits between classes.',
     features: [
-      'Brain-dump capture — get it all out of your head first, prioritize second',
-      'Time-boxed blocks that live inside your course schedule',
-      'Works inside Iterra’s Today view, so “what’s next” is always visible',
-      'Local-first: your plan lives in your browser, not a server',
+      'Write down everything you need to do.',
+      'Pick the tasks that need attention today.',
+      'Set aside time for each task.',
+      'Check your plan in Today.',
     ],
     faqs: [
-      { q: "Do I have to plan my whole week in Boxed?", a: "No — Boxed works day by day. Dump today's tasks, pick the few that matter, time-box them, and done. The weekly view fills in on its own as you use it." },
-      { q: "What happens to tasks I don't finish?", a: "They don't vanish. Unfinished boxes roll forward so tomorrow's dump starts honest instead of starting over." },
-      { q: "Is Boxed a calendar or a to-do list?", a: "It's the step between them. A to-do list says what; a calendar says when. Boxed turns 'study bio' into 'bio reading, 2–4pm, Tuesday' — a commitment small enough to keep." },
-      { q: "How is Boxed different from just using my phone's reminders?", a: "Reminders ping you once; Boxed holds the whole shape of the day. The dump, the prioritization, and the time-boxes all live together — a reminder tells you to look, a box tells you what to do with the next two hours." },
-      { q: "Can Boxed handle group projects or shared deadlines?", a: "Boxed is personal — it plans your day, not your team's. Shared deadlines belong in Margin as course materials or in whatever your group actually uses; the tool's job is making sure your slice of the work has a box." },
+      { q: 'Do I need to plan the whole week?', a: 'No. You can start with just the next hour.' },
+      { q: 'What if I don’t know how long a task will take?', a: 'Set aside 20 minutes for a first pass. Once you’ve started, you’ll have a better idea of how much time to leave.' },
     ],
-    facts: [
-      'Brain dump first',
-      'Time-boxed blocks',
-      'Rolls work forward',
-      'No account'
-    ],
+    facts: ['Task list', 'Priorities', 'Time blocks', 'Daily schedule'],
     workflow: [
-      { t: 'Dump the day', d: 'Empty your head into Boxed first — tasks, worries, half-ideas. Nothing gets prioritized until it’s out.' },
-      { t: 'Pick the vital few', d: 'Choose the three to five boxes that would make today a win. Everything else waits or rolls.' },
-      { t: 'Time-box each one', d: 'Give each chosen task a realistic block — 25 minutes for admin, 90 for deep work — and let the timer hold you to it.' },
-      { t: 'Close the loop', d: 'At day’s end, unfinished boxes roll forward honestly instead of vanishing into guilt.' }
+      { t: 'Before class', d: 'List the lab report, reading and library return.' },
+      { t: 'At lunch', d: 'Return the book on the way to the library.' },
+      { t: 'After lunch', d: 'Reserve 45 minutes to finish the report before your next class.' },
     ],
     keywords: ['time blocking app', 'daily planner', 'brain dump app', 'to-do list'],
     updated: '2026-10-30',
@@ -92,36 +82,26 @@ export const TOOLS = [
     id: 'syllabus',
     path: '/tools/syllabus',
     name: 'Syllabus',
-    kicker: 'Planning · the Folio',
-    title: 'Syllabus — Course Planner & Study Schedule',
-    description:
-      'Syllabus is a course planner and study schedule organizer: terms, courses, weekly blocks, and commitments in a registrar’s folio — part of Iterra’s study workspace.',
-    h1: 'Every course, every week, <em>one folio</em>',
-    lede: 'Set up your term once — courses, meeting times, commitments — and Syllabus lays out the week for you. Schedule study blocks, keep track of what’s overdue, and let finished focus sessions file their minutes back into the plan.',
+    kicker: 'Course planner',
+    title: 'Syllabus | Course planner for students',
+    description: 'Put classes and deadlines on the same schedule. When two assignments are due on Friday, you can see where to start earlier.',
+    h1: 'See the <em>week ahead</em>',
+    lede: 'Put classes and deadlines on the same schedule. When two assignments are due on Friday, you can see where to start earlier.',
     features: [
-      'Course and term setup with weekly schedule blocks',
-      'Commitments and assignments tracked against real dates',
-      'Launches bound focus-timer sessions straight from your next block',
-      'Feeds Iterra’s Today workspace and course dossiers automatically',
+      'Add a course for each class.',
+      'Enter meeting times.',
+      'Keep track of assignments and due dates.',
+      'Plan study sessions around your other commitments.',
     ],
     faqs: [
-      { q: "Do I have to set up every course manually?", a: "Once per term, yes — and that's the point. Ten minutes of setup in week one buys you a semester of 'what's due when' answered automatically." },
-      { q: "Does Syllabus replace my Google Calendar?", a: "It plans the study blocks; your calendar keeps the lectures. Most students run both — Syllabus decides what to work on, the calendar decides where you physically are." },
-      { q: "What if my schedule changes mid-semester?", a: "The folio is meant to be edited, not worshipped. Move a block, drop a commitment, and the week replans around it." },
-      { q: "Can Syllabus handle irregular schedules — night classes, internships?", a: "Yes — blocks aren't tied to a MWF/TT pattern. If your week looks like nothing, that's fine; the folio plans around whatever slots you actually have, including one-off blocks." },
-      { q: "Does Syllabus know my exam dates automatically?", a: "You enter them as commitments when they're announced — the syllabus PDF is the source, not the tool. Once it's in, the plan rearranges around real deadlines instead of pretending they don't exist." },
+      { q: 'Where do I get my dates?', a: 'Start with the syllabus for each class. Check your school’s calendar for breaks and exam dates.' },
+      { q: 'Should I add every reading now?', a: 'Start with the next week of reading. Add more once you know how quickly the class moves.' },
     ],
-    facts: [
-      'Term setup once',
-      'Weekly block grid',
-      'Commitment tracking',
-      'Timer-linked'
-    ],
+    facts: ['Courses', 'Class times', 'Deadlines', 'Study blocks'],
     workflow: [
-      { t: 'Set the term once', d: 'Enter courses, meeting times, and grading weights in the first week. The folio does the remembering after that.' },
-      { t: 'Place weekly blocks', d: 'Assign recurring study blocks per course at times you actually have energy — same slots every week.' },
-      { t: 'Track commitments', d: 'Add assignments and exams as they’re announced; the plan rearranges around real deadlines.' },
-      { t: 'Launch from the block', d: 'When a block arrives, start its bound focus session so planning and timing stay linked.' }
+      { t: 'Friday', d: 'Add the deadline for your history essay.' },
+      { t: 'Thursday', d: 'Leave an hour to check citations and proofread.' },
+      { t: 'Tuesday', d: 'Plan to finish a first draft before dinner.' },
     ],
     keywords: ['study planner', 'class schedule organizer', 'assignment tracker', 'course planner'],
     updated: '2026-11-05',
@@ -130,36 +110,26 @@ export const TOOLS = [
     id: 'rhythm',
     path: '/tools/rhythm',
     name: 'Rhythm',
-    kicker: 'Attendance · the Register',
-    title: 'Rhythm — Habit & Routine Tracker for Students',
-    description:
-      'Rhythm is a weekly routine and attendance tracker: log habits, study cadence, and class attendance in a register that shows your consistency at a glance.',
-    h1: 'Keep your study <em>rhythm</em> visible',
-    lede: 'Showing up beats intensity. Rhythm lays your week out like a step sequencer — routines, attendance, and study cadence — so keeping a streak is the easiest thing on the page.',
+    kicker: 'Habits and attendance',
+    title: 'Rhythm | Habits and attendance for students',
+    description: 'Keep track of the classes you attended and the routines you practiced. Use the weekly view to see where your plans need adjusting.',
+    h1: 'Which days <em>work for you?</em>',
+    lede: 'Keep track of the classes you attended and the routines you practiced. Use the weekly view to see where your plans need adjusting.',
     features: [
-      'Weekly sequencer view of routines and habits',
-      'Attendance logs for classes and study sessions',
-      'Streaks and cadence signals on the Today rail',
-      'Accepts pushes from the rest of the terrain — no double entry',
+      'Choose a routine to track.',
+      'Pick which days you’ll practice.',
+      'Record class attendance.',
+      'Look back over the week for missed sessions.',
     ],
     faqs: [
-      { q: "How is Rhythm different from a habit tracker?", a: "A habit tracker counts reps. Rhythm keeps the register — your study cadence and class attendance in one place — so 'am I actually showing up' is a glance, not a guess." },
-      { q: "Do missed days break everything?", a: "Streaks reset, patterns don't. The register is honest about the gap and keeps going — one bad week doesn't erase the semester." },
-      { q: "Can it track attendance as well as habits?", a: "Yes — that's the 'register' idea. Class attendance and study sessions live on the same weekly grid." },
-      { q: "What if I miss a whole week — do I start over?", a: "No. The register shows the gap honestly and keeps the streak history intact — you can see exactly which days broke the pattern and rebuild from there, not from zero." },
-      { q: "Can I use Rhythm for non-study habits too?", a: "Yes — gym, sleep, reading, anything with a weekly rhythm. The register doesn't care what you're tracking; it cares that you're honest about it." },
+      { q: 'Do I need a daily streak?', a: 'No. Pick the days that suit your schedule.' },
+      { q: 'What if I missed a week?', a: 'Keep the earlier entries. The gap may be useful when you look back at how your schedule changed.' },
     ],
-    facts: [
-      'Weekly register',
-      'Habit + attendance',
-      'Streak signals',
-      'Feeds Today'
-    ],
+    facts: ['Habits', 'Weekly view', 'Attendance', 'Streaks'],
     workflow: [
-      { t: 'Register the week', d: 'Lay out classes, habits, and study sessions on the weekly grid so consistency is visible.' },
-      { t: 'Log honestly', d: 'Mark what happened — attendance, sessions, streaks — even when the answer is “missed.”' },
-      { t: 'Read the pattern', d: 'Use cadence signals on Today to see whether you’re showing up, not just whether you feel busy.' },
-      { t: 'Adjust the cue', d: 'When a habit slips, change the trigger or the time — the register shows where the week leaks.' }
+      { t: 'Choose a habit', d: 'Try ten minutes of vocabulary after lunch.' },
+      { t: 'Try it twice', d: 'Pick two days when you have a gap after lunch.' },
+      { t: 'Check the week', d: 'If lab always runs late on Thursday, try Friday instead.' },
     ],
     keywords: ['habit tracker', 'routine tracker', 'study consistency', 'attendance tracker'],
     updated: '2026-11-12',
@@ -168,36 +138,26 @@ export const TOOLS = [
     id: 'flashcards',
     path: '/tools/flashcards',
     name: 'Flashcards',
-    kicker: 'the Cardfile',
-    title: 'Flashcards — Spaced-Repetition Flashcard App',
-    description:
-      'Flashcards is a spaced-repetition study app with decks, active recall, quizzes, and writing drills — a local-first alternative to paper card boxes, inside Iterra.',
-    h1: 'Recall, <em>on schedule</em>',
-    lede: 'Decks, spaced review, multiple-choice quizzes, and written recall drills. The cardfile keeps what you’ve learned one review at a time, and tells the Today rail exactly what’s due.',
+    kicker: 'Flashcards',
+    title: 'Flashcards | Spaced review and quizzes',
+    description: 'Make cards from your lecture notes and review them as they come due. Type an answer when you want to practice spelling or recall a precise term.',
+    h1: 'Quiz yourself <em>from memory</em>',
+    lede: 'Make cards from your lecture notes and review them as they come due. Type an answer when you want to practice spelling or recall a precise term.',
     features: [
-      'Decks with spaced-repetition scheduling',
-      'Quizzes and writing drills for active recall',
-      'Import cards straight from links the terrain shares',
-      'Due-count surfaces on Today — never wonder what to review',
+      'Group related questions in a deck.',
+      'Flip a card to check your answer.',
+      'Practice with multiple choice or written answers.',
+      'Rate how well you remembered a card to schedule its next review.',
     ],
     faqs: [
-      { q: "Is this real spaced repetition or just flashcards?", a: "Real scheduling — cards come due based on how you answered, not on a fixed rotation. It's deliberately simpler than Anki's engine, which is the point." },
-      { q: "Can I import decks from Quizlet or Anki?", a: "Cards can come in through links the workspace shares. There's no bulk CSV importer yet — if your deck lives in a file, copy-paste is still faster than rebuilding it." },
-      { q: "Do my decks sync to my phone?", a: "Iterra runs in the browser and works offline after first load. Sync across devices isn't wired up yet — treat it as your study device's cardfile." },
-      { q: "How many cards should I make per lecture?", a: "Fewer than you think. One idea per card, made within a day of the lecture — a deck of 30 solid cards beats 100 made in a panic the night before the exam." },
-      { q: "Can I use the same deck across multiple courses?", a: "Decks can be tagged to courses, but nothing stops you from reviewing any deck anytime. The course tag is for organization, not a lock." },
+      { q: 'How much goes on one card?', a: 'Aim for one question you can answer in a sentence. Split longer explanations into separate cards.' },
+      { q: 'What if I recognize the answer but can’t say it?', a: 'Try writing it down before flipping the card. Mark it for another review if you needed a hint.' },
     ],
-    facts: [
-      'Spaced scheduling',
-      'Quizzes + drills',
-      'Due counts on Today',
-      'Decks stay local'
-    ],
+    facts: ['Decks', 'Spaced review', 'Quizzes', 'Written answers'],
     workflow: [
-      { t: 'Make cards from notes', d: 'Turn lecture notes into atomic questions within a day — one idea per card, recall over recognition.' },
-      { t: 'Review what’s due', d: 'Let the scheduler surface today’s cards; ten honest minutes beats an hour of cramming.' },
-      { t: 'Grade without mercy', d: 'Mark “again” when recall fails — the interval resets and the card earns its place.' },
-      { t: 'Prune and grow slowly', d: 'Add new cards only as fast as reviews stay current; archive mastered decks at term’s end.' }
+      { t: 'Front', d: 'How many ATP does glycolysis produce in total?' },
+      { t: 'Back', d: 'Four. The cell uses two along the way.' },
+      { t: 'Follow-up card', d: 'What’s the net gain? Two ATP.' },
     ],
     keywords: ['flashcards', 'spaced repetition', 'active recall', 'Anki alternative'],
     updated: '2026-11-19',
@@ -206,36 +166,26 @@ export const TOOLS = [
     id: 'ink',
     path: '/tools/ink',
     name: 'Ink',
-    kicker: 'Notes · the Desk',
-    title: 'Ink — Linked Note-Taking App for Students',
-    description:
-      'Ink is a long-form note-taking app with wiki-links, folders, daily pages, and focus writing — local-first notes that connect to your courses inside Iterra.',
-    h1: 'Notes that <em>connect</em> like ideas do',
-    lede: 'A writing desk for lecture notes, essays, and thinking-out-loud. Wiki-links connect your notes into something like a personal knowledge graph, and the whole thing stays in your browser.',
+    kicker: 'Notes',
+    title: 'Ink | Notes for students',
+    description: 'Write notes during a lecture and link them to earlier pages. When the same idea comes up again, you can follow the link back to your first example.',
+    h1: 'Pick up where <em>class ended</em>',
+    lede: 'Write notes during a lecture and link them to earlier pages. When the same idea comes up again, you can follow the link back to your first example.',
     features: [
-      'Long-form writing with wiki-style links between notes',
-      'Folders and daily pages for lectures and journals',
-      'Course-tagged notes that appear in Iterra’s course dossiers',
-      'Local-first and offline — no account, no sync server',
+      'Keep lecture notes in course folders.',
+      'Connect related pages with links.',
+      'Jot down questions on a daily page.',
+      'Hide distractions while you write.',
     ],
     faqs: [
-      { q: "Are my notes actually private?", a: "Yes — Ink is local-first. Notes live in your browser's storage, not a server. Export them anytime; nothing is held hostage." },
-      { q: "Does Ink support markdown?", a: "Ink is built for long-form writing with wiki-links between notes. Pasting markdown works; it isn't a markdown editor first." },
-      { q: "Can notes connect to my courses and cards?", a: "Yes — notes can be tagged to courses and wiki-linked to each other, so a lecture note can surface inside the course dossier alongside its flashcards." },
-      { q: "What happens if I need my notes on another computer?", a: "Export them — Ink is local-first, so your data is yours to move. There's no sync service holding them hostage, which is the trade: portability over convenience." },
-      { q: "Is Ink good for long essays or just notes?", a: "Both — it's a writing desk, not a sticky-note app. Wiki-links and daily pages help with thinking, but the editor handles long-form prose without breaking a sweat." },
+      { q: 'What goes on a daily page?', a: 'Try a question for office hours or a reading suggestion you haven’t sorted yet.' },
+      { q: 'When should I link two notes?', a: 'If you find yourself copying the same explanation, link to the original page.' },
     ],
-    facts: [
-      'Wiki-linked notes',
-      'Course-tagged',
-      'Daily pages',
-      'Local-first'
-    ],
+    facts: ['Folders', 'Linked notes', 'Daily pages', 'Focus mode'],
     workflow: [
-      { t: 'Capture in daily pages', d: 'Keep lecture notes and thinking in daily pages so the raw stream is never lost.' },
-      { t: 'Link as you understand', d: 'Wiki-link concepts to courses and other notes so ideas connect while they’re fresh.' },
-      { t: 'Review within a day', d: 'Revisit notes within 24 hours, fill gaps, and write the cue questions that make them testable.' },
-      { t: 'Let courses cite it', d: 'Tag notes to courses so they surface inside dossiers alongside cards and materials.' }
+      { t: 'During class', d: 'Write down the professor’s example of opportunity cost.' },
+      { t: 'After class', d: 'Link the example to last week’s notes on trade-offs.' },
+      { t: 'Before the exam', d: 'Add an example of your own and explain what you gave up.' },
     ],
     keywords: ['note taking app', 'linked notes', 'Zettelkasten', 'lecture notes app'],
     updated: '2026-10-22',
@@ -244,36 +194,26 @@ export const TOOLS = [
     id: 'margin',
     path: '/tools/margin',
     name: 'Margin',
-    kicker: 'Study Materials · the Margin',
-    title: 'Margin — Course Study Material Organizer',
-    description:
-      'Margin is a study material organizer: store recordings, documents, handouts, and class files filed by course — the shelf your notes and flashcards draw from.',
-    h1: 'Every handout, <em>filed by course</em>',
-    lede: 'Recordings, PDFs, slides, and scanned handouts — Margin keeps the raw material of your courses on one shelf, tagged so Notes, Flashcards, and Today can all reach it.',
+    kicker: 'Course materials',
+    title: 'Margin | Course materials for students',
+    description: 'Keep PDFs, recordings and slides with their course. Give each file a name you’ll recognize when you’re looking for it weeks later.',
+    h1: 'Find the right <em>handout</em>',
+    lede: 'Keep PDFs, recordings and slides with their course. Give each file a name you’ll recognize when you’re looking for it weeks later.',
     features: [
-      'Store recordings, documents, and class files per course',
-      'Automatic organization by course and topic',
-      'Document chat and analysis (optional AI providers)',
-      'Everything else in Iterra can cite what’s on the shelf',
+      'Import files from class.',
+      'Keep recordings with related handouts.',
+      'Organize materials by course.',
+      'Reopen a document while you study.',
     ],
     faqs: [
-      { q: "What can I store in Margin?", a: "Recordings, PDFs, slides, scanned handouts — the raw material of a course, filed by course and topic so Notes and Flashcards can reach it." },
-      { q: "Is Margin a Google Drive replacement?", a: "No — Drive stores files; Margin organizes course material. Think of it as the shelf your notes and cards draw from, not a sync client." },
-      { q: "Is there a storage limit?", a: "Everything lives in your browser, so you're bounded by browser storage — generous for documents and recordings, but very large media libraries are worth keeping elsewhere too." },
-      { q: "Can I share materials with classmates?", a: "Margin is a personal shelf — sharing happens through exports. If your study group needs a shared drive, use a real one; Margin's job is keeping *your* copy organized." },
-      { q: "Does Margin work with scanned handwritten notes?", a: "Yes — images and scans file the same as PDFs. Handwritten notes that get scanned become searchable course material instead of drawer clutter." },
+      { q: 'Where should I write my notes?', a: 'Keep the original file in Margin and use Ink for your notes.' },
+      { q: 'How can I tell similar files apart?', a: 'Include the date or topic in the name. For practice sheets, label the question sheet and answer key separately.' },
     ],
-    facts: [
-      'Course-filed shelf',
-      'Docs + recordings',
-      'Cited by tools',
-      'Browser storage'
-    ],
+    facts: ['PDFs', 'Recordings', 'Handouts', 'Course folders'],
     workflow: [
-      { t: 'File by course', d: 'Drop recordings, PDFs, and handouts onto the course shelf as they arrive.' },
-      { t: 'Let tools reach it', d: 'Notes, cards, and dossiers can cite what’s on the shelf instead of duplicating it.' },
-      { t: 'Review the raw material', d: 'Use document chat and analysis to interrogate slides and readings before class.' },
-      { t: 'Export what matters', d: 'Keep the shelf local-first; export anything you’d be sad to lose.' }
+      { t: 'Save the slides', d: 'Add the lecture PDF to Biology 201.' },
+      { t: 'Name the topic', d: 'Use “Week 4, cell division” so you can spot it later.' },
+      { t: 'Add the recording', d: 'Use the same week and topic for the audio.' },
     ],
     keywords: ['study material organizer', 'lecture notes storage', 'course files', 'PDF organizer for students'],
     updated: '2026-11-02',
@@ -282,36 +222,26 @@ export const TOOLS = [
     id: 'gradestack',
     path: '/tools/gradestack',
     name: 'GradeStack',
-    kicker: 'Assessments · the Mark Book',
-    title: 'GradeStack — Quiz & Bubble-Sheet Grading Tool',
-    description:
-      'GradeStack builds assessments, scans bubble-sheet answer sheets, grades them, and tracks score trends — a mark book for teachers and self-quizzers inside Iterra.',
-    h1: 'From answer sheet <em>to insight</em>',
-    lede: 'Build the assessment, print the sheet, scan it back, get scores and trends. GradeStack turns a stack of paper into a mark book that remembers every attempt.',
+    kicker: 'Tests and grading',
+    title: 'GradeStack | Tests and grading for students',
+    description: 'Create a test, score an answer sheet and see which questions you missed. Keep the results for your next round of practice.',
+    h1: 'Check a <em>practice test</em>',
+    lede: 'Create a test, score an answer sheet and see which questions you missed. Keep the results for your next round of practice.',
     features: [
-      'Assessment builder with printable bubble sheets',
-      'Sheet scanning and automatic grading',
-      'Score trends and analytics across attempts',
-      'Roster and camera capture run right in the browser',
+      'Build a set of questions.',
+      'Enter an answer key.',
+      'Scan completed sheets and check the marks.',
+      'Compare scores in the gradebook.',
     ],
     faqs: [
-      { q: "Do I need a physical scanner?", a: "No — capture works through your device camera in the browser. You print the bubble sheet, students fill it in, you photograph it." },
-      { q: "Is GradeStack only for teachers?", a: "Teachers get the roster and class analytics; anyone self-quizzing gets the same builder and grading without the classroom layer." },
-      { q: "Can it grade freeform written answers?", a: "No — it's built for structured answer sheets (bubbles and scantron-style marks), not essay grading. For written work, Ink's notes and Proof's error log do the heavy lifting." },
-      { q: "Can students use GradeStack for self-quizzing?", a: "Yes — the builder and grading work without the roster layer. Build a sheet from your notes, scan your own answers, and get the same score trends teachers get." },
-      { q: "What if a student fills the sheet wrong or marks two answers?", a: "The scanner flags ambiguous marks for review — it doesn't guess silently. You see the flagged sheets and decide, which keeps grading honest without needing a physical scantron." },
+      { q: 'Do I need a paper sheet?', a: 'You can take a digital assessment in GradeStack. Scanning is for answers you’ve marked on paper.' },
+      { q: 'What should I check after scanning?', a: 'Compare the marks with the paper sheet, especially where you erased or changed an answer.' },
     ],
-    facts: [
-      'Printable sheets',
-      'Camera grading',
-      'Score trends',
-      'Roster support'
-    ],
+    facts: ['Tests', 'Answer sheets', 'Scanning', 'Gradebook'],
     workflow: [
-      { t: 'Build the assessment', d: 'Create the quiz and printable bubble sheet in one pass — questions map to the sheet automatically.' },
-      { t: 'Print and sit', d: 'Hand out the sheet; students fill bubbles while you prepare the capture.' },
-      { t: 'Scan and grade', d: 'Photograph sheets with the device camera; grading runs in the browser with no scanner needed.' },
-      { t: 'Read the trends', d: 'Score analytics show which concepts the class missed — feed that back into review.' }
+      { t: 'Set up', d: 'Make a short quiz on the last two chapters.' },
+      { t: 'Score the quiz', d: 'Compare the marked answers with your key.' },
+      { t: 'Review', d: 'If both missed questions involve units, try another conversion problem.' },
     ],
     keywords: ['bubble sheet grading', 'quiz maker', 'scantron alternative', 'classroom grading tool'],
     updated: '2026-11-15',
@@ -320,36 +250,26 @@ export const TOOLS = [
     id: 'timer',
     path: '/tools/timer',
     name: 'Timer',
-    kicker: 'the Instruments',
-    title: 'Timer — Pomodoro & Focus Timer for Study',
-    description:
-      'Timer is a focus timer with pomodoro sessions, interval routes, a stopwatch, and a session ledger — study minutes file themselves back into your planner.',
-    h1: 'Time, measured in <em>sessions</em>',
-    lede: 'Split-flap instruments for deep work: countdowns, interval routes, a stopwatch, and a ledger of every session. Start a session from your plan and the minutes file themselves back into it.',
+    kicker: 'Study timer',
+    title: 'Timer | Study timer for students',
+    description: 'Use the stopwatch to find out how long a reading takes. If you only have twenty minutes, start a countdown instead.',
+    h1: 'How long does <em>a chapter take?</em>',
+    lede: 'Use the stopwatch to find out how long a reading takes. If you only have twenty minutes, start a countdown instead.',
     features: [
-      'Pomodoro-style focus sessions and interval routes',
-      'Stopwatch and session ledger for honest time tracking',
-      'Launched from Syllabus blocks — planning and timing stay linked',
-      'Today rail shows what’s running and how much is logged',
+      'Count down to the end of a study block.',
+      'Alternate study intervals and breaks.',
+      'Measure elapsed time with the stopwatch.',
+      'Look back at your sessions.',
     ],
     faqs: [
-      { q: "Are the pomodoro lengths customizable?", a: "Yes — sessions and interval routes are configurable, and you can launch a session straight from a Syllabus block so the plan and the timer stay linked." },
-      { q: "Does Timer track time even when I'm not in a session?", a: "It logs sessions you start — honest focus time, not ambient surveillance. The ledger shows what you actually sat down for." },
-      { q: "Can I use the timer without the rest of Iterra?", a: "Timer lives inside the workspace — open Iterra in a mobile browser and it's there, offline, no account." },
-      { q: "What if I need to pause mid-session?", a: "Pause works — the session keeps its place and the ledger only counts finished time. A break you actually take beats a session you abandon and restart." },
-      { q: "Does the timer work on my phone during a study session?", a: "Yes — Iterra runs in any modern browser, and the timer works offline after first load. Phone or laptop, the ledger follows your account-free workspace." },
+      { q: 'Do I have to use 25-minute sessions?', a: 'No. Choose a length that fits the task and the time you have.' },
+      { q: 'When should I use intervals?', a: 'Try intervals for a longer session when you want a reminder to take breaks.' },
     ],
-    facts: [
-      'Pomodoro + intervals',
-      'Session ledger',
-      'Launches from blocks',
-      'Works offline'
-    ],
+    facts: ['Countdown', 'Intervals', 'Stopwatch', 'Session history'],
     workflow: [
-      { t: 'Pick the work', d: 'Choose the task or Syllabus block you’re about to do — the timer starts from the plan, not from guilt.' },
-      { t: 'Set the interval', d: 'Use a pomodoro for shallow work or a longer route for deep blocks; the method fits the task.' },
-      { t: 'Take real breaks', d: 'Breaks mean stepping away — the ledger counts sessions, not screen time.' },
-      { t: 'Let minutes file back', d: 'Completed sessions return to the planner and Today rail, so the week shows honest focus time.' }
+      { t: 'Read', d: 'Start the stopwatch and read five pages at your usual pace.' },
+      { t: 'Estimate', d: 'If five pages took ten minutes, allow about half an hour for the next fifteen.' },
+      { t: 'Adjust', d: 'Leave extra time if you’ll be taking notes.' },
     ],
     keywords: ['pomodoro timer', 'focus timer', 'study timer', 'time tracking for students'],
     updated: '2026-10-19',
@@ -358,36 +278,26 @@ export const TOOLS = [
     id: 'proof',
     path: '/tools/proof',
     name: 'Proof',
-    kicker: 'Calculations · the Workbench',
-    title: 'Proof — Step-by-Step Math Problem Workbench',
-    description:
-      'Proof is a math workbench for step-by-step problem solving: problem sets, derivations, and an error log that brings missed concepts back for review.',
-    h1: 'Work the problem, <em>keep the proof</em>',
-    lede: 'Math doesn’t get easier by rereading answers — it gets easier by doing the steps. Proof gives you problem sets, room for derivations, and an error log that brings back whatever you missed.',
+    kicker: 'Math practice',
+    title: 'Proof | Math practice for students',
+    description: 'Work through a problem one step at a time. Save the step that tripped you up so you can try a similar problem later.',
+    h1: 'Where did the <em>sign change?</em>',
+    lede: 'Work through a problem one step at a time. Save the step that tripped you up so you can try a similar problem later.',
     features: [
-      'Problem sets with step-by-step working space',
-      'Error log that resurfaces missed concepts for review',
-      'Course-linked so work ties back to your syllabus',
-      'Review queue feeds the Today workspace',
+      'Practice a set of problems.',
+      'Follow the steps in a solution.',
+      'Compare your work with the result.',
+      'Record mistakes for later review.',
     ],
     faqs: [
-      { q: "Does Proof just solve the problem for me?", a: "No — it's a workbench, not an answer machine. You work the steps; Proof keeps the problem set, your derivations, and resurfaces what you missed." },
-      { q: "What subjects does Proof work for?", a: "Anything with derivations — math, physics, chemistry, economics. If the answer is a process rather than a number, Proof's step-by-step space is built for it." },
-      { q: "How does the error log decide what to resurface?", a: "Missed problems get filed by concept, not just by question — so a derivative you botched on Tuesday resurfaces when Friday's set hits the same idea, regardless of how the numbers change." },
-      { q: "What subjects does it cover?", a: "Math-first: problem sets, step-by-step working, and an error log that brings missed concepts back around for review." },
-      { q: "Is it a graphing calculator replacement?", a: "It complements one — Proof is for practicing method, not for computing answers quickly. The error log is what makes it study software instead of a solver." },
+      { q: 'What should I write in the error log?', a: 'Name the step you’d change. “I divided by 2 instead of −2” gives you something specific to check next time.' },
+      { q: 'How do I know I’ve learned the method?', a: 'Change one number in the problem and try again without looking at the steps.' },
     ],
-    facts: [
-      'Step-by-step workbench',
-      'Error log review',
-      'Course-linked sets',
-      'Feeds Today queue'
-    ],
+    facts: ['Problem sets', 'Worked steps', 'Checks', 'Error log'],
     workflow: [
-      { t: 'Assign the set', d: 'Pick course-linked problem sets matched to what the syllabus says is coming.' },
-      { t: 'Work the steps', d: 'Attempt problems before checking anything — the struggle is where the learning happens.' },
-      { t: 'Log the misses', d: 'The error log captures what went wrong so missed concepts come back for review.' },
-      { t: 'Feed the queue', d: 'Weak areas resurface in Today and review queues instead of disappearing into a gradebook.' }
+      { t: 'Solve', d: 'Try 3 − 2x = 11. Subtract 3 from both sides to get −2x = 8.' },
+      { t: 'Check the sign', d: 'Divide by −2 to get x = −4.' },
+      { t: 'Substitute', d: 'Putting −4 back into the original equation gives 3 + 8 = 11.' },
     ],
     keywords: ['math problem solver', 'step by step math', 'error log study', 'math workbench'],
     updated: '2026-11-23',
@@ -404,176 +314,6 @@ const TOOL_NEIGHBORS = {
   gradestack: ['proof', 'syllabus', 'rhythm'],
   timer: ['boxed', 'syllabus', 'flashcards'],
   proof: ['gradestack', 'flashcards', 'timer'],
-};
-
-/* Longer-form "closer look" copy per tool — the walkthrough paragraphs that
-   turn a feature list into a page worth reading. */
-const TOOL_TOURS = {
-  boxed: [
-    'Most planners fail the same way: they ask you to decide what matters before you’ve emptied your head. Boxed flips the order. The brain dump comes first — every errand, worry, and half-formed intention lands in one place, where it stops looping in your skull. Only then do you choose.',
-    'Time-boxing is where the day gets real. “Study biology” is a wish; “bio reading, 2–4pm” is a commitment your future self can actually keep or break. Unfinished boxes roll forward instead of evaporating, so tomorrow’s dump starts from what really happened.',
-    'The dump is the underrated half. Most planners ask you to decide under pressure — what’s important, what can wait — while your head is still noisy. Boxed separates those jobs on purpose: capture first, prioritize once the noise is on paper. Students who’ve tried it say the dump alone is worth it, even on days they never open the schedule.',
-  ],
-  syllabus: [
-    'The Folio is where a semester stops being a rumor. You enter courses once — meeting times, rooms, instructor notes — and the schedule becomes the skeleton every other tool hangs off. Planned study blocks land on real days, and attendance and deadlines pick up the same course context for free.',
-    'What separates it from a generic calendar is that it knows what a course *is* inside Iterra. A block tagged to Organic Chemistry can surface its readings, its flashcard deck’s due count, and its notes without you filing anything twice. The schedule ends up being the index.',
-    'The honest limitation: it plans the study, not the lecture. Your actual class times still live wherever your registrar put them. What the Folio replaces is the spreadsheet of “I should review chapter 4” — that layer was never a calendar problem, and pretending it was is why most planners fail students.',
-  ],
-  rhythm: [
-    'Routines are the least glamorous tool here and probably the most useful. Rhythm doesn’t try to motivate you — it keeps a faithful record of what you actually did, which is the only data a habit needs. Weekly routines, attendance logs, and streaks live in one place so “am I showing up?” has a real answer.',
-    'Students consistently overestimate willpower and underestimate friction. Rhythm is built for the second problem: logging takes seconds, streaks make skipping visible, and the weekly review turns vague guilt into a pattern you can actually adjust.',
-    'The register view matters more than it looks. Habits tracked in isolation are easy to game — mark everything done, feel productive, learn nothing. Rhythm’s weekly grid makes the shape of the week visible at a glance: the courses you’re drifting on, the habits you’ve quietly dropped, the streak that’s actually alive.',
-  ],
-  flashcards: [
-    'Flashcards in Iterra are built around an uncomfortable truth: rereading feels productive and isn’t. Every deck supports active recall — you answer before you flip — and spaced review schedules cards based on how well you actually knew them, not on a fixed timer.',
-    'The writing drills matter more than they sound. Typing an answer is a harder, more honest test than recognizing one, and it’s the mode that transfers to exams. Decks attach to courses, so a card made during lecture week resurfaces during review week without any filing on your part.',
-    'Deliberately simpler than Anki, which is a feature, not a bug. Anki’s scheduling engine is excellent and its interface is a project. The cardfile trades a few scheduling knobs for a deck that takes five minutes to set up and zero minutes to dread opening. For most courses, that trade wins.',
-  ],
-  ink: [
-    'Ink treats notes as a thinking surface, not a storage unit. Wiki-links let a concept in one lecture connect to a concept in another; daily pages give you a low-friction place to think out loud; folders keep courses from dissolving into one long scroll.',
-    'The focus-writing mode is the quiet killer feature. Distraction-free prose with your links and references one keystroke away means the note stays connected to the rest of your thinking without competing for attention.',
-    'It’s also where Iterra’s local-first claim stops being abstract. Your notes — the most personal files a student has — never leave the browser. No sync service to breach, no company pivot that turns your semester into a hostage situation. Export when you want a copy; otherwise it just stays yours.',
-  ],
-  margin: [
-    'Margin is the shelf behind the desk. Recordings, PDFs, handouts, and imported class files live here, filed by course, ready to surface wherever you’re working — a recording’s timestamp can point at the exact moment a concept got explained.',
-    'It exists because study materials have a habit of scattering across downloads folders and chat apps. Keeping them course-tagged means “what was that example the professor gave?” is a search, not an archaeology project.',
-    'The shelf also answers the question every student asks too late: where did that recording go? Lecture capture, scanned handouts, professor slides — if it entered through Margin, it’s filed by course and reachable from the same place your notes and cards live.',
-  ],
-  gradestack: [
-    'GradeStack is the part of studying nobody enjoys and everybody needs. It builds assessments, reads completed answer sheets back in, and keeps a gradebook that shows score trends over time — so a bad week reads as data instead of a verdict.',
-    'The error log is the real study tool hiding inside it. Missed questions get filed where you’ll actually see them again, which closes the loop between being graded and getting better.',
-  ],
-  timer: [
-    'The Instruments are deliberately analog in spirit: a countdown, an interval route, a stopwatch, and a session ledger. No streaks, no guilt mechanics — just honest timekeeping for work that needs a boundary.',
-    'Focus sessions pair naturally with time-boxed planning. Park a 50-minute block from Boxed here and the timer holds the boundary while the plan holds the intention. The session log at the end of the week is the most truthful productivity metric you’ll find.',
-  ],
-  proof: [
-    'Proof is a workbench, not an answer machine. It walks math problems step by step — derivations, substitutions, checks — so you can follow the reasoning instead of just copying the result. Every problem you miss gets filed in an error log for review.',
-    'It connects to GradeStack for the assessment side of the same course: the workbench builds the problem sets, the mark book reads the results, and the error log makes sure today’s mistake becomes next week’s recall.',
-  ],
-};
-
-/* One deeper-dive section per tool page — the visual variety between the
-   "closer look" tour and the study-day workflow. Rendered with renderBlocks. */
-const TOOL_EXTRAS = {
-  boxed: {
-    h2: 'The anatomy of a Boxed day',
-    blocks: [
-      { k: 'p', t: 'A Boxed day has a shape most students never see until it becomes routine:' },
-      { k: 'steps', items: [
-        'Morning dump — five minutes, everything on your mind, no filtering.',
-        'Choose the vital few — three to five boxes that actually matter today.',
-        'Time-box each one — a start and an end, not "sometime this afternoon".',
-        'Execute the boxes — the schedule holds the boundary.',
-        'Evening rollover — unfinished boxes move forward honestly, not silently.',
-      ]},
-      { k: 'quote', t: 'The dump is the underrated half. Most planners ask you to decide under pressure — what’s important, what can wait — while your head is still noisy.' },
-    ],
-  },
-  syllabus: {
-    h2: 'How a semester lives in Syllabus',
-    blocks: [
-      { k: 'p', t: 'A semester in the Folio moves through predictable phases — and each one asks something different of you:' },
-      { k: 'timeline', items: [
-        { when: 'Week 1', what: 'Enter courses, meeting times and commitments — the skeleton goes up before the noise does.' },
-        { when: 'Weeks 2–8', what: 'Study blocks land on real days; readings and reviews attach to the courses they belong to.' },
-        { when: 'Midterms', what: 'Deadline and attendance tracking surfaces what is actually due — no spreadsheet required.' },
-        { when: 'Finals week', what: 'The schedule becomes the index: every block already knows its course, its deck, its notes.' },
-      ]},
-      { k: 'p', t: 'The honest limitation stays honest: Syllabus plans the study, not the lecture. Your class times still live wherever your registrar put them.' },
-    ],
-  },
-  rhythm: {
-    h2: 'What Rhythm actually measures',
-    blocks: [
-      { k: 'p', t: 'Rhythm does not measure productivity — it measures showing up. Those are different things, and confusing them is why most habit apps fail.' },
-      { k: 'deflist', items: [
-        { t: 'Weekly routines', d: 'The repeating commitments — study blocks, gym, sleep — tracked as habits, not tasks.' },
-        { t: 'Attendance', d: 'Whether you went, not whether you meant to — the record is the point.' },
-        { t: 'Streaks', d: 'Consecutive weeks of showing up — visible, honest, occasionally annoying.' },
-        { t: 'The weekly grid', d: 'The register view: the shape of your week at a glance, drift included.' },
-      ]},
-      { k: 'quote', t: 'Habits tracked in isolation are easy to game — mark everything done, feel productive, learn nothing.' },
-    ],
-  },
-  flashcards: {
-    h2: 'Inside a cardfile deck',
-    blocks: [
-      { k: 'p', t: 'A deck is more than front-and-back cards — the cardfile holds three kinds of recall work:' },
-      { k: 'table', head: ['Card type', 'Best for', 'Example'], rows: [
-        ['Recall cards', 'Facts, definitions, mechanisms', '"What is the Krebs cycle output?"'],
-        ['Multiple-choice', 'Exam-style discrimination', '"Which hormone raises blood glucose?"'],
-        ['Writing drills', 'Production, not recognition', '"Write the steps of mitosis from memory"'],
-      ]},
-      { k: 'p', t: 'Spaced review schedules each card at the edge of forgetting — the interval expands when you get it right and contracts when you miss. That is the entire engine: retrieval at the moment it is hardest.' },
-    ],
-  },
-  ink: {
-    h2: 'Notes that behave like a knowledge base',
-    blocks: [
-      { k: 'p', t: 'Ink notes are not documents — they are nodes. The difference is links: a note about operant conditioning that points at your memory-techniques note and your psychology lecture note becomes part of a web, not a pile.' },
-      { k: 'deflist', items: [
-        { t: 'Concept links', d: 'Link ideas across courses — "interference" in memory connects to "proactive inhibition" in psych.' },
-        { t: 'Course links', d: 'Tag notes to the course they belong to — the Folio knows which deck is due.' },
-        { t: 'Source links', d: 'Attach the lecture, page or paper a note came from — citations build themselves.' },
-      ]},
-      { k: 'p', t: 'The web compounds. A note you wrote in week two resurfaces in week ten through a link you did not plan — that is the argument for linking early and linking often.' },
-    ],
-  },
-  margin: {
-    h2: 'The materials shelf',
-    blocks: [
-      { k: 'p', t: 'Margin is where the raw material of a course lives before it becomes knowledge — tagged, searchable, and connected to the tools that consume it:' },
-      { k: 'deflist', items: [
-        { t: 'Recordings', d: 'Lecture audio and video — review at 1.5x instead of re-attending in your head.' },
-        { t: 'PDFs & slides', d: 'Readings and decks — annotated in place, linked into notes.' },
-        { t: 'Scanned handouts', d: 'The paper that never made it digital — searchable after upload.' },
-        { t: 'Tags by course', d: 'Everything files under the same course spine as your planner and cards.' },
-      ]},
-      { k: 'p', t: 'The shelf matters because scattered materials are where study time goes to die — a recording you cannot find is a lecture you have to re-watch, and nobody re-watches.' },
-    ],
-  },
-  gradestack: {
-    h2: 'From paper to mark book',
-    blocks: [
-      { k: 'p', t: 'GradeStack exists for the unglamorous middle of assessment — the part between "here are the answers" and "here is the grade":' },
-      { k: 'steps', items: [
-        'Build the assessment — question sets and answer keys in the workbench.',
-        'Print the bubble sheet — the format students already know.',
-        'Scan the stack back — pages become scores automatically.',
-        'Read the trends — per-question and per-student patterns, not just totals.',
-        'Feed the misses back — wrong answers become tomorrow\'s recall queue.',
-      ]},
-      { k: 'p', t: 'The trend data is the underrated half. A class average tells you the class struggled; the per-question breakdown tells you exactly which concept to re-teach on Monday.' },
-    ],
-  },
-  timer: {
-    h2: 'The instrument panel',
-    blocks: [
-      { k: 'p', t: 'Timer is a set of instruments, not a single stopwatch — each mode exists because a different kind of work needs a different boundary:' },
-      { k: 'deflist', items: [
-        { t: 'Countdown', d: 'A hard boundary for focused work — 25, 50, 90 minutes, your call.' },
-        { t: 'Interval routes', d: 'Alternating work and rest — the Pomodoro shape for people who hate pomodoros.' },
-        { t: 'Stopwatch', d: 'Untimed tasks that still deserve a record — the essay, the problem set, the reading.' },
-        { t: 'Session ledger', d: 'Every session logged — the week\'s honest record of where the hours went.' },
-      ]},
-      { k: 'quote', t: 'No streaks, no guilt mechanics — just honest timekeeping for work that needs a boundary.' },
-    ],
-  },
-  proof: {
-    h2: 'How Proof structures a solution',
-    blocks: [
-      { k: 'p', t: 'Proof does not hand you the answer — it walks the reasoning, step by step, so the method transfers to the next problem:' },
-      { k: 'steps', items: [
-        'Read the problem — identify what is given and what is being asked.',
-        'Choose the method — which technique applies: substitution, derivation, theorem.',
-        'Work the steps — each line earns its place; skipped algebra hides errors.',
-        'Check the result — plug back, verify units, sanity-check the magnitude.',
-        'File the miss — every problem you get wrong enters the error log for review.',
-      ]},
-      { k: 'p', t: 'The error log is the compounding part. A mistake you file today is a recall prompt next week — Proof turns your worst problems into your best review material.' },
-    ],
-  },
 };
 
 /* Palette + type lifted from shell/src/landing.css and index.css so these
@@ -1458,7 +1198,7 @@ function inline(s) {
 }
 
 function toolInlineHtml(t) {
-  return `<a class="tool-inline" href="${t.path}">${shotImg(`/shots/${t.id}.webp`, { cls: 'ti-thumb', w: 120 })}<span class="ti-body"><span class="k mono">${esc(t.kicker)} · the ${esc(t.name)} place</span><span class="t">${esc(t.name)}</span><span class="d">${esc(t.lede.split('.')[0])}.</span></span><span class="ti-go" aria-hidden="true">→</span></a>`;
+  return `<a class="tool-inline" href="${t.path}">${shotImg(`/shots/${t.id}.webp`, { cls: 'ti-thumb', w: 120 })}<span class="ti-body"><span class="k mono">${esc(t.kicker)}</span><span class="t">${esc(t.name)}</span><span class="d">${esc(t.lede.split('.')[0])}.</span></span><span class="ti-go" aria-hidden="true">→</span></a>`;
 }
 
 /* mid-article slots: a house card for a real Iterra tool when we know
@@ -1632,8 +1372,8 @@ ${compareLinks}
 <div class="scrim" data-nav-close></div>
 <div class="main">
 <header class="topbar">
-<button type="button" class="nav-toggle" data-nav-toggle aria-label="Browse resources" aria-expanded="false" aria-controls="docs-nav">☰ <span>Browse</span></button>
-<a class="tb-brand" href="/marketing"><span class="brand-star" aria-hidden="true">✳</span> iterra</a>
+<button type="button" class="nav-toggle" data-nav-toggle aria-label="Browse resources" aria-expanded="false" aria-controls="docs-nav">☰ <span>Directory</span></button>
+<a class="tb-brand" href="/marketing"><img src="/atlas/globe.webp" width="30" height="30" alt="" />Iterra</a>
 <nav class="tb-links" aria-label="Marketing navigation">
 <a href="/tools"${activePath.startsWith('/tools') ? ' aria-current="page"' : ''}>Tools</a>
 <a href="/guides"${activePath.startsWith('/guides') ? ' aria-current="page"' : ''}>Guides</a>
@@ -1684,30 +1424,14 @@ export function renderToolPage(tool) {
     .join('\n');
   const facts = tool.facts || ['Free', 'No account', 'Local-first', 'Works offline'];
   const factHtml = `<div class="fact-strip">${facts.map((f) => `<span class="fact">${esc(f)}</span>`).join('')}</div>`;
-  const tour = TOOL_TOURS[tool.id] || [];
-  const extra = TOOL_EXTRAS[tool.id];
-  const extraHtml = extra
-    ? `<section class="block" id="deep-dive">
-<h2 class="sec mono">${esc(extra.h2)}</h2>
-<div class="prose">${renderBlocks(mistakeify(extra))}</div>
-</section>`
-    : '';
-  const tourHtml = tour.length
-    ? `<section class="block" id="closer-look">
-<h2 class="sec mono">A closer look at ${esc(tool.name)}</h2>
-<div class="tour">
-${tour.map((p) => `<p>${esc(p)}</p>`).join('\n')}
-</div>
-</section>`
-    : '';
   const workflowHtml = tool.workflow?.length
     ? `<section class="block" id="study-day">
-<h2 class="sec mono">How ${esc(tool.name)} fits a study day</h2>
+<h2 class="sec mono">Try this in ${esc(tool.name)}</h2>
 ${flowHtml(tool.workflow)}
 </section>`
     : '';
   const toolReadMin = Math.max(1, Math.round(
-    ((tool.lede || '') + (tool.features || []).join(' ') + (TOOL_TOURS[tool.id] || []).join(' ') +
+    ((tool.lede || '') + (tool.features || []).join(' ') +
       (tool.workflow || []).map((w) => w.t + ' ' + w.d).join(' ') + (tool.faqs || []).map((f) => f.q + ' ' + f.a).join(' ')).length / 800,
   ));
   const neighbors = (TOOL_NEIGHBORS[tool.id] || TOOLS.filter((t) => t.id !== tool.id).slice(0, 3).map((t) => t.id))
@@ -1725,7 +1449,7 @@ ${nextTool ? `<a class="next" href="${nextTool.path}"><span class="dir">Next too
       : '';
   const relatedToolsHtml = neighbors.length
     ? `<section class="block" id="explore">
-<h2 class="sec mono">Keep exploring the terrain</h2>
+<h2 class="sec mono">Related tools</h2>
 <ul class="rel-grid">
 ${neighbors
   .map((t) => `<li><a href="${t.path}"><span class="k mono">${esc(t.kicker)}</span><span class="t">${esc(t.name)}</span></a></li>`)
@@ -1818,7 +1542,7 @@ ${jsonLd(ld)}
 ${header(tool.path)}
 <section class="hero"><div class="wrap">
 ${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Tools', href: '/tools' }, { label: tool.name }])}
-<div class="kicker mono">${esc(tool.kicker)} · the ${esc(tool.name)} place</div>
+<div class="kicker mono">${esc(tool.kicker)} · ${esc(tool.name)}</div>
 <h1>${h1html}</h1>
 <p class="lede">${esc(tool.lede)}</p>
 ${factHtml}
@@ -1830,18 +1554,16 @@ ${factHtml}
 <div class="frame">${shotImg(`/shots/${tool.id}.webp`, { alt: `${tool.name} inside the Iterra study workspace`, eager: true })}</div>
 
 </figure>
-<nav class="ctoc" aria-label="On this page"><a href="#what">What it does</a>${tour.length ? '<a href="#closer-look">A closer look</a>' : ''}${extra ? '<a href="#deep-dive">Go deeper</a>' : ''}${tool.workflow?.length ? '<a href="#study-day">A study day</a>' : ''}${tool.faqs?.length ? '<a href="#faq">Questions</a>' : ''}<a href="#explore">Keep exploring</a></nav>
+<nav class="ctoc" aria-label="On this page"><a href="#what">What it does</a>${tool.workflow?.length ? '<a href="#study-day">Example</a>' : ''}${tool.faqs?.length ? '<a href="#faq">Questions</a>' : ''}<a href="#explore">Keep exploring</a></nav>
 <section class="block" id="what">
 <h2 class="sec mono">What ${esc(tool.name)} does</h2>
 <ul class="feats">
 ${feats}
 </ul>
 </section>
-${tourHtml}
-${extraHtml}
 ${workflowHtml}
 ${tool.faqs?.length ? `<section class="block" id="faq">
-<h2 class="sec mono">Questions students ask</h2>
+<h2 class="sec mono">Common questions</h2>
 <div class="faq-list">
 ${tool.faqs.map((f, fi) => `<details class="faq" name="faq" id="faq-${fi + 1}"><summary>${esc(f.q)}</summary><div class="a">${inline(f.a)}</div></details>`).join('\n')}
 </div>
@@ -1853,9 +1575,9 @@ ${adSlotHtml(TOOLS[(TOOLS.findIndex((t) => t.id === tool.id) + 1) % TOOLS.length
 </section>
 <section class="block">
 <div class="connect"><div>
-<span class="mono">One workspace, not another tab</span>
-<h3>Everything shares the same courses.</h3>
-<p>${esc(tool.name)} shares a live picture of your courses with every other tool in Iterra — your planner knows when reviews are due, your notes surface in course dossiers, and everything works offline in your browser. No account required; your data stays on your machine unless you choose sync.</p>
+<span class="mono">Saving your work</span>
+<h3>Using a shared computer?</h3>
+<p>Iterra saves your work in this browser by default. Before you switch devices or clear your browser data, <a href="/#/settings">make a backup in Settings</a>.</p>
 <div class="cta">
 <a class="primary" href="/#/p/${tool.id}">Open ${esc(tool.name)} in Iterra →</a>
 <a class="ghost" href="/tools">All ${TOOLS.length} tools</a>
@@ -1966,20 +1688,7 @@ export function renderGuidePage(guide) {
 <div class="prose">${h2html}${renderBlocks(mistakeify(s, { isLast: si === lastSi, figTool: figToolId }))}</div>
 </section>`;
   });
-  /* mid-article slots — house cards rotating through the guide's tools */
-  const slotTools = (guide.tools || [])
-    .map((id) => TOOLS.find((t) => t.id === id))
-    .filter(Boolean);
-  if (!slotTools.length) slotTools.push(TOOLS[0]);
-  let slotIdx = 0;
-  const nextSlot = () => adSlotHtml(slotTools[slotIdx++ % slotTools.length]);
-  const sections = [];
-  const adEvery = tocItems.length >= 5 ? Math.max(3, Math.ceil(sectionHtml.length / 3)) : 0;
-  sectionHtml.forEach((html, i) => {
-    sections.push(html);
-    if (adEvery && (i + 1) % adEvery === 0 && i + 1 < sectionHtml.length) sections.push(nextSlot());
-  });
-  const sectionsHtml = sections.join('\n');
+  const sectionsHtml = sectionHtml.join('\n');
   const tocHtml =
     tocItems.length >= 3
       ? `<nav class="toc" aria-label="In this guide"><span class="tk">In this guide</span><ol>${tocItems
@@ -2053,24 +1762,22 @@ ${nextGuide ? `<a class="next" href="/guides/${nextGuide.slug}"><span class="dir
     .map((id) => TOOLS.find((t) => t.id === id))
     .filter(Boolean);
   const takeawaysHtml = guide.takeaways?.length
-    ? `<aside class="takeaways"><span class="tk mono">Key takeaways</span><ul>${guide.takeaways
+    ? `<aside class="takeaways"><span class="tk mono">Try this</span><ul>${guide.takeaways
         .map((t) => `<li>${inline(t)}</li>`)
         .join('')}</ul></aside>`
     : '';
-  const articleEndHtml = `<div class="article-end"><div><span class="mono">Put it to work</span><p>The method only matters if it survives the week — Iterra keeps the plan, review, notes, and timer in one place.</p></div><div class="cta"><a class="primary" href="/#/today">Open the workspace →</a><a class="ghost" href="/tools">Browse the tools</a></div></div>`;
-  const authorCardHtml = `<div class="author-card"><span class="av" aria-hidden="true">IT</span><div><span class="mono">About the author</span><div class="t">The Iterra terrain team</div><p class="d">Iterra is a free, local-first study workspace — planner, notes, flashcards, timer, and grader sharing one picture of your courses. These guides are written from what actually survives a semester, not what sounds good in a headline.</p><div class="share"><span class="mono">Share</span><a href="https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(guide.title.replace(/<\/?em>/g, ''))}" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}" target="_blank" rel="noopener noreferrer">LinkedIn</a><button type="button" data-copy="${url}">Copy link</button></div></div></div>`;
+  const authorCardHtml = `<div class="author-card"><span class="av" aria-hidden="true">IT</span><div><span class="mono">About the author</span><div class="t">The Iterra team</div><p class="d">We make Iterra, a free set of study tools for students.</p><div class="share"><span class="mono">Share</span><a href="https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(guide.title.replace(/<\/?em>/g, ''))}" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}" target="_blank" rel="noopener noreferrer">LinkedIn</a><button type="button" data-copy="${url}">Copy link</button></div></div></div>`;
   const heroCopy = `${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Guides', href: '/guides' }, ...(TOPIC_PAGE_SLUGS.has(topicSlug(guide.kicker)) ? [{ label: guide.kicker, href: `/topics/${topicSlug(guide.kicker)}` }] : []), { label: guide.title.replace(/<\/?em>/g, '') }])}
 <div class="kicker mono">Iterra Guides · <a class="klink" href="${topicHref(guide.kicker)}">${esc(guide.kicker)}</a></div>
 <h1>${h1html}</h1>
 <p class="lede">${inline(guide.lede)}</p>
-<div class="byline"><span class="av" aria-hidden="true">IT</span><span class="who">Iterra terrain team</span><span class="dot">·</span><time datetime="${guide.datePublished}">${dateFmt(guide.datePublished)}</time>${guide.dateModified && guide.dateModified !== guide.datePublished ? `<span class="dot">·</span><span>Updated <time datetime="${guide.dateModified}">${dateFmt(guide.dateModified)}</time></span>` : ''}<span class="dot">·</span><span>${guideReadMinutes(guide)} min read</span><span class="dot">·</span><a href="/guides">All guides</a></div>`;
+<div class="byline"><span class="av" aria-hidden="true">IT</span><span class="who">Iterra team</span><span class="dot">·</span><time datetime="${guide.datePublished}">${dateFmt(guide.datePublished)}</time>${guide.dateModified && guide.dateModified !== guide.datePublished ? `<span class="dot">·</span><span>Updated <time datetime="${guide.dateModified}">${dateFmt(guide.dateModified)}</time></span>` : ''}<span class="dot">·</span><span>${guideReadMinutes(guide)} min read</span><span class="dot">·</span><a href="/guides">All guides</a></div>`;
   const heroHtml = `<section class="hero"><div class="wrap">${heroCopy}</div></section>`;
   const toolsHtml = toolsUsed.length
     ? `<section class="block">
 <div class="connect"><div>
 <span class="mono">Put it to work</span>
-<h3>Everything shares the same courses.</h3>
-<p>Every guide above ends in practice. These tools are where the method lives — local-first, course-aware, no account required.</p>
+<h3>Tools for this guide</h3>
 <div class="cta">
 ${toolsUsed.map((t) => `<a class="ghost" href="${t.path}">${esc(t.name)} →</a>`).join('\n')}
 <a class="ghost" href="/#/today">Open workspace</a>
@@ -2167,8 +1874,8 @@ ${nextGuide ? `<link rel="next" href="${SITE}/guides/${nextGuide.slug}" />` : ''
 <meta property="article:section" content="${esc(guide.kicker)}" />
 <meta property="article:tag" content="${esc(guide.kicker)}" />
 ${(guide.keywords || []).slice(0, 3).map((k) => `<meta property="article:tag" content="${esc(k)}" />`).join('\n')}
-<meta property="article:author" content="Iterra terrain team" />
-<meta name="author" content="Iterra terrain team" />
+<meta property="article:author" content="Iterra team" />
+<meta name="author" content="Iterra team" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(guide.seoTitle)}" />
 <meta name="twitter:description" content="${esc(guide.description)}" />
@@ -2193,7 +1900,6 @@ ${tocHtml}
 ${takeawaysHtml}
 ${sectionsHtml}
 ${faqHtml}
-${articleEndHtml}
 ${authorCardHtml}
 </article>
 ${tocRail}
@@ -2211,193 +1917,20 @@ ${footer()}
 }
 
 const TOPIC_NOTES = {
-  'The Long View': 'Semester arcs, syllabi, and plans that survive February.',
-  'Study Methods': 'The evidence-backed techniques — recall, spacing, interleaving.',
-  'Exam Season': 'Finals week, one-night miracles, and post-exam recovery.',
-  'Test Prep': 'Strategy for the tests that gate the next thing.',
-  'Subject Guides': 'How each discipline actually wants to be studied.',
-  'Focus': 'Attention, environment, and the phone in your pocket.',
-  'Routines': 'Weekly rhythms and daily rituals that hold.',
-  'Flashcards': 'Cardfiles, decks, and honest spaced repetition.',
-  'Notes': 'Notes that are findable a month later.',
-  'Planning': 'Time blocking, calendars, and saying no on paper.',
-  'Privacy & Ownership': 'Local-first, exports, and data that’s yours.',
-  'Language Learning': 'Vocabulary, comprehensible input, and output.',
-  'Study Skills': 'Speed, groups, burnout, and the meta-skills.',
-  'Writing': 'Faster drafting, clearer arguments, less staring.',
-};
-
-/* A short prose section per topic page so each one reads as a destination,
-   not just a filtered list. Rendered between the hero stats and the list. */
-const TOPIC_SECTIONS = {
-  'The Long View': {
-    h2: 'Why semester-scale planning beats weekly heroics',
-    blocks: [
-      { k: 'p', t: 'Most study advice optimizes the week. The guides in this topic optimize the semester — because the failures that actually cost grades happen at the scale of months, not days.' },
-      { k: 'deflist', items: [
-        { t: 'Syllabus week', d: 'The only week where you can see the whole arc — deadlines, weightings, and the weeks that will break you if you ignore them.' },
-        { t: 'The middle', d: 'Where motivation goes to die. Systems that need willpower every Tuesday do not survive contact with midterms.' },
-        { t: 'Finals week', d: 'Where the semester collects its debt. Students who planned all along find it boring; everyone else finds it brutal.' },
-      ]},
-      { k: 'quote', t: 'A plan you make in week one and ignore is worth less than no plan — it just adds guilt to the pile.' },
-    ],
-  },
-  'Study Methods': {
-    h2: 'The techniques that survive replication',
-    blocks: [
-      { k: 'p', t: 'This topic collects the study methods with actual evidence behind them — not the ones that feel productive, the ones that measurably are.' },
-      { k: 'deflist', items: [
-        { t: 'Retrieval practice', d: 'Testing yourself beats re-reading every time. The struggle of recall is the mechanism, not a symptom.' },
-        { t: 'Spacing', d: 'Reviewing at expanding intervals beats cramming for the same total hours — the forgetting curve is the schedule.' },
-        { t: 'Interleaving', d: 'Mixing problem types feels worse and works better. Blocked practice feels fluent; it mostly measures short-term memory.' },
-      ]},
-      { k: 'p', t: 'The uncomfortable pattern across all of them: the methods that feel hardest during study are the ones that produce the strongest exam performance.' },
-    ],
-  },
-  'Exam Season': {
-    h2: 'Surviving the weeks that decide everything',
-    blocks: [
-      { k: 'p', t: 'Exam season concentrates every failure mode into fourteen days — bad sleep, panic cramming, skipped meals, and the 2 a.m. spiral. These guides are about getting through it intact.' },
-      { k: 'steps', items: [
-        'Triage honestly — rank topics by marks-available-per-hour, not by what you enjoy reviewing.',
-        'Protect sleep — the all-nighter trades tomorrow\'s recall for tonight\'s anxiety.',
-        'Simulate exam conditions — timed, closed-book, no notes, real pressure.',
-        'Review mistakes, not just answers — the error log is worth more than another pass.',
-      ]},
-      { k: 'quote', t: 'Nobody ever wishes they had crammed less sleep the night before a final. They wish they had slept.' },
-    ],
-  },
-  'Test Prep': {
-    h2: 'Strategy for the gates',
-    blocks: [
-      { k: 'p', t: 'Standardized tests are games with answer keys — and like all games, they reward players who learn the rules before they learn the material.' },
-      { k: 'deflist', items: [
-        { t: 'Format first', d: 'Sections, timing, question types, scoring. Knowing the shape of the test changes what "studying" even means.' },
-        { t: 'Diagnostic baseline', d: 'A timed practice test before any prep — the score gap tells you where the hours actually go.' },
-        { t: 'Pattern libraries', d: 'Most test questions are templates. Learn the templates and unfamiliar questions become familiar fast.' },
-      ]},
-      { k: 'p', t: 'The guides here go exam by exam — SAT through USMLE — because each test has its own logic, its own traps, and its own version of "high yield."' },
-    ],
-  },
-  'Subject Guides': {
-    h2: 'Each discipline has its own physics',
-    blocks: [
-      { k: 'p', t: 'Studying biology and studying history are not the same activity wearing different content. These guides match the method to the discipline.' },
-      { k: 'deflist', items: [
-        { t: 'Quantitative subjects', d: 'Math, physics, statistics, engineering — problems first, theory in service of solving them.' },
-        { t: 'Narrative subjects', d: 'History, literature, art history — timelines, arguments, and the discipline\'s own story.' },
-        { t: 'Framework subjects', d: 'Economics, psychology, business — models and lenses applied to cases, not facts to memorize.' },
-        { t: 'Memory-heavy subjects', d: 'Anatomy, medicine, law — volume managed through systems, cards, and retrieval schedules.' },
-      ]},
-      { k: 'p', t: 'Pick the guide for your course, steal the method, and adapt it — the best study system is the one you will actually run in week six.' },
-    ],
-  },
-  'Focus': {
-    h2: 'Attention is a resource, not a mood',
-    blocks: [
-      { k: 'p', t: 'You cannot willpower your way to deep focus — the research is clear that environment, timing, and task design do more work than discipline ever will.' },
-      { k: 'deflist', items: [
-        { t: 'Environment', d: 'The desk, the lighting, the notifications — friction is a feature. Make the bad option hard and the good option easy.' },
-        { t: 'Time-boxing', d: 'A defined start and end lowers the activation energy of starting. The timer holds the boundary so willpower does not have to.' },
-        { t: 'Task clarity', d: '"Study chemistry" is not a task. "Finish problem set 4, questions 1–10" is. Vague tasks invite negotiation; specific tasks invite execution.' },
-      ]},
-      { k: 'quote', t: 'Focus is not the absence of distraction. It is the presence of a task small enough to complete.' },
-    ],
-  },
-  'Routines': {
-    h2: 'What a study routine is actually for',
-    blocks: [
-      { k: 'p', t: 'A routine is not about productivity — it is about removing decisions. Every "should I study now?" you never have to answer is willpower you get back for the work itself.' },
-      { k: 'p', t: 'The guides here treat routines as infrastructure: weekly grids, morning blocks, review rituals, and the honest question of what to do when the routine breaks — because it will.' },
-      { k: 'deflist', items: [
-        { t: 'Minimum viable week', d: 'The smallest routine that still moves every course forward — build from there, not from an idealized 40-hour fantasy.' },
-        { t: 'Recovery rules', d: 'What happens after a missed day matters more than the streak. Routines survive because they bend, not because they never break.' },
-      ]},
-    ],
-  },
-  'Flashcards': {
-    h2: 'Cards are retrieval practice you can hold',
-    blocks: [
-      { k: 'p', t: 'Flashcards are the purest form of the most evidence-backed study technique: closed-book recall, graded honestly, scheduled by forgetting.' },
-      { k: 'deflist', items: [
-        { t: 'Good cards', d: 'Atomic — one fact per card. Precise — no "kinda." Honest — you can actually fail them.' },
-        { t: 'Bad cards', d: 'Paragraphs, multiple facts, or questions you can answer without knowing the material. A card you never miss teaches nothing.' },
-        { t: 'Scheduling', d: 'Spaced repetition expands the interval when you succeed and contracts it when you fail — the deck manages its own difficulty.' },
-      ]},
-      { k: 'p', t: 'The guides here cover deck design, card-writing craft, and pairing cardfiles with notes so the cards test what the notes actually teach.' },
-    ],
-  },
-  'Notes': {
-    h2: 'Notes are a retrieval system, not an archive',
-    blocks: [
-      { k: 'p', t: 'Most notes fail at the only job that matters: being useful during review. A beautiful notebook you never open again is a diary, not a study tool.' },
-      { k: 'deflist', items: [
-        { t: 'Findability', d: 'Notes you cannot find do not exist. Tags, links, and consistent structure beat elaborate formatting every time.' },
-        { t: 'Generative notes', d: 'Writing in your own words — paraphrase, examples, connections — builds memory. Copying slides verbatim builds a filing cabinet.' },
-        { t: 'The review loop', d: 'Notes feed flashcards, flashcards feed exams. A note that never becomes a question never becomes knowledge.' },
-      ]},
-      { k: 'quote', t: 'The best note-taking system is the one you will actually open during finals week. Everything else is decoration.' },
-    ],
-  },
-  'Planning': {
-    h2: 'Planning is a negotiation with reality',
-    blocks: [
-      { k: 'p', t: 'A study plan that ignores your actual life — job hours, sleep needs, the fact that you are a person — is a wish, not a plan. These guides plan for the student you are, not the one you should be.' },
-      { k: 'deflist', items: [
-        { t: 'Time blocking', d: 'Assigning subjects to specific hours turns "I should study" into "it is 2–4, chemistry." Decisions made once, honored daily.' },
-        { t: 'Buffer honestly', d: 'Plans fail at the edges — sick days, group projects, the assignment you forgot. A plan with no slack is a plan that shatters at the first surprise.' },
-        { t: 'Review the plan', d: 'Sunday planning that ignores what actually happened last week repeats last week\'s mistakes with better formatting.' },
-      ]},
-    ],
-  },
-  'Privacy & Ownership': {
-    h2: 'Your study data is yours',
-    blocks: [
-      { k: 'p', t: 'Notes, decks, and grades are years of intellectual work. Whether they live in a format you can export — or a platform that can hold them hostage — is a real decision.' },
-      { k: 'deflist', items: [
-        { t: 'Local-first', d: 'Files on your disk, sync optional. The app can disappear; your work should not.' },
-        { t: 'Export paths', d: 'Plain-text and open formats outlive proprietary ones. If the export is a PDF, you have an archive, not a backup.' },
-        { t: 'No lock-in', d: 'A tool that makes leaving painful is a tool that will eventually raise prices.' },
-      ]},
-      { k: 'quote', t: 'The best study software is the kind you forget is there — it just holds your work and gets out of the way.' },
-    ],
-  },
-  'Language Learning': {
-    h2: 'Languages are acquired, not assembled',
-    blocks: [
-      { k: 'p', t: 'You cannot study your way to fluency the way you study for a chemistry exam. Language is a skill — closer to learning an instrument than memorizing a textbook.' },
-      { k: 'deflist', items: [
-        { t: 'Comprehensible input', d: 'Material slightly above your level — not too easy, not drowning. The sweet spot where guessing becomes learning.' },
-        { t: 'Vocabulary in context', d: 'Words learned in sentences stick; words learned in lists evaporate. The card carries the example, not just the definition.' },
-        { t: 'Output practice', d: 'Speaking and writing force the gaps in your knowledge to show themselves — which is exactly where learning happens.' },
-      ]},
-      { k: 'p', t: 'The guides here treat language learning as a years-long practice with weekly structure — not a semester of flashcards.' },
-    ],
-  },
-  'Study Skills': {
-    h2: 'The meta-skills underneath everything',
-    blocks: [
-      { k: 'p', t: 'Before the subject guides and the exam strategies, there are the cross-cutting skills: speed, recovery, collaboration, and knowing when to stop.' },
-      { k: 'deflist', items: [
-        { t: 'Speed', d: 'Writing faster, reading faster, solving faster — skills that compound across every course you will ever take.' },
-        { t: 'Recovery', d: 'Burnout is not a character flaw; it is a system failure. The fix is structural, not motivational.' },
-        { t: 'Groups', d: 'Study groups fail by default — they work when roles, preparation, and accountability are designed in.' },
-      ]},
-      { k: 'p', t: 'These are the guides for the problems that do not fit neatly into one subject — the ones every student hits eventually.' },
-    ],
-  },
-  'Writing': {
-    h2: 'Writing is thinking you can see',
-    blocks: [
-      { k: 'p', t: 'Most writing guides teach grammar. The useful ones teach throughput — how to get ideas out of your head and onto the page before the deadline does it for you.' },
-      { k: 'deflist', items: [
-        { t: 'Drafting speed', d: 'The first draft is for volume, not quality. Editing is a separate skill with its own session.' },
-        { t: 'Argument structure', d: 'Claim, evidence, analysis, link — the skeleton that turns notes into an essay.' },
-        { t: 'Research process', d: 'The question drives the sources, not the other way around. Searching before thinking produces citation-shaped padding.' },
-      ]},
-      { k: 'quote', t: 'A bad first draft is a solved problem. A blank page is not.' },
-    ],
-  },
+  'The Long View': 'Put exam dates and big assignments on the same calendar so you can spot busy weeks early.',
+  'Study Methods': 'Try a closed-book quiz, space out your reviews or mix different types of problems in one session.',
+  'Exam Season': 'Decide what to review first when several finals fall in the same week.',
+  'Test Prep': 'Use a practice test to decide which sections need more time.',
+  'Subject Guides': 'Find examples that match the problems, readings and exams in your class.',
+  'Focus': 'Set up a place to work and decide when to take breaks.',
+  'Routines': 'Build a weekly routine around the days you’re free.',
+  'Flashcards': 'Write clearer questions and decide when to review each deck.',
+  'Notes': 'Take notes during class and find the parts you’ll need for a test.',
+  'Planning': 'Make room for assignments around classes, shifts and other commitments.',
+  'Privacy & Ownership': 'Check where your work is saved and how to take a copy with you.',
+  'Language Learning': 'Practice new words in conversation, reading and writing.',
+  'Study Skills': 'Organize a study group, prepare for a timed test or catch up after falling behind.',
+  'Writing': 'Go from a research question to an outline and a first draft.',
 };
 
 export const TOPIC_PAGES = (() => {
@@ -2525,24 +2058,20 @@ ${header('/guides')}
 <section class="hero"><div class="wrap">
 ${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Guides' }])}
 <div class="kicker mono">Iterra Guides</div>
-<h1>Make more of <em>how you study.</em></h1>
-<p class="lede">Thoughtful, practical guides for planning your time, understanding more, and finding a way to study that works for you.</p>
-<div class="stats hero-stats">
-<div class="stat"><span class="v">${GUIDES.length}</span><span class="l">Guides, all free</span></div>
-<div class="stat"><span class="v">~${Math.round(GUIDES.reduce((a, g) => a + guideReadMinutes(g), 0) / 60 * 10) / 10} hrs</span><span class="l">Total reading time</span></div>
-<div class="stat"><span class="v">${TOOLS.length}</span><span class="l">Tools to put them to work</span></div>
-</div>
+<h1>How to <em>study</em></h1>
+<p class="lede">Find out how to take notes when the lecture moves fast, catch up after a week away or study for two finals at once.</p>
+
 </div></section>
 <div class="wrap">
 
 <section class="block">
-<div class="library-intro"><div><span class="library-eyebrow">A PLACE TO BEGIN / 01</span><h2>Start <em>somewhere.</em></h2></div><p>A few thoughtful reads for the work ahead.</p></div>
+<div class="library-intro"><h2>Three guides to <em>start with</em></h2></div>
 <div class="picks">
 ${picksHtml}
 </div>
 </section>
 <section class="block">
-<div class="library-intro"><div><span class="library-eyebrow">THE COLLECTION / 02</span><h2>Follow your <em>curiosity.</em></h2></div><p>Find the ideas and techniques you need, one topic at a time.</p></div>
+<div class="library-intro"><h2>All <em>guides</em></h2></div>
 <p class="read-count mono" data-read-count data-total="${GUIDES.length}" hidden></p>
 ${topicNav}
 ${cards}
@@ -2667,10 +2196,7 @@ ${rows}
 </div>
 ${topicPager}
 </section>
-${TOPIC_SECTIONS[topic.kicker] ? `<section class="block">
-<h2 class="sec mono">${esc(TOPIC_SECTIONS[topic.kicker].h2)}</h2>
-<div class="prose">${renderBlocks(mistakeify(TOPIC_SECTIONS[topic.kicker]))}</div>
-</section>` : ''}
+
 </div>
 ${footer()}
 </body>
@@ -2781,7 +2307,7 @@ export function renderToolsIndex() {
     ],
   };
   const cards = TOOLS.map(
-    (t) => `<li><a href="${t.path}"><span class="k mono">${esc(t.kicker)} · updated ${dateFmt(t.updated)}</span><span class="t">${esc(t.name)}</span><span class="d">${esc(t.lede)}</span></a></li>`,
+    (t) => `<li><a href="${t.path}" style="--preview:url(/shots/${t.id}.webp)"><span class="k mono">${esc(t.kicker)}</span><span class="t">${esc(t.name)}</span><span class="d">${esc(t.lede)}</span></a></li>`,
   ).join('\n');
   return `<!doctype html>
 <html lang="en">
@@ -2819,18 +2345,14 @@ ${jsonLd(ld)}
 ${header('/tools')}
 <section class="hero"><div class="wrap">
 ${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Tools' }])}
-<div class="kicker mono">The terrain</div>
-<h1>Nine tools. <em>One study workspace.</em></h1>
-<p class="lede">Iterra gives every course a place. Plan the week, review the cards, write the notes, run the timer, work the math — all local-first, all connected.</p>
-<div class="stats hero-stats">
-<div class="stat"><span class="v">${TOOLS.length}</span><span class="l">Places, one workspace</span></div>
-<div class="stat"><span class="v">0</span><span class="l">Accounts required</span></div>
-<div class="stat"><span class="v">${TOOLS.reduce((a, t) => a + (t.features || []).length, 0)}</span><span class="l">Features across the terrain</span></div>
-</div>
+<div class="kicker mono">Study tools</div>
+<h1>What are you <em>working on?</em></h1>
+<p class="lede">Try Boxed to plan your afternoon or Flashcards to review for a quiz. You can open any tool for free without signing up.</p>
+
 </div></section>
 <div class="wrap">
 <section class="block" style="border-bottom:none">
-<div class="library-intro"><div><span class="library-eyebrow">THE TOOLKIT / 01</span><h2>Find your <em>place.</em></h2></div><p>Choose a tool to see how it works and open it in your workspace.</p></div>
+
 <ul class="rows">
 ${cards}
 </ul>
@@ -3023,7 +2545,7 @@ ${page.related.map((r) => `<a href="${r.href}">${esc(r.label)}</a>`).join('\n')}
       (page.faqs || []).map((f) => f.q + ' ' + f.a).join(' ') + (page.iterraWins || []).join(' ') + (page.rivalWins || []).join(' ')).length / 800,
   ));
   const cCopy = `${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: base === 'compare' ? 'Compare' : 'Alternatives', href: `/${base}` }, { label: String(page.h1).replace(/<\/?em>/g, '') }])}
-<div class="kicker mono">${esc(page.kicker)} · Iterra terrain</div>
+<div class="kicker mono">${esc(page.kicker)} · Iterra</div>
 <h1>${emH1(page.h1)}</h1>
 <p class="lede">${esc(page.lede)}</p>
 ${matchupHtml}
@@ -3033,7 +2555,7 @@ ${factHtml}
   /* jump-chip wayfinding for the now-longer decision pages */
   const cChips = [
     ['at-a-glance', 'At a glance'],
-    ['honest-split', 'The honest split'],
+    ['honest-split', 'Which should you choose?'],
     ...(page.sections || []).map((s, i) => [`section-${i + 1}`, s.h2]),
     ['verdict', 'The verdict'],
     ...(page.faqs?.length ? [['faq', 'Questions']] : []),
@@ -3091,7 +2613,7 @@ ${tableRows}
 </div>
 </section>
 <section class="block" id="honest-split">
-<h2 class="sec mono">The honest split</h2>
+<h2 class="sec mono">Which should you choose?</h2>
 ${winsHtml}
 </section>
 ${(page.sections || [])
@@ -3145,7 +2667,7 @@ export function renderCompareIndex() {
       {
         '@type': 'CollectionPage',
         name: 'Iterra comparisons',
-        description: 'Honest head-to-head comparisons between Iterra and the study tools students actually use.',
+        description: 'Compare Iterra with other apps for planning, notes and flashcards.',
         url,
         breadcrumb: {
           '@type': 'BreadcrumbList',
@@ -3177,7 +2699,7 @@ export function renderCompareIndex() {
 <meta property="og:image" content="${SITE}/og/compare.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="Iterra honest comparisons" />
+<meta property="og:image:alt" content="Iterra app comparisons" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" type="image/svg+xml" href="/icon.svg" />
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
@@ -3194,17 +2716,13 @@ ${header('/compare')}
 <section class="hero"><div class="wrap">
 ${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Compare' }])}
 <div class="kicker mono">Head-to-head</div>
-<h1>Compare <em>honestly.</em></h1>
-<p class="lede">Every comparison below admits where the other tool wins — because a comparison you can’t trust is just an ad. These are written by the people who make Iterra, and they say so.</p>
-<div class="stats hero-stats">
-<div class="stat"><span class="v">${COMPARE_PAGES.filter((p) => p.section === 'compare').length}</span><span class="l">Head-to-head</span></div>
-<div class="stat"><span class="v">${COMPARE_PAGES.filter((p) => p.section === 'alternatives').length}</span><span class="l">Alternatives</span></div>
-<div class="stat"><span class="v">0</span><span class="l">Sponsored picks</span></div>
-</div>
+<h1>Compare your <em>study tools.</em></h1>
+<p class="lede">We make Iterra. Here’s how it compares with other apps for taking notes, planning a week and reviewing flashcards.</p>
+
 </div></section>
 <div class="wrap">
 <section class="block" style="border-bottom:none">
-<div class="library-intro"><div><span class="library-eyebrow">HEAD TO HEAD / 01</span><h2>Find the <em>right fit.</em></h2></div><p>Compare strengths, trade-offs, and who each tool is best for.</p></div>
+
 <ul class="rows">
 ${indexCards(pages, 'compare')}
 </ul>
@@ -3277,24 +2795,20 @@ ${jsonLd(ld)}
 ${header('/alternatives')}
 <section class="hero"><div class="wrap">
 ${crumbs([{ label: 'Iterra', href: '/marketing' }, { label: 'Alternatives' }])}
-<div class="kicker mono">Way out</div>
-<h1>Outgrew the <em>app?</em></h1>
-<p class="lede">Every study app here was built to do one thing well. When one thing isn't enough anymore, these are the honest exits — including ours, and when it isn't the right one.</p>
-<div class="stats hero-stats">
-<div class="stat"><span class="v">${pages.length}</span><span class="l">Honest comparisons</span></div>
-<div class="stat"><span class="v">5</span><span class="l">Selection criteria</span></div>
-<div class="stat"><span class="v">${TOOLS.length}</span><span class="l">Places in Iterra</span></div>
-</div>
+<div class="kicker mono">Study app alternatives</div>
+<h1>Alternatives to <em>your study app</em></h1>
+<p class="lede">Start with the app you use today. Compare alternatives for planning, reading and practice before moving your work.</p>
+
 </div></section>
 <div class="wrap">
 <section class="block" style="border-bottom:none">
-<div class="library-intro"><div><span class="library-eyebrow">THE COLLECTION / 01</span><h2>Explore your <em>options.</em></h2></div><p>Explore alternatives by the tool or workflow you have in mind.</p></div>
+
 ${(() => {
   const topics = [];
   for (const p of pages) {
     let t = topics.find((x) => x.kicker === p.kicker);
     if (!t) {
-      t = { kicker: p.kicker, k: p.kicker === 'Roundup' ? 'The honest roundup' : 'Alternative picks', items: [] };
+      t = { kicker: p.kicker, k: p.kicker === 'Roundup' ? 'App comparisons' : 'Alternative picks', items: [] };
       topics.push(t);
     }
     t.items.push(p);
@@ -3458,7 +2972,7 @@ ${header('')}
 <section class="hero"><div class="wrap">
 <div class="kicker mono">404 — wrong turn</div>
 <h1>This page <em>doesn&rsquo;t exist.</em></h1>
-<p class="lede">The link may be old, mistyped, or the page moved. Everything else on Iterra is one click away.</p>
+<p class="lede">Check the spelling of the link or try one of the pages below.</p>
 <div class="cta">
 <a class="primary" href="/">Back to the workspace</a>
 <a class="ghost" href="/guides">Browse guides</a>

@@ -33,17 +33,6 @@
   background: var(--bx-sheet);
   border-bottom: 1px solid var(--bx-line);
 }
-.bx-brand { display: flex; align-items: center; gap: 10px; min-width: 170px; }
-.bx-mark { display: flex; gap: 3px; }
-.bx-mark span {
-  width: 9px; height: 19px; border-radius: 2px;
-  background: var(--color-accent);
-  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--color-ink) 26%, transparent);
-}
-.bx-mark span + span { opacity: .55; }
-.bx-wordmark { font-size: 14px; font-weight: 700; letter-spacing: .18em; line-height: 1.1; }
-.bx-subtitle { margin-top: 3px; color: var(--bx-faint); font: 8.5px var(--font-mono); letter-spacing: .12em; }
-
 .bx-daynav { display: flex; align-items: center; gap: 6px; }
 .bx-daynav > button {
   width: 30px; height: 30px; display: inline-grid; place-items: center;
@@ -486,10 +475,6 @@
 
 @media (max-width: 760px) {
   .bx-header { height: auto; flex-wrap: wrap; gap: 8px 12px; padding: 10px 12px; }
-  .bx-brand { min-width: 0; gap: 7px; }
-  .bx-subtitle { display: none; }
-  .bx-wordmark { font-size: 12px; }
-  .bx-mark span { width: 7px; height: 16px; }
   .bx-daynav { order: 3; width: 100%; justify-content: center; }
   .bx-daylabel { min-width: 0; max-width: 46vw; }
   .bx-daylabel b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }

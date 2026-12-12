@@ -6,10 +6,28 @@ import { MosaicScene } from './mosaic/MosaicScene';
 import { PLACE_MAP } from './places';
 import './landing.css';
 
-const groups = [
+const groups: { title: string; ids: string[]; action?: string }[] = [
   { title: 'Plan your day', ids: ['boxed', 'syllabus', 'rhythm'] },
-  { title: 'Study the material', ids: ['ink', 'margin', 'flashcards'] },
-  { title: 'Practice & measure', ids: ['timer', 'proof', 'gradestack'] },
+  { title: 'Review a lecture', ids: ['ink', 'margin', 'flashcards'] },
+  { title: 'Practice for a test', ids: ['timer', 'proof', 'gradestack'] },
+];
+
+const paths = [
+  { label: 'Start a semester', steps: [
+    ['syllabus', 'Add your courses and term dates.'],
+    ['rhythm', 'Choose study days for each routine.'],
+    ['boxed', 'Block time for your first assignment.'],
+  ] },
+  { label: 'Review a lecture', steps: [
+    ['margin', 'Import a handout or find your recording.'],
+    ['ink', 'Summarize the key ideas in your own words.'],
+    ['flashcards', 'Turn the hard parts into questions.'],
+  ] },
+  { label: 'Prepare for an exam', steps: [
+    ['timer', 'Set a time limit for a practice round.'],
+    ['proof', 'Solve a problem before checking the steps.'],
+    ['gradestack', 'Score a practice sheet and review mistakes.'],
+  ] },
 ];
 
 export function LandingNav() {
@@ -39,6 +57,10 @@ export function LandingPage({ onEnter, onGo }: { onEnter: (id: string) => void; 
   const controlsLens = useIterraGlass<HTMLDivElement>('atlas');
   const directory = useRef<HTMLHeadingElement>(null);
   const [moving, setMoving] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [path, setPath] = useState<number | null>(null);
+  const sections = path === null ? groups : paths[path].steps.map(([id, action], i) => ({
+    title: 'Step 0' + (i + 1), ids: [id], action,
+  }));
   const [turn, setTurn] = useState(0);
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -51,11 +73,16 @@ export function LandingPage({ onEnter, onGo }: { onEnter: (id: string) => void; 
       <section className="atlas-sky" aria-labelledby="atlas-title">
         <div className="atlas-contours" aria-hidden="true" />
         <div className="atlas-stars" aria-hidden="true" />
+        <svg className="atlas-constellation" viewBox="0 0 240 110" aria-hidden="true">
+          <path d="M6 75 62 33 105 51 162 9 226 39 188 86 105 51" fill="none" stroke="currentColor" strokeOpacity=".34" />
+          {[[6,75],[62,33],[105,51],[162,9],[226,39],[188,86]].map(([x,y], i) =>
+            <circle key={x} cx={x} cy={y} r={i % 2 ? 2 : 3} fill="currentColor" />)}
+        </svg>
         <div className="atlas-hero">
           <div className="atlas-copy">
-            <div className="atlas-wordmark"><span className="atlas-emblem" aria-hidden="true"><i /><i /><i /><i /></span> Iterra</div>
+            <div className="atlas-wordmark"><span className="atlas-emblem" aria-hidden="true"><i /><i /><i /><i /></span> Iterra · Study workspace</div>
             <h1 id="atlas-title" tabIndex={-1}>A world for{' '}<br />your <em>studies.</em></h1>
-            <p>Give every course a place. Bring your plans, notes, and practice together in one study workspace.</p>
+            <p>See what’s due this week, find your lecture notes or quiz yourself before class.</p>
             <div className="atlas-actions">
               <button className="atlas-enter" onClick={() => onGo('#/today')}>Open Today <ArrowRight size={17} /></button>
               <button className="atlas-explore" onClick={() => {
@@ -65,6 +92,7 @@ export function LandingPage({ onEnter, onGo }: { onEnter: (id: string) => void; 
             </div>
           </div>
           <div className="atlas-instrument">
+            <div className="atlas-aura" aria-hidden="true" />
             <div className="atlas-dial" aria-hidden="true"><span>N</span><span>E</span><span>S</span><span>W</span></div>
             <div className="atlas-orbit atlas-orbit-back" aria-hidden="true" />
             <AtlasGlobe moving={moving} turn={turn} />
@@ -83,16 +111,21 @@ export function LandingPage({ onEnter, onGo }: { onEnter: (id: string) => void; 
           <h2 ref={directory} id="atlas-tools" tabIndex={-1}>The study atlas</h2>
           <button className="atlas-link" onClick={() => onGo('#/courses')}><FolderOpen size={16} /> Browse courses <ArrowUpRight size={14} /></button>
         </div>
-        <div className="atlas-groups">
-          {groups.map((group, index) => (
+        <div className="atlas-paths" role="group" aria-label="Browse tools by study goal">
+          <button aria-pressed={path === null} onClick={() => setPath(null)}>All tools</button>
+          {paths.map(({ label }, i) => <button key={label} aria-pressed={path === i}
+            onClick={() => setPath(i)}>{label}</button>)}
+        </div>
+        <div className="atlas-groups" aria-live="polite">
+          {sections.map((group, index) => (
             <section key={group.title} className="atlas-group">
-              <div className="atlas-terrain"><img src={`/atlas/terrain-${index}.webp`} alt="" width="980" height="252" loading="lazy" /></div>
+              <div className="atlas-terrain"><img src={`/atlas/valley-${index}.png`} alt="" width="480" height="220" loading="lazy" /></div>
               <h3>{group.title}</h3>
               {group.ids.map(id => {
                 const place = PLACE_MAP[id];
                 return <button key={id} className="atlas-tool" onClick={() => onEnter(id)}>
                   <span className="atlas-glyph" aria-hidden="true">{place.glyph}</span>
-                  <span><strong>{place.app}</strong><small>{place.shortDesc}</small></span>
+                  <span><strong>{place.app}</strong><small>{group.action ?? place.shortDesc}</small></span>
                   <ArrowUpRight size={16} aria-hidden="true" />
                 </button>;
               })}

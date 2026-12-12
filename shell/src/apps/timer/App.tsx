@@ -166,46 +166,16 @@ export default function App({ query = '' }: { query?: string; wakeTick?: number 
           portaled to .it-place-timer (PlacePortal) are frame-bound, so a wheel
           scroll can never slide a sheet or veil away */}
       <div className="flex-1 min-h-0 flex flex-col overflow-y-auto overflow-x-hidden">
-      {/* ---------- artwork masthead — the timer's own front page only;
-          instrument views stay clear of the banner ---------- */}
-      {!focusMode && view === 'timer' && (
+      {!focusMode && (
         <AtlasMasthead
           compact
           object="hourglass"
           place="timer"
-          title="Timer"
+          title={view === 'timer' ? 'Timer' : view[0].toUpperCase() + view.slice(1)}
           sub="Focus countdowns, interval routes, stopwatch, and session ledger."
           className="mx-5 md:mx-8 mt-4 mb-3"
         />
       )}
-
-      {/* ---------- header ---------- */}
-      <AnimatePresence>
-        {!focusMode && (
-          <motion.header
-            initial={{ y: -60, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -60, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 200, damping: 26 }}
-            className="w-full flex justify-between items-center px-5 md:px-8 pt-5 pb-1 z-40"
-          >
-            <div className="flex items-center gap-3">
-              {/* wordmark — a tiny two-flap mark + type */}
-              <div className="flex gap-[3px]">
-                <span className="block w-[13px] h-[18px] rounded-[2px]" style={{ background: 'var(--mark-flap)', boxShadow: 'inset 0 -2px 0 rgba(0,0,0,0.4)' }} />
-                <span className="block w-[13px] h-[18px] rounded-[2px]" style={{ background: 'var(--color-signal)', boxShadow: 'inset 0 -2px 0 rgba(0,0,0,0.35)' }} />
-              </div>
-              <div className="flex flex-col leading-none">
-                <span className="font-display font-bold text-lg tracking-[0.14em] text-ink">TIMER</span>
-                <span className="label-wall text-[8px]" style={{ letterSpacing: '0.34em' }}>TIME INSTRUMENTS</span>
-              </div>
-            </div>
-            <span className="label-wall text-[10px] hidden sm:block" style={{ letterSpacing: '0.28em' }}>
-              EST. YOUR WORKDAY
-            </span>
-          </motion.header>
-        )}
-      </AnimatePresence>
 
       {/* ---------- content ---------- */}
       {/* keep-alive: once visited, each view stays mounted inside a display:none

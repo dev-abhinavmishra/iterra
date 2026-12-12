@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Search, Plus, FileText, Layers, Sigma, Calendar } from 'lucide-react';
+import { Search, Plus, FileText, Layers, Sigma } from 'lucide-react';
 import { AtlasMasthead } from '../mosaic/AtlasMasthead';
+import { StartTools } from './StartTools';
 import './workspace-atlas.css';
 import { readShelf, subscribeShelf } from '../shelf';
 import type { Entity, StoreEntity } from '../hub';
@@ -157,7 +158,7 @@ export function LibraryView({
           eyebrow="the Stacks"
           title="Study library"
           sub="Find a note, reopen a deck, or pick up the work you pinned."
-          actions={
+          actions={allObjects.length > 0 &&
             <>
               <Button
                 variant="secondary"
@@ -187,6 +188,7 @@ export function LibraryView({
           }
         />
 
+        {allObjects.length === 0 ? <StartTools section="library" onEnter={onEnter} /> : <>
         {/* Filter Bar */}
         <div className="rounded-[6px] border border-[var(--color-line)] bg-[var(--color-sheet)] p-3.5 space-y-3">
           <div className="flex flex-wrap items-center gap-3">
@@ -283,37 +285,12 @@ export function LibraryView({
         ) : (
           <EmptyState
             icon={<Plus className="h-4 w-4" />}
-            title={narrowed ? 'No matching items' : 'Your library is empty'}
-            description={
-              narrowed
-                ? 'Clear the filters to see the rest of your library.'
-                : 'Notes, imported sheets, decks, and scheduled blocks will all live here.'
-            }
-            actions={
-              narrowed ? (
-                <Button
-                  variant="secondary"
-                  size="xs"
-                  onClick={resetFilters}
-                >
-                  Clear filters
-                </Button>
-              ) : (
-                <>
-                  <Button variant="primary" size="xs" icon={<FileText className="h-3.5 w-3.5" />} onClick={() => onEnter('ink')}>
-                    Write a Note
-                  </Button>
-                  <Button variant="secondary" size="xs" icon={<Layers className="h-3.5 w-3.5" />} onClick={() => onEnter('flashcards')}>
-                    Create a Deck
-                  </Button>
-                  <Button variant="secondary" size="xs" icon={<Calendar className="h-3.5 w-3.5" />} onClick={() => onEnter('syllabus')}>
-                    Plan course work
-                  </Button>
-                </>
-              )
-            }
+            title="No matching items"
+            description="Clear the filters to see the rest of your library."
+            actions={<Button variant="secondary" size="xs" onClick={resetFilters}>Clear filters</Button>}
           />
         )}
+        </>}
       </div>
     </div>
   );

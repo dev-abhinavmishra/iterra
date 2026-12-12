@@ -67,6 +67,7 @@ export function AtlasMasthead({
   const [imgFailed, setImgFailed] = useState(false);
   return (
     <header
+      data-app={place}
       className={`atlas-masthead${compact ? ' compact' : ''}${slim ? ' slim' : ''}${className ? ` ${className}` : ''}`}
       aria-label={typeof title === 'string' ? title : (p?.place ?? eyebrow)}
     >
@@ -75,7 +76,7 @@ export function AtlasMasthead({
       {!imgFailed && (
         <img
           className="atlas-mh-terrain"
-          src={`/atlas/terrain-${terrain}.webp`}
+          src={`/atlas/valley-${terrain}.png`}
           alt=""
           aria-hidden="true"
           loading="lazy"
@@ -94,7 +95,7 @@ export function AtlasMasthead({
             </div>
           )}
           <div className="atlas-mh-title-row">
-            {p && (
+            {p && accent === 'none' && (
               <span className="atlas-mh-glyph" aria-hidden="true">
                 {p.glyph}
               </span>

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 test('resource indexes, articles, and their assets resolve without SPA fallback', () => {
   for (const [path, heading] of [
-    ['/guides', 'how you study'], ['/topics', 'topic'], ['/tools', 'tools'],
+    ['/guides', 'How to <em>study</em>'], ['/topics', 'topic'], ['/tools', 'tools'],
     ['/compare', 'Compar'], ['/alternatives', 'Alternative'],
     ['/guides/plan-a-semester', 'plan a semester'], ['/tools/boxed', 'Boxed'],
     ['/compare/iterra-vs-notion', 'Notion'], ['/topics/study-skills', 'Study Skills'],
@@ -57,5 +57,22 @@ test('comparison tables expose their first column heading', () => {
     const html = resolveSeoRequest(path).body;
     assert.match(html, /<thead><tr><th scope="col">(?:Quality|Rank)<\/th>/, path);
     assert.match(html, /class="table-hint" data-table-hint hidden/, path);
+  }
+});
+
+test('guide contents, FAQ and related links match the published articles', () => {
+  const slugs = new Set(GUIDES.map(g => g.slug));
+  assert.equal(slugs.size, GUIDES.length);
+  for (const guide of GUIDES) {
+    const html = resolveSeoRequest('/guides/' + guide.slug).body;
+    const anchors = [...html.matchAll(/<a class="h-anchor" href="#([^"]+)"/g)].map(m => m[1]);
+    assert.equal(anchors.length, guide.sections.length, guide.slug);
+    assert.equal(new Set(anchors).size, anchors.length, guide.slug);
+    for (const id of anchors) assert.ok(html.includes('<h2 id="' + id + '">'), guide.slug);
+    assert.equal((html.match(/<details class="faq"/g) || []).length, guide.faq.length, guide.slug);
+    for (const related of guide.related) {
+      assert.ok(slugs.has(related), related);
+      assert.ok(html.includes('href="/guides/' + related + '"'), guide.slug);
+    }
   }
 });

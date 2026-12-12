@@ -26,7 +26,7 @@ type SaveState = 'idle' | 'saving' | 'saved';
 
 export const Editor: React.FC = () => {
   const {
-    activeNoteId, notes, updateNote, updateNoteFolder, folders, setNoteTags,
+    activeNoteId, notes, addNote, updateNote, updateNoteFolder, folders, setNoteTags,
     togglePin, duplicateNote, trashNote, setActiveNote, prefs, drafts,
     restoreDraft,
   } = useStore();
@@ -165,10 +165,22 @@ export const Editor: React.FC = () => {
         : 'hidden md:flex md:flex-1'
     )}>
       {!activeNote ? (
-        <div className="flex-1 flex flex-col items-center justify-center gap-3 bg-desk">
-          <PenRest className="w-32 h-16 opacity-80" />
-          <p className="font-serif text-xl text-ink-faint">Pick a page, or start a new one.</p>
-          <p className="font-mono text-2xs text-ink-ghost">⌘K — search everything</p>
+        <div className="flex-1 overflow-y-auto bg-desk p-6">
+          <div className="mx-auto max-w-lg py-8">
+            <img src="/atlas/valley-1.png" className="w-full rounded-md" alt="" />
+            <h2 className="mt-6 font-serif text-3xl tracking-tight">{liveNotes.length ? 'Back to your notes' : 'Start with a blank page'}</h2>
+            <button type="button" onClick={() => addNote()} className="mt-4 inline-flex items-center gap-2 rounded-md bg-ink px-4 py-2 text-sm text-paper hover:bg-ink-soft">
+              <Plus size={16} /> New note
+            </button>
+            {liveNotes.length > 0 && <h3 className="mt-7 mb-2 font-mono text-xs uppercase tracking-widest text-ink-faint">Recently edited</h3>}
+            {liveNotes.slice(0, 4).map(note => (
+              <button key={note.id} type="button" onClick={() => setActiveNote(note.id)}
+                className="flex w-full items-center gap-3 border-t border-current/15 py-3 text-left hover:text-pencil">
+                <PenNib className="h-5 w-5 shrink-0" />
+                <span className="truncate font-serif text-lg">{note.title || 'Untitled'}</span>
+              </button>
+            ))}
+          </div>
         </div>
       ) : (
         <section

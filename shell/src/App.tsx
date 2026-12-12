@@ -760,7 +760,7 @@ export default function App() {
       </a>
       {/* ── CONSISTENT GLOBAL WORKSPACE HEADER ── */}
       {section === 'welcome' ? <LandingNav /> : <header
-        className="relative z-30 flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[var(--color-line-2)] bg-[var(--color-sheet)] px-3 sm:px-4"
+        className="workspace-chrome relative z-30 flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[var(--color-line-2)] bg-[var(--color-sheet)] px-3 sm:px-4"
       >
         {/* Left: Brand + Primary Navigation (Today, Courses, Library, Tools) */}
         <div className="flex items-center gap-1 sm:gap-2 min-w-0">

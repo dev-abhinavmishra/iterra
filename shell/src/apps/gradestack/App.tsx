@@ -3,6 +3,7 @@ import { MemoryRouter as Router, Routes, Route, useLocation, useNavigate } from 
 import { MotionConfig } from 'motion/react';
 import type { InitialEntry } from 'react-router-dom';
 import { Sidebar } from './components/Sidebar';
+import { Menu } from 'lucide-react';
 import { MobileHeader } from './components/MobileHeader';
 import { Dashboard } from './pages/Dashboard';
 import { TakeTest } from './pages/TakeTest';
@@ -150,21 +151,23 @@ function AppLayout({ query }: { query: string }) {
     <div ref={rootRef} className="it-place-gradestack flex h-full w-full bg-paper overflow-hidden relative">
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="flex-1 flex flex-col w-full h-full overflow-hidden">
-        {location.pathname !== '/scan' && <MobileHeader title={getPageTitle()} onMenuClick={() => setSidebarOpen(true)} />}
+        {location.pathname !== '/' && location.pathname !== '/scan' && <MobileHeader title={getPageTitle()} onMenuClick={() => setSidebarOpen(true)} />}
         <main className={`flex-1 overflow-y-auto w-full relative ${location.pathname === '/scan' ? 'bg-ink' : ''}`}>
           {/* Painted cartouche — the mark book's front page (dashboard)
               only, scrolling with the page. Hidden on /scan, the camera
               takeover, and every other route. */}
           {location.pathname === '/' && (
-            <div className="px-6 lg:px-10 pt-6 lg:pt-8 max-w-7xl mx-auto w-full">
+            <div className="flex items-center gap-1 px-3 md:px-6 lg:px-10 max-w-7xl mx-auto w-full">
               <AtlasMasthead
                 compact
                 object="grid"
                 place="gradestack"
                 title="Practice Desk"
                 sub="Take assessments, scan answer sheets, and review your misses."
-                className="mb-4"
+                className="grade-banner min-w-0"
               />
+              <button type="button" aria-label="Assessment menu" onClick={() => setSidebarOpen(true)}
+                className="md:hidden shrink-0 p-3 text-ink"><Menu size={20} /></button>
             </div>
           )}
           <Routes>

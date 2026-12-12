@@ -1,3 +1,4 @@
+import { toolIcons } from '../../../toolIcons';
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { placeActive } from '../../../active';
@@ -7,13 +8,17 @@ import { PlacePortal } from '../../../portal';
    Tokens live in index.css (--paper/--card/--ink/--line/--mark). */
 
 export const Icon: React.FC<{ name: string; size?: number; fill?: boolean; className?: string }> =
-    ({ name, size = 20, fill, className = '' }) => (
+    ({ name, size = 20, fill, className = '' }) => {
+    const Glyph = toolIcons[name];
+    if (Glyph) return <Glyph aria-hidden size={size} className={`shrink-0 ${className}`} />;
+    return (
         <span
             className={`material-symbols-outlined shrink-0 ${fill ? 'icon-fill' : ''} ${className}`}
             style={{ fontSize: size }}
             aria-hidden
         >{name}</span>
     );
+};
 
 /* ---- Buttons ---- */
 type BtnVariant = 'primary' | 'quiet' | 'danger' | 'ghost';

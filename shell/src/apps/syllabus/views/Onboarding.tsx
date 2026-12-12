@@ -1,3 +1,4 @@
+import { AtlasMasthead } from '../../../mosaic/AtlasMasthead';
 import { useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useFolio, beginBulkFeed, endBulkFeed, stir } from '../store';
 import { Field, FInput, FSelect } from '../components/Field';
@@ -93,17 +94,12 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="onboarding-root min-h-full flex items-center justify-center p-4">
-      <div className="onboarding-card sheet w-full max-w-2xl p-6 sm:p-9 animate-[sheet-in_0.34s_cubic-bezier(0.2,0.8,0.3,1)_both]">
-        {/* intake header */}
-        <div className="flex items-start justify-between gap-4 mb-6">
-          <div>
-            <div className="kicker mb-1.5">GET STARTED</div>
-            <h1 className="slab text-3xl font-semibold leading-tight">Set up your courses</h1>
-            <p className="mt-1.5 text-[13.5px] text-[color:var(--color-ink-soft)] max-w-md">
-              Add your term dates and at least one course. You can update these details later.
-            </p>
-          </div>
-        </div>
+      <div className="onboarding-card sheet w-full max-w-4xl p-5 sm:p-7 animate-[sheet-in_0.34s_cubic-bezier(0.2,0.8,0.3,1)_both]">
+        <AtlasMasthead compact object="ledger" place="syllabus"
+          title={step === 'term' ? 'Set up your semester' : 'Add your courses'}
+          sub={step === 'term' ? 'Choose the dates for your term. You can change them later.' : 'Add at least one class. Use its course code to connect notes and practice.'}
+          className="mb-6"
+        />
 
         {step === 'term' && (
           <section aria-label="Step 1: term dates">

@@ -296,3 +296,16 @@
   background: var(--color-hairline-strong);
   border-radius: var(--rounded-full);
 }
+
+/* A narrow ledger still exposes every action without horizontal scrolling. */
+.it-place-gradestack .table-scroll:has(.assessment-ledger) { container-type:inline-size; }
+@container (max-width:610px) {
+  .assessment-ledger, .assessment-ledger tbody { display:block; }
+  .assessment-ledger thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); }
+  .assessment-ledger tbody tr { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding:14px; gap:10px; }
+  .assessment-ledger td { padding:0; min-width:0; overflow-wrap:anywhere; }
+  .assessment-ledger td:is(:first-child,:last-child) { grid-column:1/-1; }
+  .assessment-ledger td[data-label]::before { content:attr(data-label); display:block; color:var(--color-pencil); font-size:11px; }
+  .assessment-ledger td:last-child > div { opacity:1; justify-content:start; }
+  .assessment-ledger td:last-child :is(button,a) { display:grid; place-items:center; width:42px; height:42px; }
+}

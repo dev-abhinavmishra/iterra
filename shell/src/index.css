@@ -681,3 +681,17 @@ html[data-theme='graphite'] body {
   --color-bad:         #e06c60;
   --color-bad-soft:    #301c1b;
 }
+
+/* The atlas seal stays visible even when a tool opens a full-height editor. */
+.workspace-chrome .workspace-seal {
+  background:center / cover url('/atlas/globe.webp') #153629;
+  border-radius:50%;
+  width:26px; height:26px;
+  color:transparent;
+  box-shadow:0 0 0 1px var(--color-line-2);
+}
+.workspace-chrome::after {
+  content:""; position:absolute; inset:auto 0 -1px; height:2px; pointer-events:none;
+  background:center 42% / 100% auto url('/atlas/valley-0.png');
+  image-rendering:pixelated;
+}

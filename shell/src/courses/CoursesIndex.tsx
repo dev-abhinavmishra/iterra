@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { BookOpen, Plus, ArrowUpRight, FolderOpen } from 'lucide-react';
+import { Plus, ArrowUpRight, FolderOpen } from 'lucide-react';
 import { AtlasMasthead } from '../mosaic/AtlasMasthead';
+import { StartTools } from './StartTools';
 import './workspace-atlas.css';
 import type { Entity, StoreEntity } from '../hub';
-import { Badge, Button, EmptyState, SectionHeader } from '../ui/primitives';
+import { Badge, Button, EmptyState } from '../ui/primitives';
 
 export function CoursesIndex({
   entities,
@@ -143,8 +144,8 @@ export function CoursesIndex({
           object="compass"
           eyebrow="the Atlas"
           title="Your courses"
-          sub="Open a course, or jump straight to its materials, practice, schedule, or results."
-          actions={
+          sub="Keep notes, practice, deadlines and results together for each class."
+          actions={courses.length > 0 &&
             <Button
               variant="primary"
               size="sm"
@@ -188,21 +189,12 @@ export function CoursesIndex({
               actions={<Button onClick={() => setSearch('')}>Clear search</Button>} />}
           </>
         ) : (
-          <EmptyState
-            icon={<BookOpen className="h-4 w-4" />}
-            title="No courses yet"
-            description="Add your courses in Planning to keep notes, decks, problems, and assessments filed under each one."
-            actions={
-              <Button variant="primary" size="sm" onClick={() => onEnter('syllabus')}>
-                Open Planning to add courses
-              </Button>
-            }
-          />
+          <StartTools section="courses" onEnter={onEnter} />
         )}
 
         {/* Getting Started workspace — guides + anything not yet filed */}
         <section className="pt-2">
-          <SectionHeader title="Getting Started" />
+
           <button
             type="button"
             onClick={() => onGo('#/c/unfiled')}
@@ -219,7 +211,7 @@ export function CoursesIndex({
                 <div className="text-[12px] text-[var(--color-mute)]">
                   {unfiledCount > 0
                     ? `Guides for every tool, plus ${unfiledCount} item${unfiledCount === 1 ? '' : 's'} not filed under a course yet`
-                    : 'Guides for every tool — everything else is filed under a course'}
+                    : 'Browse the guides for each study tool.'}
                 </div>
               </div>
             </div>

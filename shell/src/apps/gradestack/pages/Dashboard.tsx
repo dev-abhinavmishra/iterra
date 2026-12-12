@@ -41,17 +41,17 @@ export function Dashboard() {
   const mostRecent = tests[0];
 
   return (
-    <div className="p-6 lg:p-10 max-w-6xl mx-auto w-full flex-1">
+    <div className="p-6 lg:p-10 !pt-3 max-w-6xl mx-auto w-full flex-1">
       {/* Register header */}
-      <div className="mb-8 border-b border-hairline pb-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      {(tests.length > 0 || ownScans.length > 0) && <div className="mb-5 border-b border-hairline pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm text-pencil mb-1">
               {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
             </p>
-            <h2 className="text-display">Practice Desk</h2>
+
           </div>
-          <div className="flex items-center gap-6 text-sm">
+          <div className="flex flex-wrap items-center gap-3 text-sm">
             <div className="flex flex-col items-end">
               <span className="font-mono text-2xl font-semibold text-ink leading-none">{tests.length}</span>
               <span className="ledger-label mt-1">assessment{tests.length === 1 ? '' : 's'}</span>
@@ -72,23 +72,24 @@ export function Dashboard() {
             )}
           </div>
         </div>
-      </div>
+      </div>}
 
       {tests.length === 0 ? (
         /* First-run — the workflow, honestly described */
         <div className="doc overflow-hidden">
-          <div className="px-8 pt-10 pb-8 border-b border-hairline">
+          <img src="/atlas/valley-0.png" alt="" className="w-full h-28 object-cover" />
+          <div className="p-5 sm:p-8 border-b border-hairline">
             <BubbleMark size={9} className="text-mark mb-6" />
-            <h3 className="text-headline-md max-w-md">Turn answer sheets into practice you can actually review.</h3>
+            <h3 className="text-headline-md max-w-md">Build your first practice sheet</h3>
             <p className="text-pencil mt-2 max-w-lg">
-              Take a keyed assessment digitally, scan a filled sheet, or build your own practice sheet. GradeStack keeps your attempts and pulls the misses into study work.
+              Set up an answer key, then take the test online or scan your completed sheet. Review missed questions after each attempt.
             </p>
             <div className="flex flex-wrap gap-3 mt-7">
-              <Link to="/take" className="inline-flex items-center gap-2 bg-mark text-on-mark font-semibold text-sm px-5 py-2.5 rounded-md hover:bg-mark-deep transition-colors">
-                <Icon name="quiz" size={18} /> Take an assessment
-              </Link>
-              <Link to="/builder" className="inline-flex items-center gap-2 border border-hairline-strong text-ink font-semibold text-sm px-5 py-2.5 rounded-md hover:border-ink transition-colors">
+              <Link to="/builder" className="inline-flex items-center gap-2 bg-mark text-on-mark font-semibold text-sm px-5 py-2.5 rounded-md hover:bg-mark-deep transition-colors">
                 <Icon name="add" size={18} /> Build practice sheet
+              </Link>
+              <Link to="/take" className="inline-flex items-center gap-2 border border-hairline-strong text-ink font-semibold text-sm px-5 py-2.5 rounded-md hover:border-ink transition-colors">
+                <Icon name="quiz" size={18} /> Take an assessment
               </Link>
               <button
                 onClick={() => navigate('/builder', { state: { importPdf: true } })}
@@ -122,7 +123,7 @@ export function Dashboard() {
               </Link>
             </div>
             <div className="overflow-x-auto table-scroll">
-              <table className="w-full text-left border-collapse">
+              <table className="assessment-ledger w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-hairline text-pencil">
                     <th className="ledger-label py-3 px-6 font-semibold">Assessment</th>
@@ -144,13 +145,13 @@ export function Dashboard() {
                           {test.courseName && <span className="block text-xs text-pencil mt-0.5">{test.courseName}</span>}
                           <span className="block mt-1"><DueCardsChip courseName={test.courseName} /> <DossierChip courseName={test.courseName} /></span>
                         </td>
-                        <td className="py-3.5 px-4 text-pencil whitespace-nowrap">
+                        <td data-label="Date" className="py-3.5 px-4 text-pencil whitespace-nowrap">
                           {new Date(test.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td data-label="Items" className="py-3.5 px-4">
                           <span className="font-mono text-xs text-pencil">{test.numQuestions}</span>
                         </td>
-                        <td className="py-3.5 px-4">
+                        <td data-label="Key" className="py-3.5 px-4">
                           {keyCount > 0 ? (
                             <span className="font-mono text-xs text-mark-deep">{keyCount}/{test.numQuestions}</span>
                           ) : (
@@ -158,7 +159,7 @@ export function Dashboard() {
                           )}
                         </td>
                         <td className="py-3.5 px-6">
-                          <div className="flex items-center justify-end gap-1 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                          <div className="flex items-center justify-end gap-1 sm:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
                             <Link to={`/take?testId=${test.id}`} className="p-1.5 text-pencil hover:text-mark hover:bg-mark-mist rounded-md transition-colors" title="Take test">
                               <Icon name="quiz" size={17} />
                             </Link>
@@ -195,7 +196,7 @@ export function Dashboard() {
           <div className="flex flex-col gap-6">
             <div className="doc p-6">
               <h3 className="font-display text-lg font-semibold mb-1">Your Average</h3>
-              <p className="text-sm text-pencil mb-6">Across your last {recentTestsWithScans.length} assessment{recentTestsWithScans.length === 1 ? '' : 's'}</p>
+              {recentTestsWithScans.length > 0 && <p className="text-sm text-pencil mb-6">Across your last {recentTestsWithScans.length} assessment{recentTestsWithScans.length === 1 ? '' : 's'}</p>}
 
               <div className="relative h-[180px] border-b border-l border-hairline-strong">
                 <div className="absolute -left-7 top-0 h-full flex flex-col justify-between text-[10px] text-faint font-mono py-0.5">

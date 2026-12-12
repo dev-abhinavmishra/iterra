@@ -107,7 +107,7 @@ const LibraryToolbar: React.FC<LibraryToolbarProps> = ({
             className="hidden sm:inline-flex"
         />
 
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
             {canImport && (
                 <>
                     <Btn variant="quiet" size="md" icon="upload_file" onClick={onImportClick}>Import</Btn>

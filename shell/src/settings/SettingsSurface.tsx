@@ -1,3 +1,4 @@
+import { AtlasMasthead } from '../mosaic/AtlasMasthead';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Moon, Sun, ChevronRight, Download, Upload, Sparkles, Eraser, HardDrive, Inbox, AlertTriangle, Trash2 } from 'lucide-react';
 import { PLACES } from '../places';
@@ -61,11 +62,8 @@ export function SettingsSurface({ onGo, query = '', dataStatus, accent, onAccent
 
   return (
     <div className="mx-auto max-w-[720px] px-6 py-8">
-      <header className="border-b border-[var(--color-line)] pb-6">
-        <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--color-mute)]">Your workspace</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-[var(--color-ink)]">Settings</h1>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--color-mute)]">Manage your apps, appearance, and data in one place.</p>
-      </header>
+      <AtlasMasthead object="none" eyebrow="Your workspace" title="Settings"
+        sub="Manage your apps, appearance and data." />
       <div className="mt-6" />
 
       <section className="pt-2" aria-labelledby="tool-settings-heading">
