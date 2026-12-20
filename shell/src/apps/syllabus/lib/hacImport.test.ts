@@ -13,9 +13,11 @@ describe('HAC import', () => {
 | 11/18/2026 |  | Missing | Formative |  | 100 |
 `;
     const result = parseHac(data);
-    expect(result.rows).toHaveLength(3);
+    expect(result.rows).toHaveLength(4);
     expect(result.rows[0]).toMatchObject({ course: '1223 - 6 Adv Eng 2 M', title: 'Othello study guide', due: '2026-11-02', score: 100 });
     expect(result.rows[2]).toMatchObject({ course: '2801 - 1 Statistics AP M', score: 105, total: 100 });
+    expect(result.rows[3]).toMatchObject({ course: '2801 - 1 Statistics AP M', title: 'Missing', category: 'Formative', due: '2026-11-18' });
+    expect(Number.isNaN(result.rows[3].score)).toBe(true);
     expect(result.skipped).toBe(1);
   });
   it('reads tab-separated clipboard rows and identifies duplicates by course, date, title and category', () => {

@@ -47,9 +47,15 @@ export function parseHac(text: string): { rows: HacRow[]; skipped: number; categ
     // Preserve empty Date Assigned cells, which HAC commonly leaves blank.
     const due = hacDate(cells[0]);
     const [title, category, scoreText, totalText] = cells.slice(2, 6);
-    const score = Number(scoreText), total = /^(?:N\/?A|--?)$/i.test(totalText) ? null : Number(totalText);
-    if (!course || !due || !title || !scoreText || !totalText || !Number.isFinite(score) || (total !== null && (!Number.isFinite(total) || total <= 0)) || score < 0) { skipped++; continue; }
+    const score = scoreText ? Number(scoreText) : Number.NaN, total = /^(?:N\/?A|--?)$/i.test(totalText) ? null : totalText ? Number(totalText) : Number.NaN;
     const optionalNumber = (value?: string) => value && /^\d+(?:\.\d+)?$/.test(value) ? Number(value) : undefined;
+    if (!course || !due || !title || !category || !scoreText || !totalText || !Number.isFinite(score) || (total !== null && (!Number.isFinite(total) || total <= 0)) || score < 0) {
+      skipped++;
+      // Keep date-aligned rows in the review list so an OCR or copy/paste miss
+      // can be corrected instead of disappearing behind a count-only warning.
+      if (due) rows.push({ course: course || 'Unmatched HAC course', title, due, category, score, total: totalText ? total : Number.NaN, assignmentWeight: optionalNumber(cells[6]), weightedScore: optionalNumber(cells[7]), weightedTotal: optionalNumber(cells[8]) });
+      continue;
+    }
     rows.push({ course, title, due, category, score, total, assignmentWeight: optionalNumber(cells[6]), weightedScore: optionalNumber(cells[7]), weightedTotal: optionalNumber(cells[8]) });
   }
   return { rows, skipped, categoryWeights };
@@ -117,12 +123,17 @@ export function parseHacOcrPages(pages: string[]): { rows: HacRow[]; skipped: nu
       const totalText = inRange(columns.total, columns.weight ?? Infinity).replace(',', '.');
       const numericScore = /^\d+(?:\.\d+)?$/.test(scoreText) ? Number(scoreText) : NaN;
       const numericTotal = /^(?:N\/?A|--?)$/i.test(totalText) ? null : /^\d+(?:\.\d+)?$/.test(totalText) ? Number(totalText) : NaN;
-      if (!course || !assignment || !categoryName || !Number.isFinite(numericScore) || (numericTotal !== null && (!Number.isFinite(numericTotal) || numericTotal <= 0))) { skipped++; continue; }
       const optional = (from?: number, to = Infinity) => {
         if (from === undefined) return undefined;
         const value = inRange(from, to).replace(',', '.');
         return /^\d+(?:\.\d+)?$/.test(value) ? Number(value) : undefined;
       };
+      if (!course || !assignment || !categoryName || !Number.isFinite(numericScore) || (numericTotal !== null && (!Number.isFinite(numericTotal) || numericTotal <= 0))) {
+        skipped++;
+        rows.push({ course: course || 'Unmatched HAC course', title: assignment, due, category: categoryName, score: numericScore, total: totalText ? numericTotal : Number.NaN,
+          assignmentWeight: optional(columns.weight, columns.weightedScore), weightedScore: optional(columns.weightedScore, columns.weightedTotal), weightedTotal: optional(columns.weightedTotal, columns.average) });
+        continue;
+      }
       rows.push({ course, title: assignment, due, category: categoryName, score: numericScore, total: numericTotal,
         assignmentWeight: optional(columns.weight, columns.weightedScore), weightedScore: optional(columns.weightedScore, columns.weightedTotal), weightedTotal: optional(columns.weightedTotal, columns.average) });
     }

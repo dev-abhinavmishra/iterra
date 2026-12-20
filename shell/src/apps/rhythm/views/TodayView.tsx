@@ -21,6 +21,7 @@ import { Pad } from '../components/Pad';
 import { Lamp } from '../components/Lamp';
 import { Sheet } from '../components/Sheet';
 import { Field } from '../components/Field';
+import { RoutineForm } from '../components/RoutineForm';
 import { Minus, Plus, StickyNote, XCircle } from 'lucide-react';
 
 export function TodayView({ openRoutine }: { openRoutine: (id: string) => void }) {
@@ -51,6 +52,7 @@ export function TodayView({ openRoutine }: { openRoutine: (id: string) => void }
   const [frictionNote, setFrictionNote] = useState('');
   const [exceptionOpen, setExceptionOpen] = useState(false);
   const [justStamped, setJustStamped] = useState<string | null>(null);
+  const [addRoutineOpen, setAddRoutineOpen] = useState(false);
 
   /* a deep-linked routine pins to the top — ONCE. Snapshot the consumed
      name into mount state and clear the store flag: otherwise a stale link
@@ -189,6 +191,11 @@ export function TodayView({ openRoutine }: { openRoutine: (id: string) => void }
       )}
 
       {/* ── Live channels ────────────────────────────────────────── */}
+      <div className="mb-3 flex justify-end">
+        <button className="btn btn--quiet" type="button" onClick={() => setAddRoutineOpen(true)}>
+          + Add routine
+        </button>
+      </div>
       {list.scheduled.length === 0 && list.open.length === 0 && list.paused.length === 0 && (
         <div className="py-10 text-center">
           <div className="mb-4 flex justify-center gap-1.5" aria-hidden="true">
@@ -197,7 +204,7 @@ export function TodayView({ openRoutine }: { openRoutine: (id: string) => void }
             ))}
           </div>
           <p className="disp text-lg text-ink-soft">No routines yet.</p>
-          <p className="mt-1 text-sm text-ink-faint">Add your first one from Settings or the welcome sheet.</p>
+          <p className="mt-1 text-sm text-ink-faint">Set a weekly target and start logging it here.</p>
         </div>
       )}
 
@@ -368,6 +375,12 @@ export function TodayView({ openRoutine }: { openRoutine: (id: string) => void }
               <button type="submit" className="btn btn--primary">Save check-in</button>
             </div>
           </form>
+        </Sheet>
+      )}
+
+      {addRoutineOpen && (
+        <Sheet title="Add a routine" onClose={() => setAddRoutineOpen(false)} wide>
+          <RoutineForm submitLabel="Save routine" onDone={() => setAddRoutineOpen(false)} autofocusName />
         </Sheet>
       )}
       {noteFor && (
