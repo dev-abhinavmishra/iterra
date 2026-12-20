@@ -45,6 +45,67 @@ export function planningForDay(entities: StoreEntity[], date: string) {
   return { busy, priorities };
 }
 
+export function rhythmForDay(entities: StoreEntity[], date: string) {
+  const weekday = new Date(`${date}T12:00:00`).getDay();
+  const completed = completedRhythmForDay(entities, date);
+  const loggedValues = new Map<string, number>();
+  for (const row of entities.filter(row => row.app === 'rhythm' && row.type === 'entry' && row.data?.day === date)) {
+    const id = String(row.data?.routineId ?? '');
+    const value = Number(row.data?.value ?? 1);
+    if (id) loggedValues.set(id, (loggedValues.get(id) ?? 0) + (Number.isFinite(value) ? value : 1));
+  }
+  return entities.filter(row => {
+    if (row.app !== 'rhythm' || row.type !== 'routine' || row.data?.status !== 'active' || completed.has(row.id)) return false;
+    const days = Array.isArray(row.data.days) ? row.data.days.map(Number) : [];
+    if (days.length && !days.includes(weekday)) return false;
+    if (row.data.checkInDate === date && row.data.checkInPending === false) return false;
+    return true;
+  }).map(row => {
+    const days = Array.isArray(row.data?.days) ? row.data.days : [];
+    const perDay = Number(row.data?.perDay);
+    const perWeek = Number(row.data?.perWeek);
+    const target = Number.isFinite(perDay) && perDay > 0 ? perDay : Math.max(1, Math.ceil((Number.isFinite(perWeek) ? perWeek : 1) / (days.length || 7)));
+    const measure = String(row.data?.measure ?? 'check');
+    const remaining = measure === 'check' ? 1 : Math.max(1, target - (loggedValues.get(row.id) ?? 0));
+    return {
+      id: row.id,
+      title: row.title?.trim() || 'Attendance routine',
+      course: row.course,
+      courseId: row.courseId,
+      measure,
+      unit: typeof row.data?.unit === 'string' ? row.data.unit : undefined,
+      value: remaining,
+    };
+  });
+}
+
+export function completedRhythmForDay(entities: StoreEntity[], date: string) {
+  const loggedValues = new Map<string, number>();
+  const minimums = new Set<string>();
+  for (const row of entities
+    .filter(row => row.app === 'rhythm' && row.type === 'entry' && row.data?.day === date)
+  ) {
+    const id = String(row.data?.routineId ?? '');
+    const value = Number(row.data?.value ?? 1);
+    if (id) loggedValues.set(id, (loggedValues.get(id) ?? 0) + (Number.isFinite(value) ? value : 1));
+    if (id && row.data?.kind === 'minimum') minimums.add(id);
+  }
+  const completed = new Set<string>();
+  for (const row of entities) {
+    if (row.app !== 'rhythm' || row.type !== 'routine' || row.data?.status !== 'active') continue;
+    const measure = String(row.data.measure ?? 'check');
+    const perDay = Number(row.data.perDay);
+    const perWeek = Number(row.data.perWeek);
+    const days = Array.isArray(row.data.days) ? row.data.days : [];
+    const scheduledDays = days.length || 7;
+    const target = Number.isFinite(perDay) && perDay > 0 ? perDay : Math.max(1, Math.ceil((Number.isFinite(perWeek) ? perWeek : 1) / scheduledDays));
+    const logged = loggedValues.get(row.id) ?? 0;
+    const reportedDone = row.data.checkInDate === date && row.data.todayDone === true;
+    if (reportedDone || minimums.has(row.id) || (measure === 'check' ? logged > 0 : logged >= target)) completed.add(row.id);
+  }
+  return completed;
+}
+
 export function fitPriorities(priorities: Priority[], busy: TimeRange[], start: number, end: number) {
   const occupied = [...busy];
   const placements: (TimeRange & { taskId: string })[] = [];

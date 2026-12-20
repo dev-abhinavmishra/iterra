@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import type { StoreEntity } from '../../hub';
-import { fitPriorities, planningForDay } from './planning';
+import { completedRhythmForDay, fitPriorities, planningForDay, rhythmForDay } from './planning';
 
 const date = '2026-11-19';
 const row = (type: string, id: string, data: StoreEntity['data'], courseId?: string): StoreEntity => ({
@@ -41,4 +41,17 @@ it('places tasks by priority in available gaps without mutating existing blocks'
     { taskId: 'short', start: 615, end: 630 },
   ]);
   expect(busy).toHaveLength(2);
+});
+
+it('offers active Rhythm routines scheduled today and leaves checked routines out', () => {
+  const rows: StoreEntity[] = [
+    { key: 'rhythm:routine:r1', app: 'rhythm', type: 'routine', id: 'r1', title: 'Read', data: { status: 'active', days: [1, 3, 5], measure: 'duration', perDay: 20, unit: 'minutes' } },
+    { key: 'rhythm:routine:r2', app: 'rhythm', type: 'routine', id: 'r2', title: 'Cards', data: { status: 'active', days: [1], measure: 'check' } },
+    { key: 'rhythm:entry:e1', app: 'rhythm', type: 'entry', id: 'e1', title: 'Cards', data: { routineId: 'r2', day: '2026-12-21' } },
+    { key: 'rhythm:routine:r4', app: 'rhythm', type: 'routine', id: 'r4', title: 'Pages', data: { status: 'active', days: [1], measure: 'count', perDay: 10, unit: 'pages' } },
+    { key: 'rhythm:entry:e2', app: 'rhythm', type: 'entry', id: 'e2', title: 'Pages', data: { routineId: 'r4', day: '2026-12-21', value: 3 } },
+    { key: 'rhythm:routine:r3', app: 'rhythm', type: 'routine', id: 'r3', title: 'Stretch', data: { status: 'paused', days: [1], measure: 'check' } },
+  ];
+  expect(rhythmForDay(rows, '2026-12-21').map(r => [r.id, r.title, r.value])).toEqual([['r1', 'Read', 20], ['r4', 'Pages', 7]]);
+  expect([...completedRhythmForDay(rows, '2026-12-21')]).toEqual(['r2']);
 });

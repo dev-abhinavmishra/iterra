@@ -199,6 +199,7 @@ export function routineEntity(
       streak: opts.streak ?? 0,
       measure: r.measure,
       perWeek: r.target.perWeek,
+      ...(r.target.perDay ? { perDay: r.target.perDay } : {}),
       unit: r.unit,
       status: r.status,
       ...(opts.checkIn ? {
@@ -271,6 +272,7 @@ export interface RoutinePlanFields {
   id?: string; name?: string; entityTitle?: string;
   course?: string; courseId?: string;
   dueAt?: string; perWeek?: number; minutes?: number; unit?: string;
+  sourceTaskKey?: string;
 }
 
 export async function planRoutine(p: RoutinePlanFields): Promise<Routine | null> {
@@ -294,7 +296,10 @@ export async function planRoutine(p: RoutinePlanFields): Promise<Routine | null>
       r.target.perWeek === perWeek &&
       (r.windowEnd || '') === (due || ''),
   );
-  if (existing) return existing;
+  if (existing) {
+    if (p.sourceTaskKey) void hub()?.events?.emit?.('routine.planned', { routineId: existing.id, name: existing.name, perDay: existing.target.perDay, sourceTaskKey: p.sourceTaskKey, via: 'routine.plan' });
+    return existing;
+  }
   const routine = s.addRoutine({
     id: p.id,
     name,
@@ -309,6 +314,7 @@ export async function planRoutine(p: RoutinePlanFields): Promise<Routine | null>
   try {
     hub()?.events?.emit?.('routine.planned', {
       routineId: routine.id, name: routine.name, courseId: cid || undefined,
+      perDay: routine.target.perDay, sourceTaskKey: p.sourceTaskKey,
       via: 'routine.plan',
     });
   } catch { /* journal is best-effort */ }
@@ -673,6 +679,7 @@ export function registerAdapter() {
           course: p.course ?? rec?.entity?.course,
           id: typeof p.id === 'string' ? p.id : (rec?.id ? `rtn_${rec.id}` : undefined),
           entityTitle: rec?.entity?.title,
+          sourceTaskKey: rec?.entity?.app === 'boxed' && rec?.entity?.type === 'task' && typeof rec?.entity?.key === 'string' ? rec.entity.key : undefined,
         });
         if (!routine) return { ok: false };
         /* provenance: the routine was derived FROM the sent commitment —

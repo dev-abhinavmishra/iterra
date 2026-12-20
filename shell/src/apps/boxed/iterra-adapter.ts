@@ -45,6 +45,7 @@ function taskEntity(date: string, t: Task, course?: { course?: string; courseId?
       zone: t.zone,
       ...(t.estimateMin ? { estimateMin: t.estimateMin } : {}),
       ...(t.commitmentId ? { commitmentId: t.commitmentId } : {}),
+      ...(t.rhythmRoutineId ? { rhythmRoutineId: t.rhythmRoutineId, rhythmValue: t.rhythmValue } : {}),
       ...(t.origin ? { origin: t.origin } : {}),
     },
   };
@@ -181,6 +182,20 @@ export function registerAdapter() {
   }
 
   board.subscribe(queueDrain);
+  const linkSentTask = (rec: any, source: 'planning' | 'rhythm') => {
+    const p = rec?.payload ?? {};
+    const match = /^boxed:task:(\d{4}-\d{2}-\d{2}):(.+)$/.exec(String(p.sourceTaskKey ?? ''));
+    if (!match) return;
+    const [date, taskId] = match.slice(1);
+    if (!board.getState().days[date]?.tasks[taskId]) return;
+    if (source === 'planning' && typeof p.commitmentId === 'string') board.linkTaskSource(date, taskId, { commitmentId: p.commitmentId });
+    if (source === 'rhythm' && typeof p.routineId === 'string') {
+      const value = Number(p.perDay);
+      board.linkTaskSource(date, taskId, { rhythmRoutineId: p.routineId, rhythmValue: Number.isFinite(value) && value > 0 ? value : 1 });
+    }
+  };
+  it.events?.on?.('commitment.planned', (rec: any) => linkSentTask(rec, 'planning'));
+  it.events?.on?.('routine.planned', (rec: any) => linkSentTask(rec, 'rhythm'));
   queueDrain();
 
   /* ── intakes ── */
@@ -227,7 +242,12 @@ export function registerAdapter() {
         if (dupe) {
           return { url: placeUrl(date), navigate: false, toast: `“${title}” — already on the board` };
         }
-        const estimate = Number(p.estimateMin ?? e.data?.estimateMin ?? e.data?.estimatedMinutes);
+        const rhythmRoutineId = typeof p.rhythmRoutineId === 'string' ? p.rhythmRoutineId : e.app === 'rhythm' && e.type === 'routine' && typeof e.id === 'string' ? e.id : undefined;
+        const routineDays = Array.isArray(e.data?.days) ? e.data.days.length || 7 : 7;
+        const routineTarget = Number(e.data?.perDay) > 0 ? Number(e.data.perDay) : Math.max(1, Math.ceil((Number(e.data?.perWeek) || 1) / routineDays));
+        const loggedToday = e.data?.checkInDate === date ? Math.max(0, Number(e.data?.todayValue) || 0) : 0;
+        const rhythmValue = typeof p.rhythmValue === 'number' ? p.rhythmValue : e.data?.measure === 'check' ? 1 : Math.max(1, routineTarget - loggedToday);
+        const estimate = Number(p.estimateMin ?? e.data?.estimateMin ?? e.data?.estimatedMinutes ?? (e.data?.measure === 'duration' ? rhythmValue : undefined));
         const zone = p.zone === 'top' || e.data?.zone === 'top' ? 'top' : 'dump';
         const { ids } = board.addTasks(
           [
@@ -239,7 +259,9 @@ export function registerAdapter() {
               course: typeof p.course === 'string' ? p.course : e.course,
               courseId: typeof p.courseId === 'string' ? p.courseId : e.courseId,
               topic: typeof p.topic === 'string' ? p.topic : e.topic,
-              commitmentId: typeof p.commitmentId === 'string' ? p.commitmentId : undefined,
+              commitmentId: typeof p.commitmentId === 'string' ? p.commitmentId : e.app === 'syllabus' && e.type === 'commitment' && typeof e.id === 'string' ? e.id : undefined,
+              rhythmRoutineId,
+              ...(rhythmRoutineId ? { rhythmValue } : {}),
             },
           ],
           date,

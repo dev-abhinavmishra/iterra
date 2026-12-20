@@ -662,6 +662,23 @@ export function registerAdapter() {
           };
         }
 
+        const sourceTaskKey = rec?.entity?.app === 'boxed' && rec?.entity?.type === 'task' && typeof rec?.entity?.key === 'string'
+          ? rec.entity.key : undefined;
+        if (sourceTaskKey) {
+          const sourceTitle = typeof rec?.entity?.title === 'string' && rec.entity.title.trim() ? rec.entity.title.trim() : title;
+          const detail = 'Added from Daily Board';
+          const commitment = Object.values(s.commitments).find(c => c.courseId === course.id && c.title === sourceTitle && c.detail === detail && c.status === 'open') ??
+            s.addCommitment({ courseId: course.id, type: 'custom', title: sourceTitle, detail, dueAt: isoAtTime(date, '23:59'), weight: 0, estimatedMinutes: minutes, pinned: false });
+          const planned = s.acceptProposals([{
+            commitmentId: commitment.id, plannedDate: date, plannedStart: start, plannedMinutes: minutes,
+            phase: phase || 'work', label: sourceTitle, reasons: ['sent from Daily Board'], score: 0, late: false,
+          }]);
+          try { await window.iterra?.events?.emit?.('commitment.planned', { commitmentId: commitment.id, sourceTaskKey }); } catch { /* sync will catch up next time */ }
+          return {
+            url: `/apps/syllabus/?${planned[0] ? `block=${encodeURIComponent(planned[0].id)}` : `commitment=${encodeURIComponent(commitment.id)}`}`,
+            toast: `${sourceTitle} — added to Planning`,
+          };
+        }
         const made = bookGeneric();
         return {
           url: made.length ? `/apps/syllabus/?block=${encodeURIComponent(made[0].id)}` : null,

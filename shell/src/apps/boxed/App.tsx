@@ -12,7 +12,7 @@ import { boxedFocusMinutes, parseBoxedFocus } from '../../integration/boxedFocus
 import { execCommand } from '../../integration/commands';
 import { Dialog } from '../../ui/primitives';
 import { AtlasMasthead } from '../../mosaic/AtlasMasthead';
-import { fitPriorities, planningForDay } from './planning';
+import { completedRhythmForDay, fitPriorities, planningForDay, rhythmForDay } from './planning';
 import {
   board, EMPTY_BOARD, ESTIMATE_PRESETS, formatEstimate,
   isDateKey, minutesOf, newId, pad, parseDate, timeAt, todayKey,
@@ -56,6 +56,7 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
   const [scheduleStart, setScheduleStart] = useState('09:00');
   const [scheduleLength, setScheduleLength] = useState(60);
   const [showPlanning, setShowPlanning] = useState(false);
+  const [showAttendance, setShowAttendance] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [toast, setToast] = useState('');
   const [returnedBlock, setReturnedBlock] = useState<string | null>(null);
@@ -76,6 +77,9 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
     () => planningForDay(entities, state.date),
     [entities, state.date],
   );
+  const rhythmRoutines = useMemo(() => rhythmForDay(entities, state.date), [entities, state.date]);
+  const linkedRoutineIds = useMemo(() => new Set(Object.values(dayBoard.tasks).flatMap(t => t.rhythmRoutineId ? [t.rhythmRoutineId] : [])), [dayBoard.tasks]);
+  const attendanceSuggestions = useMemo(() => rhythmRoutines.filter(r => !linkedRoutineIds.has(r.id)), [rhythmRoutines, linkedRoutineIds]);
   const suggested = useMemo(() => {
     const included = new Set(Object.values(dayBoard.tasks).map((t) => t.commitmentId));
     return planningPriorities.filter((t) => !included.has(t.id)).slice(0, 4);
@@ -84,14 +88,25 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
   const courses = useMemo(() => entities.filter((entity) => entity.app === 'syllabus' && entity.type === 'course' && !entity.data?.archived), [entities]);
   const dayStart = state.dayStart;
   const dayEnd = state.dayEnd;
-  const dumpItems = dayBoard.dumpOrder.map((id) => dayBoard.tasks[id]).filter(Boolean) as Task[];
-  const topItems = dayBoard.topOrder.map((id) => dayBoard.tasks[id]).filter(Boolean) as Task[];
+  const closedCommitments = useMemo(() => new Set(entities
+    .filter(entity => entity.app === 'syllabus' && entity.type === 'commitment' && ['done', 'dropped'].includes(String(entity.data?.status)))
+    .map(entity => entity.id)), [entities]);
+  const checkedInRoutines = useMemo(() => completedRhythmForDay(entities, state.date), [entities, state.date]);
+  const visibleBoardTask = (task: Task | undefined): task is Task => Boolean(task &&
+    (!task.commitmentId || !closedCommitments.has(task.commitmentId)) &&
+    (!task.rhythmRoutineId || !checkedInRoutines.has(task.rhythmRoutineId)));
+  const dumpItems = dayBoard.dumpOrder.map((id) => dayBoard.tasks[id]).filter(visibleBoardTask);
+  const topItems = dayBoard.topOrder.map((id) => dayBoard.tasks[id]).filter(visibleBoardTask);
   const blocks = useMemo(
     () =>
       Object.values(dayBoard.blocks)
         .filter((b) => dayBoard.tasks[b.taskId])
+        .map(b => (dayBoard.tasks[b.taskId]?.commitmentId && closedCommitments.has(dayBoard.tasks[b.taskId].commitmentId!) ||
+          dayBoard.tasks[b.taskId]?.rhythmRoutineId && checkedInRoutines.has(dayBoard.tasks[b.taskId].rhythmRoutineId!)) && b.status !== 'done'
+          ? { ...b, status: 'done' as const }
+          : b)
         .sort((a, b) => a.start.localeCompare(b.start)),
-    [dayBoard],
+    [dayBoard, closedCommitments, checkedInRoutines],
   );
   const nowMinutes = now.getHours() * 60 + now.getMinutes();
   const today = state.date === todayKey(now);
@@ -231,6 +246,38 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
       }],
     );
     say('Added to Top Items');
+  };
+  const addAttendanceTask = (routine: (typeof attendanceSuggestions)[number]) => {
+    board.addTasks([{
+      title: routine.title,
+      zone: 'top',
+      rhythmRoutineId: routine.id,
+      rhythmValue: routine.value,
+      estimateMin: routine.measure === 'duration' ? routine.value : undefined,
+      course: routine.course,
+      courseId: routine.courseId,
+    }]);
+    say('Added to Top Items');
+  };
+  const finishBlock = (block: Block) => {
+    const task = board.getState().days[state.date]?.tasks[block.taskId];
+    board.updateBlock(block.id, { status: 'done', actualEnd: Date.now() });
+    say('Block stamped done');
+    const sends = [] as Promise<unknown>[];
+    if (task?.commitmentId && window.iterra?.intakes?.send) sends.push(window.iterra.intakes.send({
+      to: 'syllabus', action: 'commitment.done',
+      entity: { type: 'commitment', id: task.commitmentId },
+      payload: { commitmentId: task.commitmentId },
+    }));
+    if (task?.rhythmRoutineId && window.iterra?.intakes?.send) sends.push(window.iterra.intakes.send({
+      to: 'rhythm', action: 'routine.check',
+      entity: { type: 'routine', id: task.rhythmRoutineId },
+      payload: { routineId: task.rhythmRoutineId, date: state.date, value: task.rhythmValue },
+    }));
+    void Promise.all(sends).then(results => {
+      const failed = results.some((result: any) => result?.ok === false);
+      if (failed) setToast('Block finished. A linked app did not confirm its update; retry from its page.');
+    }).catch(() => setToast('Block finished. A linked app did not confirm its update; retry from its page.'));
   };
   const updateTask = (taskId: string, title: string) => {
     say(board.updateTask(taskId, title));
@@ -500,6 +547,15 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
               onClick={() =>
                 window.iterra?.open(`/apps/syllabus/?commitment=${encodeURIComponent(task.commitmentId!)}`)
               }
+            >
+              <ArrowUpRight size={14} />
+            </button>
+          )}
+          {task.rhythmRoutineId && (
+            <button
+              aria-label={`Open ${task.title} in Attendance`}
+              title="Open in Attendance"
+              onClick={() => window.iterra?.open(`/apps/rhythm/?routine=${encodeURIComponent(task.title)}`)}
             >
               <ArrowUpRight size={14} />
             </button>
@@ -777,6 +833,28 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
                 )}
               </div>
             )}
+            {attendanceSuggestions.length > 0 && (
+              <div className="bx-planning">
+                <button type="button" className="bx-suggest" aria-expanded={showAttendance} onClick={() => setShowAttendance(open => !open)}>
+                  {showAttendance ? 'Hide Attendance routines' : `From Attendance · ${attendanceSuggestions.length}`}
+                </button>
+                {showAttendance && (
+                  <ul className="bx-planning-list">
+                    {attendanceSuggestions.map(routine => (
+                      <li key={routine.id}>
+                        <div>
+                          <b>{routine.title}</b>
+                          <span>{[routine.course, routine.measure !== 'check' ? `${routine.value} ${routine.unit || ''}`.trim() : 'Check in'].filter(Boolean).join(' · ')}</span>
+                        </div>
+                        <button type="button" aria-label={`Add ${routine.title} to Top Items`} onClick={() => addAttendanceTask(routine)}>
+                          <Plus size={13} aria-hidden="true" /> Add
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
           </section>
         </section>
 
@@ -922,7 +1000,7 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
                         ) : (
                           <>
                             {block.status !== 'done' && (
-                              <button onClick={() => { board.updateBlock(block.id, { status: 'done', actualEnd: Date.now() }); say('Block stamped done'); }} aria-label="Mark task done">
+                              <button onClick={() => finishBlock(block)} disabled={Boolean(dayBoard.tasks[block.taskId]?.rhythmRoutineId && state.date > todayKey())} aria-label="Mark task done">
                                 <Check size={12} /> Done
                               </button>
                             )}

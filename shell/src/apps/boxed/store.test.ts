@@ -29,6 +29,18 @@ describe('parseCaptureLine', () => {
 });
 
 describe('board capture', () => {
+  it('keeps source links when a task is added from Planning or Attendance', () => {
+    const { ids } = board.addTasks([
+      { title: 'Read for biology', commitmentId: 'commitment-1' },
+      { title: 'Review cards', rhythmRoutineId: 'routine-1', rhythmValue: 20 },
+    ]);
+    const tasks = board.getState().days[todayKey()].tasks;
+    expect(tasks[ids[0]]).toMatchObject({ commitmentId: 'commitment-1' });
+    expect(tasks[ids[1]]).toMatchObject({ rhythmRoutineId: 'routine-1', rhythmValue: 20 });
+    board.linkTaskSource(todayKey(), ids[0], { commitmentId: 'commitment-2' });
+    expect(board.getState().days[todayKey()].tasks[ids[0]].commitmentId).toBe('commitment-2');
+  });
+
   it('captureText splits lines and applies quick syntax', () => {
     const label = board.captureText('one thing\ntwo things ~30\nthree things !');
     expect(label).toBe('3 items added');

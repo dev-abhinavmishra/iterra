@@ -23,6 +23,8 @@ export interface Task {
   createdAt: number;
   estimateMin?: number;
   commitmentId?: string;
+  rhythmRoutineId?: string;
+  rhythmValue?: number;
   /** intake record id that filed this task — redelivery dedupe */
   origin?: string;
   course?: string;
@@ -64,6 +66,8 @@ export interface NewTask {
   zone?: Zone;
   estimateMin?: number;
   commitmentId?: string;
+  rhythmRoutineId?: string;
+  rhythmValue?: number;
   origin?: string;
   course?: string;
   courseId?: string;
@@ -284,6 +288,7 @@ class BoardStore {
           createdAt: Date.now(),
           ...(t.estimateMin ? { estimateMin: t.estimateMin } : {}),
           ...(t.commitmentId ? { commitmentId: t.commitmentId } : {}),
+          ...(t.rhythmRoutineId ? { rhythmRoutineId: t.rhythmRoutineId, rhythmValue: t.rhythmValue } : {}),
           ...(t.origin ? { origin: t.origin } : {}),
           ...(t.course ? { course: t.course } : {}),
           ...(t.courseId ? { courseId: t.courseId } : {}),
@@ -340,6 +345,15 @@ class BoardStore {
       if (!task || !day) return old;
       return { ...old, days: { ...old.days, [old.date]: { ...day, tasks: { ...day.tasks,
         [taskId]: { ...task, courseId: course?.id, course: course?.name } } } } };
+    });
+  }
+
+  linkTaskSource(date: string, taskId: string, source: { commitmentId?: string; rhythmRoutineId?: string; rhythmValue?: number }): string | null {
+    return this.commit('Task linked', (old) => {
+      const day = old.days[date];
+      const task = day?.tasks[taskId];
+      if (!day || !task) return old;
+      return { ...old, days: { ...old.days, [date]: { ...day, tasks: { ...day.tasks, [taskId]: { ...task, ...source } } } } };
     });
   }
 
