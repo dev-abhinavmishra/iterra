@@ -39,30 +39,32 @@ it('lets a report be matched to a course from another Planning term', () => {
   }
 });
 
-it('creates a Planning term from HAC import and names the exact assignment that needs review', () => {
+it('creates a Planning term from HAC import and names the exact assignment that needs review', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   const before = useFolio.getState();
-  act(() => useFolio.setState({ activeTermId: undefined, terms: {}, courses: {}, commitments: {} }));
+  await act(async () => { useFolio.setState({ activeTermId: undefined, terms: {}, courses: {}, commitments: {} }); });
   const host = document.createElement('div'); document.body.append(host);
   const root = createRoot(host);
   try {
-    act(() => root.render(<HacImport />));
-    act(() => [...host.querySelectorAll('button')].find(button => button.textContent === 'Import grades')!.click());
+    await act(async () => { root.render(<HacImport />); });
+    const toggle = host.querySelector<HTMLButtonElement>('.hac-import-head button');
+    expect(toggle).not.toBeNull();
+    if (!host.querySelector('textarea')) await act(async () => { toggle!.click(); });
     const textarea = host.querySelector('textarea')!;
     const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
-    act(() => { setValue.call(textarea, '1234 - 1 Math (Last Updated: 11/20/2026) AVG 99\n11/02/2026\t\tQuiz\tFormative\t95\t100'); textarea.dispatchEvent(new Event('input', { bubbles: true })); });
-    act(() => [...host.querySelectorAll('button')].find(button => button.textContent === 'Review pasted grades')!.click());
-    act(() => [...host.querySelectorAll('button')].find(button => button.textContent === 'Create a term for this report')!.click());
+    await act(async () => { setValue.call(textarea, '1234 - 1 Math (Last Updated: 11/20/2026) AVG 99\n11/02/2026\t\tQuiz\tFormative\t95\t100'); textarea.dispatchEvent(new Event('input', { bubbles: true })); });
+    await act(async () => { [...host.querySelectorAll('button')].find(button => button.textContent === 'Review pasted grades')!.click(); });
+    await act(async () => { [...host.querySelectorAll('button')].find(button => button.textContent === 'Create a term for this report')!.click(); });
     const inputs = host.querySelectorAll<HTMLInputElement>('.hac-new-term input');
     const value = (el: HTMLInputElement, next: string) => { const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!; setter.call(el, next); el.dispatchEvent(new Event('input', { bubbles: true })); };
-    act(() => { value(inputs[0], 'Fall 2026'); value(inputs[1], '2026-08-01'); value(inputs[2], '2026-12-20'); });
-    act(() => [...host.querySelectorAll('button')].find(button => button.textContent === 'Create and use term')!.click());
+    await act(async () => { value(inputs[0], 'Fall 2026'); value(inputs[1], '2026-08-01'); value(inputs[2], '2026-12-20'); });
+    await act(async () => { [...host.querySelectorAll('button')].find(button => button.textContent === 'Create and use term')!.click(); });
     expect(Object.values(useFolio.getState().terms).some(term => term.name === 'Fall 2026')).toBe(true);
-    act(() => [...host.querySelectorAll('button')].find(button => button.textContent === 'Add a missed assignment')!.click());
+    await act(async () => { [...host.querySelectorAll('button')].find(button => button.textContent === 'Add a missed assignment')!.click(); });
     expect(host.textContent).toContain('Review assignment 2 · 1234 - 1 Math');
     expect(host.textContent).toContain('assignment name, category, due date, score');
     expect([...host.querySelectorAll('button')].find(button => button.textContent === 'Import assignments')!.disabled).toBe(true);
   } finally {
-    act(() => root.unmount()); host.remove(); act(() => { useFolio.setState(before, true); }); vi.unstubAllGlobals();
+    await act(async () => { root.unmount(); }); host.remove(); await act(async () => { useFolio.setState(before, true); }); vi.unstubAllGlobals();
   }
 });
