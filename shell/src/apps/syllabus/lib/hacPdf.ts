@@ -41,22 +41,32 @@ export async function readHacPdf(file: File, progress: (message: string) => void
     const { createWorker, PSM } = await import('tesseract.js');
     const worker = await createWorker('eng', 1, { workerPath: workerUrl, corePath: coreUrl, langPath: new URL(import.meta.env.BASE_URL + 'ocr', window.location.origin).href, cacheMethod: 'none' });
     try {
-      await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
-      const pages: string[] = [];
-      for (let i = 1; i <= document.numPages; i++) {
-        progress('Reading page ' + i + ' of ' + document.numPages + '…');
-        const page = await document.getPage(i);
-        const viewport = page.getViewport({ scale: 3 });
-        const canvas = window.document.createElement('canvas');
-        canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
-        const context = canvas.getContext('2d');
-        if (!context) throw new Error('Canvas is unavailable');
-        await page.render({ canvasContext: context, viewport }).promise;
-        const result = await worker.recognize(canvas, {}, { tsv: true, text: true });
-        pages.push(result.data.tsv ?? '');
-        canvas.width = 0; canvas.height = 0;
-      }
-      return { ...parseHacOcrPages(pages), text: '', usedOcr: true };
+      const recognize = async (mode: NonNullable<Parameters<typeof worker.setParameters>[0]['tessedit_pageseg_mode']>, pass: string) => {
+        await worker.setParameters({ tessedit_pageseg_mode: mode, preserve_interword_spaces: '1' });
+        const pages: string[] = [];
+        for (let i = 1; i <= document.numPages; i++) {
+          progress(`${pass} · reading page ${i} of ${document.numPages}…`);
+          const page = await document.getPage(i);
+          const viewport = page.getViewport({ scale: 3 });
+          const canvas = window.document.createElement('canvas');
+          canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+          const context = canvas.getContext('2d');
+          if (!context) throw new Error('Canvas is unavailable');
+          try {
+            await page.render({ canvasContext: context, viewport }).promise;
+            const result = await worker.recognize(canvas, {}, { tsv: true, text: true });
+            pages.push(result.data.tsv ?? '');
+          } finally { canvas.width = 0; canvas.height = 0; }
+        }
+        return parseHacOcrPages(pages);
+      };
+      const sparse = await recognize(PSM.SPARSE_TEXT, 'OCR');
+      if (sparse.rows.length) return { ...sparse, text: '', usedOcr: true };
+      // Sparse text is best for borderless HAC tables, but some exports are
+      // laid out as a single block. Retry those with Tesseract's table-friendly
+      // automatic layout before asking the student to paste anything.
+      const automatic = await recognize(PSM.AUTO, 'Retrying OCR');
+      return { ...automatic, text: '', usedOcr: true };
     } finally { await worker.terminate(); }
   } finally { await document.destroy(); }
 }

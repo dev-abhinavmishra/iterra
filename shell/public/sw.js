@@ -456,7 +456,12 @@ self.addEventListener('fetch', event => {
 
     if (url.pathname.startsWith('/assets/')) return respondHashedAsset(request, policy);
 
-    const hit = await matchOwned(request.url, policy ? coreCacheName(policy.buildId) : null);
+    // Some browser fetch events retain the document fragment even though it
+    // is not part of an HTTP resource. Never pass that route URL to the asset
+    // validator; query URLs are not stable cache keys either.
+    const cacheUrl = new URL(request.url);
+    cacheUrl.hash = '';
+    const hit = cacheUrl.search ? null : await matchOwned(cacheUrl.href, policy ? coreCacheName(policy.buildId) : null);
     try {
       const response = await fetch(request);
       if (response.ok) {
