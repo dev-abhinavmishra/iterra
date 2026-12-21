@@ -65,3 +65,28 @@ it('reads full-view OCR assignment and category weights', () => {
   expect(result.rows[0]).toMatchObject({ total: 100, assignmentWeight: 2, weightedScore: 190, weightedTotal: 200 });
   expect(result.categoryWeights['1234 - 1 Math']).toEqual({ formative: 40 });
 });
+
+it('parses full-view rows when wrapped OCR headers omit Score and Weighted', () => {
+  const word = (x: number, y: number, text: string) => ['5','1','1','1','1','1',x,y,'36','14','95',text].join('\t');
+  const page = ['level\tpage',
+    word(100,100,'1234'), word(160,100,'-'), word(185,100,'1'), word(220,100,'AP'), word(260,100,'Math'), word(1000,100,'AVG'),
+    word(300,150,'Assignment'), word(500,160,'Category'), word(700,165,'Weight'), word(900,160,'Total'), word(1000,150,'Average'),
+    word(100,200,'11/02/2026'), word(300,200,'Quiz'), word(500,200,'Formative'), word(600,200,'95'), word(650,200,'100'),
+    word(700,200,'1'), word(750,200,'95'), word(850,200,'100'), word(1000,200,'95'),
+  ].join('\n');
+  const result = parseHacOcrPages([page]);
+  expect(result.rows).toHaveLength(1);
+  expect(result.rows[0]).toMatchObject({ course: '1234 - 1 AP Math', title: 'Quiz', category: 'Formative', score: 95, total: 100, assignmentWeight: 1, weightedScore: 95, weightedTotal: 100 });
+});
+
+it('leaves optional full-view grade details undefined in quick-view OCR', () => {
+  const word = (x: number, y: number, text: string) => ['5','1','1','1','1','1',x,y,'36','14','95',text].join('\t');
+  const page = ['level\tpage', word(100,100,'1234 - 1 Math'), word(900,100,'AVG'),
+    word(300,150,'Assignment'), word(500,150,'Category'), word(600,150,'Score'), word(700,150,'Total'),
+    word(100,200,'11/02/2026'), word(300,200,'Quiz'), word(500,200,'Formative'), word(600,200,'95'), word(700,200,'100')].join('\n');
+  const result = parseHacOcrPages([page]);
+  expect(result.rows[0]).toMatchObject({ score: 95, total: 100 });
+  expect(result.rows[0].assignmentWeight).toBeUndefined();
+  expect(result.rows[0].weightedScore).toBeUndefined();
+  expect(result.rows[0].weightedTotal).toBeUndefined();
+});

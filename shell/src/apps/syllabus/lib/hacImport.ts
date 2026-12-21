@@ -71,7 +71,7 @@ export function parseHacOcrPages(pages: string[]): { rows: HacRow[]; skipped: nu
   const categoryWeights: Record<string, Record<string, number>> = {};
   let skipped = 0, course = '';
   let inCategories = false;
-  let columns: { title: number; category: number; score: number; total: number; weight?: number; weightedScore?: number; weightedTotal?: number; average?: number } | null = null;
+  let columns: { title: number; category: number; weight?: number } | null = null;
   for (const page of pages) {
     const words: OcrWord[] = page.split(/\r?\n/).slice(1).flatMap(line => {
       const cell = line.split('\t');
@@ -87,7 +87,9 @@ export function parseHacOcrPages(pages: string[]): { rows: HacRow[]; skipped: nu
     for (const line of lines) {
       const items = line.words.sort((a, b) => a.x - b.x);
       const text = items.map(word => word.text).join(' ');
-      const heading = text.match(/(?:^|\s)(\d{3,}[A-Z]*)\s*-?\s*(\d+)\s*([^]*?)\s+AVG\b/i);
+      const nearby = lines.filter(candidate => Math.abs(candidate.y - line.y) <= 26).flatMap(candidate => candidate.words).sort((a, b) => a.x - b.x);
+      const contextText = nearby.map(word => word.text).join(' ');
+      const heading = contextText.match(/(?:^|\s)(\d{3,}[A-Z]*)\s*-\s*(\d{1,2})\s*([^]*?)(?=\s*\(Last Updated:|\s+AVG\b)/i);
       if (heading && !hacDate(items[0]?.text ?? '')) {
         course = (heading[1] + ' - ' + heading[2] + ' ' + heading[3].trim()).trim();
         inCategories = false;
@@ -103,39 +105,55 @@ export function parseHacOcrPages(pages: string[]): { rows: HacRow[]; skipped: nu
         }
         continue;
       }
-      const find = (pattern: RegExp) => items.find(word => pattern.test(word.text));
-      const title = find(/^Assignment$/i), category = find(/^Category$/i), score = find(/^Score$/i), total = find(/^Total$/i);
-      if (title && category && score && total) {
-        const weight = items.find(word => word.x > total.x && /^Weight$/i.test(word.text));
-        const weighted = items.filter(word => word.x > (weight?.x ?? Infinity) && /^Weighted$/i.test(word.text));
-        columns = { title: title.x - 12, category: category.x - 12, score: score.x - 12, total: total.x - 12,
-          weight: weight && weight.x - 12, weightedScore: weighted[0] && weighted[0].x - 12, weightedTotal: weighted[1] && weighted[1].x - 12,
-          average: items.find(word => word.x > (weighted[1]?.x ?? Infinity) && /^Average$/i.test(word.text))?.x };
+      // HAC's full view wraps column headings over two or three OCR lines.
+      // Tesseract also drops short labels such as "Score" surprisingly often.
+      // Use the stable Assignment/Category anchors and collect nearby labels;
+      // the score and points columns are then inferred from each row's values.
+      const find = (pattern: RegExp) => nearby.find(word => pattern.test(word.text));
+      const title = find(/^Assignment$/i), category = find(/^Category$/i), weight = find(/^Weight$/i);
+      const score = find(/^Score$/i), total = find(/^Total$/i);
+      if (title && category && ((score && total) || weight)) {
+        columns = { title: title.x - 12, category: category.x - 12, weight: weight ? weight.x - 12 : undefined };
         continue;
       }
       const dueWord = items.find(word => hacDate(word.text));
       if (!dueWord || !columns || dueWord.x >= columns.title) continue;
       const due = hacDate(dueWord.text)!;
-      const inRange = (from: number, to: number) => items.filter(word => word.x >= from && word.x < to).map(word => word.text).filter(t => t !== '|').join(' ').trim();
-      const assignment = inRange(columns.title, columns.category);
-      const categoryName = inRange(columns.category, columns.score);
-      const scoreText = inRange(columns.score, columns.total).replace(',', '.');
-      const totalText = inRange(columns.total, columns.weight ?? Infinity).replace(',', '.');
-      const numericScore = /^\d+(?:\.\d+)?$/.test(scoreText) ? Number(scoreText) : NaN;
-      const numericTotal = /^(?:N\/?A|--?)$/i.test(totalText) ? null : /^\d+(?:\.\d+)?$/.test(totalText) ? Number(totalText) : NaN;
-      const optional = (from?: number, to = Infinity) => {
-        if (from === undefined) return undefined;
-        const value = inRange(from, to).replace(',', '.');
-        return /^\d+(?:\.\d+)?$/.test(value) ? Number(value) : undefined;
+      const rowItems = lines.filter(candidate => Math.abs(candidate.y - line.y) <= 20).flatMap(candidate => candidate.words);
+      const categoryCandidates = rowItems.filter(word => word.x >= columns!.title && /^(?:formative|summative|homework|quiz|test|exam|project|lab|classwork|assessment|participation|practice|minor|major)$/i.test(word.text)).sort((a, b) => a.x - b.x);
+      const categoryAnchor = categoryCandidates.at(-1);
+      const categoryStart = categoryAnchor?.x ?? columns.category;
+      const numericStart = categoryAnchor?.x ?? columns.category;
+      const numbers = rowItems.filter(word => word.x >= numericStart && /^(?:\d+(?:[.,]\d+)?|N\/?A|--?)$/i.test(word.text)).sort((a, b) => a.x - b.x);
+      const firstNumber = numbers[0];
+      const assignmentStart = rowItems.filter(word => word.x > dueWord.x && word.x < categoryStart && !hacDate(word.text) && !/^(?:\d+(?:[.,]\d+)?|N\/?A|--?)$/i.test(word.text)).sort((a, b) => a.x - b.x)[0]?.x ?? columns.title;
+      const assignment = rowItems.filter(word => word.x >= assignmentStart && word.x < categoryStart).map(word => word.text).filter(t => t !== '|').join(' ').trim();
+      const categoryName = firstNumber ? rowItems.filter(word => word.x >= categoryStart && word.x < firstNumber.x).map(word => word.text).filter(t => t !== '|').join(' ').trim() : '';
+      const beforeWeight = columns.weight === undefined ? numbers : numbers.filter(word => word.x < columns!.weight!);
+      const afterWeight = columns.weight === undefined ? [] : numbers.filter(word => word.x >= columns!.weight!);
+      const numberValue = (word?: OcrWord): number | null | undefined => {
+        if (!word) return undefined;
+        if (/^(?:N\/?A|--?)$/i.test(word.text)) return null;
+        if (!/^\d+(?:[.,]\d+)?$/.test(word.text)) return undefined;
+        return Number(word.text.replace(',', '.'));
       };
-      if (!course || !assignment || !categoryName || !Number.isFinite(numericScore) || (numericTotal !== null && (!Number.isFinite(numericTotal) || numericTotal <= 0))) {
+      const numericScore = numberValue(beforeWeight[0]) ?? Number.NaN;
+      const totalPoints = numberValue(beforeWeight[1]);
+      const optionalNumber = (word?: OcrWord) => {
+        const value = numberValue(word);
+        return typeof value === 'number' ? value : undefined;
+      };
+      const weightValue = optionalNumber(afterWeight[0]);
+      const weightedScore = optionalNumber(afterWeight[1]);
+      const weightedTotal = optionalNumber(afterWeight[2]);
+      if (!course || !assignment || !categoryName || !Number.isFinite(numericScore) || totalPoints === undefined || (totalPoints !== null && (!Number.isFinite(totalPoints) || totalPoints <= 0))) {
         skipped++;
-        rows.push({ course: course || 'Unmatched HAC course', title: assignment, due, category: categoryName, score: numericScore, total: totalText ? numericTotal : Number.NaN,
-          assignmentWeight: optional(columns.weight, columns.weightedScore), weightedScore: optional(columns.weightedScore, columns.weightedTotal), weightedTotal: optional(columns.weightedTotal, columns.average) });
+        rows.push({ course: course || 'Unmatched HAC course', title: assignment, due, category: categoryName, score: numericScore, total: totalPoints ?? Number.NaN,
+          assignmentWeight: weightValue, weightedScore, weightedTotal });
         continue;
       }
-      rows.push({ course, title: assignment, due, category: categoryName, score: numericScore, total: numericTotal,
-        assignmentWeight: optional(columns.weight, columns.weightedScore), weightedScore: optional(columns.weightedScore, columns.weightedTotal), weightedTotal: optional(columns.weightedTotal, columns.average) });
+      rows.push({ course, title: assignment, due, category: categoryName, score: numericScore, total: totalPoints,
+        assignmentWeight: weightValue, weightedScore, weightedTotal });
     }
   }
   return { rows, skipped, categoryWeights };

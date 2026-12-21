@@ -2,6 +2,16 @@ import workerUrl from 'tesseract.js/dist/worker.min.js?url';
 import coreUrl from 'tesseract.js-core/tesseract-core-lstm.wasm.js?url';
 import { parseHac, parseHacOcrPages } from './hacImport';
 
+function validRows(result: ReturnType<typeof parseHac>) {
+  return result.rows.filter(row => !!row.title && !!row.category && Number.isFinite(row.score) && row.score >= 0 && (row.total === null || (Number.isFinite(row.total) && row.total > 0))).length;
+}
+function moreComplete(a: ReturnType<typeof parseHac>, b: ReturnType<typeof parseHac>) {
+  const aValid = validRows(a), bValid = validRows(b);
+  if (aValid !== bValid) return aValid > bValid ? a : b;
+  if (a.skipped !== b.skipped) return a.skipped < b.skipped ? a : b;
+  return a.rows.length >= b.rows.length ? a : b;
+}
+
 /** OCR stays in the browser; only same-origin engine and language assets are fetched. */
 export async function readHacPdf(file: File, progress: (message: string) => void) {
   const pdfjs = await import('pdfjs-dist');
@@ -33,10 +43,8 @@ export async function readHacPdf(file: File, progress: (message: string) => void
     const text = textPages.join('\n');
     const parsed = parseHac(text);
     const positioned = parseHacOcrPages(positionedPages);
-    if (parsed.rows.length || positioned.rows.length) {
-      const best = positioned.rows.length > parsed.rows.length ? positioned : parsed;
-      return { ...best, categoryWeights: { ...parsed.categoryWeights, ...positioned.categoryWeights }, text, usedOcr: false };
-    }
+    const textBest = moreComplete(parsed, positioned);
+    if (validRows(textBest) > 0 && textBest.skipped === 0) return { ...textBest, categoryWeights: { ...parsed.categoryWeights, ...positioned.categoryWeights }, text, usedOcr: false };
     progress('Preparing OCR on this device…');
     const { createWorker, PSM } = await import('tesseract.js');
     const worker = await createWorker('eng', 1, { workerPath: workerUrl, corePath: coreUrl, langPath: new URL(import.meta.env.BASE_URL + 'ocr', window.location.origin).href, cacheMethod: 'none' });
@@ -61,12 +69,16 @@ export async function readHacPdf(file: File, progress: (message: string) => void
         return parseHacOcrPages(pages);
       };
       const sparse = await recognize(PSM.SPARSE_TEXT, 'OCR');
-      if (sparse.rows.length) return { ...sparse, text: '', usedOcr: true };
+      if (validRows(sparse) > 0 && sparse.skipped === 0) {
+        const best = moreComplete(textBest, sparse);
+        return { ...best, categoryWeights: { ...textBest.categoryWeights, ...sparse.categoryWeights }, text, usedOcr: true };
+      }
       // Sparse text is best for borderless HAC tables, but some exports are
-      // laid out as a single block. Retry those with Tesseract's table-friendly
-      // automatic layout before asking the student to paste anything.
+      // laid out as a single block. Also retry partial reads so a missed column
+      // heading or badly grouped page does not silently drop scored rows.
       const automatic = await recognize(PSM.AUTO, 'Retrying OCR');
-      return { ...automatic, text: '', usedOcr: true };
+      const best = moreComplete(moreComplete(textBest, sparse), automatic);
+      return { ...best, categoryWeights: { ...textBest.categoryWeights, ...sparse.categoryWeights, ...automatic.categoryWeights }, text, usedOcr: true };
     } finally { await worker.terminate(); }
   } finally { await document.destroy(); }
 }

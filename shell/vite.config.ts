@@ -1,6 +1,7 @@
 import path from 'path';
 import fs from 'fs';
 import { pathToFileURL } from 'url';
+import { createRequire } from 'module';
 import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
@@ -91,17 +92,34 @@ function devMarketingPages(): Plugin {
 
 // Serve the OCR language model from the installed package, both in dev and production.
 function ocrModel(): Plugin {
-    const model = path.resolve(__dirname, 'node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz');
+    const require = createRequire(import.meta.url);
+    const { langPath } = require('@tesseract.js-data/eng') as { langPath: string };
+    const model = path.join(langPath, 'eng.traineddata.gz');
     return {
         name: 'local-ocr-model',
         configureServer(server) {
             server.middlewares.use((req, res, next) => {
                 if ((req.url || '').split('?')[0] !== '/ocr/eng.traineddata.gz') return next();
+                if (!fs.existsSync(model)) {
+                    res.statusCode = 500;
+                    res.end('The bundled English OCR model is missing. Reinstall @tesseract.js-data/eng.');
+                    return;
+                }
                 res.setHeader('Content-Type', 'application/octet-stream');
-                fs.createReadStream(model).pipe(res);
+                res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+                const stream = fs.createReadStream(model);
+                stream.on('error', error => {
+                    console.error('[ocr] Could not read the English language model:', error);
+                    if (!res.headersSent) res.statusCode = 500;
+                    res.end('The English OCR model could not be read.');
+                });
+                stream.pipe(res);
             });
         },
-        generateBundle() { this.emitFile({ type: 'asset', fileName: 'ocr/eng.traineddata.gz', source: fs.readFileSync(model) }); },
+        generateBundle() {
+            if (!fs.existsSync(model)) throw new Error(`Missing bundled English OCR model at ${model}`);
+            this.emitFile({ type: 'asset', fileName: 'ocr/eng.traineddata.gz', source: fs.readFileSync(model) });
+        },
     };
 }
 
