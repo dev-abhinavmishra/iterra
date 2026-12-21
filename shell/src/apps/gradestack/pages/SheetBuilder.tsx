@@ -379,7 +379,7 @@ export function SheetBuilder() {
                 value={answerKey[num] || ''}
                 onChange={(e) => setAnswerKey(prev => ({ ...prev, [num]: e.target.value }))}
                 placeholder="key"
-                className="w-full -mt-2 px-1 py-0.5 text-[11px] font-mono border border-[#14604A]/50 rounded-sm bg-[#14604A]/5 text-[#14604A] placeholder:text-[#14604A]/40 focus:outline-none focus:border-[#14604A]"
+                className="w-full -mt-2 px-1 py-0.5 text-[11px] font-mono border border-[color-mix(in_srgb,var(--color-mark)_50%,transparent)] rounded-sm bg-[color-mix(in_srgb,var(--color-mark)_5%,transparent)] text-[var(--color-mark)] placeholder:text-[color-mix(in_srgb,var(--color-mark)_40%,transparent)] focus:outline-none focus:border-[var(--color-mark)]"
               />
             ) : (
               <>
@@ -406,9 +406,9 @@ export function SheetBuilder() {
                 className={`w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center font-bold text-[9px] relative select-none transition-colors
                   ${keyMode
                     ? isMarked
-                      ? 'bg-[#14604A] border-[#14604A] text-white cursor-pointer'
-                      : 'border-[#14604A]/60 text-[#14604A] cursor-pointer hover:bg-[#14604A]/10'
-                    : 'border-[#444] text-[#444] cursor-pointer hover:bg-black/5 hover:border-[#14604A] hover:text-[#14604A]'}`}
+                      ? 'bg-[var(--color-mark)] border-[var(--color-mark)] text-[var(--color-on-mark)] cursor-pointer'
+                      : 'border-[color-mix(in_srgb,var(--color-mark)_60%,transparent)] text-[var(--color-mark)] cursor-pointer hover:bg-[color-mix(in_srgb,var(--color-mark)_10%,transparent)]'
+                    : 'border-[#444] text-[#444] cursor-pointer hover:bg-black/5 hover:border-[var(--color-mark)] hover:text-[var(--color-mark)]'}`}
               >
                 {keyMode ? (
                   <button
@@ -473,7 +473,7 @@ export function SheetBuilder() {
           className="paper-sheet shrink-0 bg-white flex flex-col relative overflow-hidden card-shadow print-page"
           style={{ transform: `scale(${effectiveScale})`, transformOrigin: 'top left', width: 800, height: 1056, position: 'absolute', top: 0, left: 0, padding: 40 }}
         >
-          <div className="w-full bg-[#14604A] text-white p-4 flex justify-between items-center rounded-sm">
+          <div className="w-full bg-[var(--color-mark)] text-[var(--color-on-mark)] p-4 flex justify-between items-center rounded-sm">
             <h3 className="font-display font-bold text-2xl tracking-wide">{testName || 'Untitled assessment'}</h3>
             <span className="font-semibold text-sm">PAGE {p + 1} OF {numPages}</span>
           </div>
@@ -486,24 +486,24 @@ export function SheetBuilder() {
                   {instructorName && <p className="font-bold text-sm text-gray-800">INSTRUCTOR: {instructorName.toUpperCase()}</p>}
                 </div>
               )}
-              <p className="font-bold text-[13px] text-[#14604A] tracking-wide">INSTRUCTIONS: Use a No. 2 pencil. Fill circles completely.</p>
+              <p className="font-bold text-[13px] text-[var(--color-mark)] tracking-wide">INSTRUCTIONS: Use a No. 2 pencil. Fill circles completely.</p>
             </div>
 
             {includeStudentId && p === 0 && (
-              <div className="border-2 border-[#14604A] rounded-sm w-[300px] h-[75px] p-3 flex flex-col justify-between shrink-0 relative">
+              <div className="border-2 border-[var(--color-mark)] rounded-sm w-[300px] h-[75px] p-3 flex flex-col justify-between shrink-0 relative">
                 <div className="flex items-end gap-2">
-                  <span className="font-bold text-[10px] text-[#14604A]">NAME:</span>
+                  <span className="font-bold text-[10px] text-[var(--color-mark)]">NAME:</span>
                   <div className="flex-1 border-b border-gray-400"></div>
                 </div>
                 <div className="flex items-end gap-2">
-                  <span className="font-bold text-[10px] text-[#14604A]">DATE:</span>
+                  <span className="font-bold text-[10px] text-[var(--color-mark)]">DATE:</span>
                   <div className="flex-1 border-b border-gray-400"></div>
                 </div>
               </div>
             )}
           </div>
 
-          <div className="w-full border-b-[3px] border-[#14604A] mt-3 mb-4"></div>
+          <div className="w-full border-b-[3px] border-[var(--color-mark)] mt-3 mb-4"></div>
 
           <div className="flex-1 grid grid-cols-4 gap-x-8 gap-y-0 content-start min-h-0 relative">
             <div className="absolute top-2 bottom-0 left-1/4 border-l border-gray-200"></div>

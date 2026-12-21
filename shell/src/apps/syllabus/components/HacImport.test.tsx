@@ -20,7 +20,7 @@ it('lets a report be matched to a course from another Planning term', () => {
     act(() => host.querySelector<HTMLButtonElement>('button')!.click());
     const textarea = host.querySelector('textarea')!;
     const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!;
-    act(() => { setValue.call(textarea, '1234 - 1 Math (Last Updated: 11/20/2026) AVG 99\n11/02/2026\t\tQuiz\tFormative\t95\t100'); textarea.dispatchEvent(new Event('input', { bubbles: true })); });
+    act(() => { setValue.call(textarea, '1234 - 1 Math (Last Updated: 11/20/2026) AVG 99\n11/02/2026\t\tQuiz\tFormative\t95\t100\n11/03/2026\t\tExam\tSummative\t80\t100\t2\t160\t200'); textarea.dispatchEvent(new Event('input', { bubbles: true })); });
     const review = [...host.querySelectorAll('button')].find(button => button.textContent === 'Review pasted grades')!;
     act(() => review.click());
     const selects = host.querySelectorAll('select');
@@ -33,7 +33,11 @@ it('lets a report be matched to a course from another Planning term', () => {
     const submit = [...host.querySelectorAll('button')].find(button => button.textContent === 'Import assignments')!;
     expect(submit.disabled).toBe(false);
     act(() => submit.click());
-    expect(Object.values(useFolio.getState().commitments)).toEqual(expect.arrayContaining([expect.objectContaining({ courseId: 'older-course', title: 'Quiz' })]));
+    const imported = Object.values(useFolio.getState().commitments);
+    expect(imported).toEqual(expect.arrayContaining([
+      expect.objectContaining({ courseId: 'older-course', title: 'Quiz', hacGrade: expect.objectContaining({ assignmentWeight: 1 }) }),
+      expect.objectContaining({ courseId: 'older-course', title: 'Exam', hacGrade: expect.objectContaining({ assignmentWeight: 2, weightedScore: 160, weightedTotal: 200 }) }),
+    ]));
   } finally {
     act(() => root.unmount()); host.remove(); act(() => { useFolio.setState(before, true); }); vi.unstubAllGlobals();
   }

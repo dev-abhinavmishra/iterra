@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { HacImport } from '../components/HacImport';
 import { GradeInsights } from '../components/GradeInsights';
 import { useShallow } from 'zustand/react/shallow';
-import { ArrowUpRight, BookOpen } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Trash2 } from 'lucide-react';
 import { useFolio, selectTermCourses } from '../store';
 import { buildCourseGradebook, formatRequiredAverage, type CourseGradebook, type GradebookEntry } from '../lib/gradebook';
 import { stampDate } from '../lib/utils';
@@ -15,6 +15,10 @@ export function GradesView({ onOpenCourse, onInspect }: {
   const [period, setPeriod] = useState('all');
   const courses = useFolio(useShallow(selectTermCourses));
   const commitments = useFolio((state) => state.commitments);
+  const updateCommitment = useFolio((state) => state.updateCommitment);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearMessage, setClearMessage] = useState('');
+  const importedGradeCount = Object.values(commitments).filter((commitment) => !!commitment.hacGrade).length;
   const books = useMemo(() => courses
     .filter((course) => !course.archived)
     .map((course) => buildCourseGradebook(
@@ -34,6 +38,26 @@ export function GradesView({ onOpenCourse, onInspect }: {
       </header>
 
       <HacImport />
+      <div className="grade-clear-tools">
+        {!confirmClear ? (
+          <button type="button" className="btn btn--ghost grade-clear-open" disabled={importedGradeCount === 0} onClick={() => { setClearMessage(''); setConfirmClear(true); }}>
+            <Trash2 size={13} aria-hidden /> Clear imported grades
+          </button>
+        ) : (
+          <div className="grade-clear-confirm" role="group" aria-label="Clear imported grades">
+            <p>Remove scores and HAC weight details from {importedGradeCount} record{importedGradeCount === 1 ? '' : 's'}? Courses, assignments, and schedules will stay.</p>
+            <button type="button" className="btn btn--late" onClick={() => {
+              Object.values(useFolio.getState().commitments).filter((commitment) => commitment.hacGrade).forEach((commitment) => {
+                updateCommitment(commitment.id, { grade: undefined, hacGrade: undefined });
+              });
+              setConfirmClear(false);
+              setClearMessage(`Cleared imported grades from ${importedGradeCount} record${importedGradeCount === 1 ? '' : 's'}. Assignments remain.`);
+            }}>Clear grades</button>
+            <button type="button" className="btn btn--ghost" onClick={() => setConfirmClear(false)}>Cancel</button>
+          </div>
+        )}
+        {clearMessage && <p className="grade-clear-message" role="status">{clearMessage}</p>}
+      </div>
       <label className="hac-period-filter">Grading period <select value={period} onChange={e => setPeriod(e.target.value)}><option value="all">All periods</option><option value="1">Period 1 · Semester 1</option><option value="2">Period 2 · Semester 1</option><option value="3">Period 3 · Semester 2</option><option value="4">Period 4 · Semester 2</option><option value="unassigned">Earlier imports · unassigned</option></select></label>
       <GradeInsights courses={courses.filter(course => !course.archived)} commitments={Object.values(commitments)} period={period} />
       {books.length === 0 ? (

@@ -3,6 +3,7 @@ import { Sparkles, SendHorizonal, X } from 'lucide-react';
 import { aiChat, type AiChatTurn } from './ai';
 import type { Entity, StoreEntity, SharedField } from './hub';
 import { PLACE_MAP } from './places';
+import { Markdown } from './ui/Markdown';
 
 /* ── Ask iterra ──────────────────────────────────────────────────────────
    The terrain's own assistant: one chat grounded in everything the mesh
@@ -11,6 +12,7 @@ import { PLACE_MAP } from './places';
 
 interface AskMessage extends AiChatTurn {
   pending?: boolean;
+  provider?: string;
 }
 
 const SUGGESTIONS = [
@@ -119,7 +121,7 @@ export function AskIterra({
       const next = [...prev];
       next[next.length - 1] = res.error
         ? { role: 'assistant', text: res.error }
-        : { role: 'assistant', text: res.content || '…' };
+        : { role: 'assistant', text: res.content || 'I couldn’t get a response. Try again.', provider: res.provider };
       return next;
     });
   };
@@ -183,7 +185,12 @@ export function AskIterra({
                       Reading the terrain…
                     </span>
                   ) : (
-                    m.text
+                    m.role === 'assistant' ? (
+                      <>
+                        <Markdown value={m.text} />
+                        {m.provider && <div className="mt-2 border-t border-[var(--color-line)] pt-1.5 text-[10px] text-[var(--color-faint)]">Answered with {m.provider}</div>}
+                      </>
+                    ) : m.text
                   )}
                 </div>
               ))}

@@ -87,7 +87,7 @@ export default async function handler(req: any, res: any) {
         const messages: ChatMessage[] = [
             { role: 'system', content: systemInstruction },
             ...(history || []).slice(0, 40).map((h: any) => ({
-                role: h && h.role === 'model' ? 'assistant' : 'user',
+                role: h && (h.role === 'assistant' || h.role === 'model') ? 'assistant' : 'user',
                 content: String(h?.text ?? '').slice(0, 20000),
             })),
             { role: 'user', content: query.slice(0, 20000) },

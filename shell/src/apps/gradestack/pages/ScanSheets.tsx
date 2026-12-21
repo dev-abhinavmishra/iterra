@@ -643,7 +643,7 @@ export function ScanSheets() {
         {/* Status strip */}
         <div className="absolute top-5 left-5 z-20 hidden md:flex items-center gap-3">
           <div className="bg-white/5 backdrop-blur-sm border border-white/10 px-4 py-2.5 rounded-md flex items-center gap-3">
-            <BubbleMark size={7} className="text-[#8FC7AC]" />
+            <BubbleMark size={7} className="text-[var(--color-mark-deep)]" />
             <div className="flex flex-col">
               <span className="text-[11px] font-semibold text-white/90 leading-tight">{selectedTest?.name || 'No assessment selected'}</span>
               <span className="text-[10px] text-white/50 leading-tight mt-0.5">
@@ -660,7 +660,7 @@ export function ScanSheets() {
         {/* The mark frame — real guidance, not decoration */}
         <div className="relative w-[90%] max-w-[300px] md:max-w-sm aspect-[1/1.4] z-10 mb-40 md:mb-20">
           {cameraOn ? (
-            <div className="absolute inset-4 overflow-hidden rounded-md border border-[#8FC7AC]/40 bg-black">
+            <div className="absolute inset-4 overflow-hidden rounded-md border border-[color-mix(in_srgb,var(--color-mark-deep)_40%,transparent)] bg-black">
               <video ref={videoRef} autoPlay playsInline muted className="w-full h-full object-cover" />
             </div>
           ) : (
@@ -668,17 +668,17 @@ export function ScanSheets() {
           )}
 
           {/* Corner marks */}
-          <div className="absolute top-0 left-0 w-7 h-7 border-t-2 border-l-2 border-[#8FC7AC] rounded-tl-md"></div>
-          <div className="absolute top-0 right-0 w-7 h-7 border-t-2 border-r-2 border-[#8FC7AC] rounded-tr-md"></div>
-          <div className="absolute bottom-0 left-0 w-7 h-7 border-b-2 border-l-2 border-[#8FC7AC] rounded-bl-md"></div>
-          <div className="absolute bottom-0 right-0 w-7 h-7 border-b-2 border-r-2 border-[#8FC7AC] rounded-br-md"></div>
+          <div className="absolute top-0 left-0 w-7 h-7 border-t-2 border-l-2 border-[var(--color-mark-deep)] rounded-tl-md"></div>
+          <div className="absolute top-0 right-0 w-7 h-7 border-t-2 border-r-2 border-[var(--color-mark-deep)] rounded-tr-md"></div>
+          <div className="absolute bottom-0 left-0 w-7 h-7 border-b-2 border-l-2 border-[var(--color-mark-deep)] rounded-bl-md"></div>
+          <div className="absolute bottom-0 right-0 w-7 h-7 border-b-2 border-r-2 border-[var(--color-mark-deep)] rounded-br-md"></div>
 
           {isScanning && (
             <motion.div
               initial={{ top: '0%' }}
               animate={{ top: '100%' }}
               transition={{ repeat: Infinity, duration: 2, ease: "linear" }}
-              className="absolute left-0 right-0 h-[2px] bg-[#8FC7AC] shadow-[0_0_15px_#8FC7AC] z-20"
+              className="absolute left-0 right-0 h-[2px] bg-[var(--color-mark-deep)] shadow-[0_0_15px_var(--color-mark-deep)] z-20"
             />
           )}
 
@@ -703,7 +703,7 @@ export function ScanSheets() {
                 <button
                   onClick={captureFrame}
                   disabled={!canScan || isScanning}
-                  className="w-16 h-16 rounded-full bg-[#8FC7AC] text-[#10231B] flex items-center justify-center hover:bg-white transition-colors disabled:opacity-30 disabled:cursor-not-allowed shadow-lg"
+                  className="w-16 h-16 rounded-full bg-[var(--color-mark-deep)] text-[var(--color-on-mark)] flex items-center justify-center hover:brightness-110 transition-colors disabled:opacity-30 disabled:cursor-not-allowed shadow-lg"
                   title="Capture frame"
                 >
                   <Icon name="photo_camera" size={26} />
@@ -721,7 +721,7 @@ export function ScanSheets() {
                 <button
                   onClick={startCamera}
                   disabled={!canScan || isScanning}
-                  className="flex items-center gap-2 bg-[#8FC7AC] text-[#10231B] font-semibold text-sm px-4 md:px-6 h-11 md:h-12 rounded-md hover:bg-white transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                  className="flex items-center gap-2 bg-[var(--color-mark-deep)] text-[var(--color-on-mark)] font-semibold text-sm px-4 md:px-6 h-11 md:h-12 rounded-md hover:brightness-110 transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
                 >
                   <Icon name="photo_camera" size={20} />
                   Use camera

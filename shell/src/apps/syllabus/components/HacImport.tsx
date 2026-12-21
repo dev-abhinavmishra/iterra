@@ -83,9 +83,14 @@ export function HacImport() {
       const identity = hacIdentity(courseId, row);
       const prior = existing.get(identity);
       if (existing.has(identity)) {
-        if (prior && row.weightedScore !== undefined && row.weightedTotal !== undefined) {
+        const hasWeightedDetail = row.weightedScore !== undefined && row.weightedTotal !== undefined;
+        if (prior && (hasWeightedDetail || row.assignmentWeight !== undefined)) {
           const updatedPercent = row.total === null ? null : row.score / row.total * 100;
-          s.updateCommitment(prior.id, { grade: updatedPercent !== null && updatedPercent <= 100 ? Math.round(updatedPercent * 100) / 100 : undefined, hacGrade: { ...prior.hacGrade!, score: row.score, total: row.total, assignmentWeight: row.assignmentWeight, weightedScore: row.weightedScore, weightedTotal: row.weightedTotal } });
+          s.updateCommitment(prior.id, { grade: updatedPercent !== null && updatedPercent <= 100 ? Math.round(updatedPercent * 100) / 100 : undefined, hacGrade: {
+            ...prior.hacGrade!, score: row.score, total: row.total,
+            assignmentWeight: row.assignmentWeight ?? prior.hacGrade?.assignmentWeight ?? 1,
+            ...(hasWeightedDetail ? { weightedScore: row.weightedScore, weightedTotal: row.weightedTotal } : {}),
+          } });
           enriched++;
         }
         return [];
@@ -94,7 +99,7 @@ export function HacImport() {
       const percent = row.total === null ? null : row.score / row.total * 100;
       return [{ courseId, title: row.title, type: 'assignment' as const, dueAt: isoAtTime(row.due, '23:59'), weight: 0, estimatedMinutes: 0, status: 'done' as const,
         grade: percent !== null && percent <= 100 ? Math.round(percent * 100) / 100 : undefined,
-        hacGrade: { score: row.score, total: row.total, category: row.category, due: row.due, assignmentWeight: row.assignmentWeight, weightedScore: row.weightedScore, weightedTotal: row.weightedTotal, gradingPeriod: Number(period) as 1 | 2 | 3 | 4 } }];
+        hacGrade: { score: row.score, total: row.total, category: row.category, due: row.due, assignmentWeight: row.assignmentWeight ?? 1, weightedScore: row.weightedScore, weightedTotal: row.weightedTotal, gradingPeriod: Number(period) as 1 | 2 | 3 | 4 } }];
     });
     s.addCommitments(drafts);
     setRows([]);

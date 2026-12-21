@@ -1,4 +1,15 @@
 /* A quiet, shared frame for settings without changing each app's main UI. */
+.settings-tool-content :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+  color: var(--color-ink);
+  color-scheme: var(--settings-control-scheme, light);
+}
+.settings-tool-content :is(input:not([type='checkbox']):not([type='radio']), select, textarea):disabled {
+  color: var(--color-mute);
+  opacity: 1;
+}
+html[data-theme='graphite'] .settings-tool-content {
+  --settings-control-scheme: dark;
+}
 .settings-tool-content .it-place-margin .page-lines,
 .settings-tool-content .it-place-timer .wall-tex {
   background-image: none;

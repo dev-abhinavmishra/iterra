@@ -22,6 +22,10 @@ export interface AiResult {
 }
 
 const UNREACHABLE = 'The AI service isn’t reachable right now — check your connection and try again.';
+const responseJson = async (res: Response): Promise<Record<string, unknown>> => {
+  const data: unknown = await res.json().catch(() => ({}));
+  return data && typeof data === 'object' ? data as Record<string, unknown> : {};
+};
 
 const post = async (url: string, body: unknown): Promise<Response> => {
   try {
@@ -42,9 +46,10 @@ export const runAiAction = async (action: AiAction, text: string, context?: stri
   if (!trimmed) return { content: '', error: 'Nothing to work on — add some text first.' };
   try {
     const res = await post('/api/action', { action, text: trimmed.slice(0, 50000), context });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) return { content: '', error: data.error || `AI request failed (${res.status})` };
-    return { content: String(data.content || '').trim(), provider: data.provider };
+    const data = await responseJson(res);
+    if (!res.ok) return { content: '', error: typeof data.error === 'string' ? data.error : `AI request failed (${res.status})` };
+    if (typeof data.content !== 'string' || !data.content.trim()) return { content: '', error: 'The AI service returned an empty answer. Try again.' };
+    return { content: data.content.trim(), provider: typeof data.provider === 'string' ? data.provider : undefined };
   } catch (e: any) {
     return { content: '', error: e?.message || UNREACHABLE };
   }
@@ -69,9 +74,10 @@ export const aiChat = async (
       context: (opts.context || '').slice(0, 50000),
       history: (opts.history || []).slice(-40).map(h => ({ role: h.role, text: h.text.slice(0, 20000) })),
     });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) return { content: '', error: data.error || `AI request failed (${res.status})` };
-    return { content: String(data.content || '').trim(), provider: data.provider };
+    const data = await responseJson(res);
+    if (!res.ok) return { content: '', error: typeof data.error === 'string' ? data.error : `AI request failed (${res.status})` };
+    if (typeof data.content !== 'string' || !data.content.trim()) return { content: '', error: 'The AI service returned an empty answer. Try again.' };
+    return { content: data.content.trim(), provider: typeof data.provider === 'string' ? data.provider : undefined };
   } catch (e: any) {
     return { content: '', error: e?.message || UNREACHABLE };
   }

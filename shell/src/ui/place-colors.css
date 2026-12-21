@@ -1,4 +1,58 @@
 @media screen {
+  /* Workspace accents also tint the shared mosaic mastheads. The terrain
+     image stays recognizable while its hue follows the chosen workspace. */
+  html[data-accent='blue'] {
+    --atlas-sky-light: #34577b;
+    --atlas-sky-mid: #203e61;
+    --atlas-sky-deep: #172c48;
+    --atlas-sky-edge: #101e33;
+    --atlas-terrain-hue: 95deg;
+  }
+  html[data-accent='purple'] {
+    --atlas-sky-light: #654d78;
+    --atlas-sky-mid: #49355e;
+    --atlas-sky-deep: #342546;
+    --atlas-sky-edge: #241a32;
+    --atlas-terrain-hue: 155deg;
+  }
+  html[data-accent='rose'] {
+    --atlas-sky-light: #794859;
+    --atlas-sky-mid: #593344;
+    --atlas-sky-deep: #402331;
+    --atlas-sky-edge: #2c1923;
+    --atlas-terrain-hue: 215deg;
+  }
+  html[data-accent='amber'] {
+    --atlas-sky-light: #795331;
+    --atlas-sky-mid: #594024;
+    --atlas-sky-deep: #40301b;
+    --atlas-sky-edge: #2c2114;
+    --atlas-terrain-hue: 275deg;
+  }
+  html[data-theme='graphite'][data-accent='blue'] {
+    --atlas-sky-light: #395b83;
+    --atlas-sky-mid: #263f61;
+    --atlas-sky-deep: #1b2d47;
+    --atlas-sky-edge: #121e31;
+  }
+  html[data-theme='graphite'][data-accent='purple'] {
+    --atlas-sky-light: #6a4e80;
+    --atlas-sky-mid: #4e3863;
+    --atlas-sky-deep: #382849;
+    --atlas-sky-edge: #261b33;
+  }
+  html[data-theme='graphite'][data-accent='rose'] {
+    --atlas-sky-light: #834c60;
+    --atlas-sky-mid: #603848;
+    --atlas-sky-deep: #462734;
+    --atlas-sky-edge: #301b25;
+  }
+  html[data-theme='graphite'][data-accent='amber'] {
+    --atlas-sky-light: #815a37;
+    --atlas-sky-mid: #614626;
+    --atlas-sky-deep: #47351c;
+    --atlas-sky-edge: #302415;
+  }
   html[data-accent='blue'] body {
     --color-accent: #315c92;
     --color-accent-2: #254773;

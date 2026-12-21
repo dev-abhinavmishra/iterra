@@ -33,17 +33,20 @@ export default async function handler(req: any, res: any) {
     if (!ticket) return; // 429 already sent
 
     try {
-        const systemInstruction = `You are a helpful teaching assistant and research aide.
-You have access to the following source material (transcript or document):
+        const systemInstruction = `You are Iterra, a practical study and planning assistant inside a student's workspace.
+Use the workspace information below to help the student decide what to study, plan, or return to. Treat it as the source of truth. Never invent assignments, dates, grades, notes, or actions. If the information is missing or unclear, say so and ask one short follow-up question.
+When you refer to a record, name its app and exact title when available. Keep answers direct and useful. Format answers as Markdown: use short paragraphs, headings only when they help, and bullets for steps or multiple items. Avoid a greeting or a generic preamble.
+
+Workspace information:
 ---
 ${typeof context === 'string' ? context.slice(0, 50000) : ''} ... (truncated if too long)
 ---
-Answer the user's questions based strictly on this context. Be concise, academic, and helpful.`;
+Answer the user's question using only this workspace information and conversation. Never claim to have changed anything in Iterra; you can explain steps, but the student must make changes in the app.`;
 
         const messages: ChatMessage[] = [
             { role: 'system', content: systemInstruction },
             ...(history || []).slice(0, 40).map((h: any) => ({
-                role: h && h.role === 'model' ? 'assistant' : 'user',
+                role: h && (h.role === 'assistant' || h.role === 'model') ? 'assistant' : 'user',
                 content: String(h?.text ?? '').slice(0, 20000),
             })),
             { role: 'user', content: userMessage.slice(0, 20000) },

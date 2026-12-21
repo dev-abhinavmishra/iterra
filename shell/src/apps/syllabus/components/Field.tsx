@@ -19,18 +19,21 @@ export function Field({ label, hint, children, className }: FieldProps) {
 
 export const FInput = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
   function FInput(props, ref) {
-    return <input ref={ref} className="f-input" {...props} />;
+    const { className, ...inputProps } = props;
+    return <input ref={ref} {...inputProps} className={`f-input${className ? ` ${className}` : ''}`} />;
   },
 );
 
 export const FSelect = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(
   function FSelect(props, ref) {
-    return <select ref={ref} className="f-select" {...props} />;
+    const { className, ...selectProps } = props;
+    return <select ref={ref} {...selectProps} className={`f-select${className ? ` ${className}` : ''}`} />;
   },
 );
 
 export const FTextarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(
   function FTextarea(props, ref) {
-    return <textarea ref={ref} className="f-textarea" rows={3} {...props} />;
+    const { className, ...textareaProps } = props;
+    return <textarea ref={ref} rows={3} {...textareaProps} className={`f-textarea${className ? ` ${className}` : ''}`} />;
   },
 );
