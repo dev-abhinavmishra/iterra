@@ -34,7 +34,8 @@ export function Markdown({ value }: { value: string }) {
   let paragraph: string[] = [];
   let list: string[] = [];
   let ordered = false;
-  let code: string[] | null = null;
+  let code: string[] = [];
+  let inCode = false;
 
   const flushParagraph = () => {
     if (!paragraph.length) return;
@@ -51,34 +52,35 @@ export function Markdown({ value }: { value: string }) {
   };
   const flush = () => { flushParagraph(); flushList(); };
 
-  lines.forEach((line) => {
-    if (code) {
+  for (const line of lines) {
+    if (inCode) {
       if (/^\s*```/.test(line)) {
         blocks.push(<pre key={`code-${blocks.length}`} className="my-2 overflow-x-auto rounded bg-[var(--color-sheet-2)] p-2.5 font-mono text-[11.5px] leading-relaxed"><code>{code.join('\n')}</code></pre>);
-        code = null;
+        code = [];
+        inCode = false;
       } else code.push(line);
-      return;
+      continue;
     }
-    if (/^\s*```/.test(line)) { flush(); code = []; return; }
-    if (!line.trim()) { flush(); return; }
+    if (/^\s*```/.test(line)) { flush(); code = []; inCode = true; continue; }
+    if (!line.trim()) { flush(); continue; }
 
     const heading = line.match(/^\s{0,3}(#{1,3})\s+(.+?)\s*#*\s*$/);
     if (heading) {
       flush();
       const Tag = heading[1].length === 1 ? 'h3' : 'h4';
       blocks.push(<Tag key={`h-${blocks.length}`} className="mt-2.5 mb-1 font-semibold leading-snug">{inline(heading[2])}</Tag>);
-      return;
+      continue;
     }
     if (/^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line)) {
       flush();
       blocks.push(<hr key={`hr-${blocks.length}`} className="my-2 border-[var(--color-line)]" />);
-      return;
+      continue;
     }
     const quote = line.match(/^\s{0,3}>\s?(.*)$/);
     if (quote) {
       flush();
       blocks.push(<blockquote key={`q-${blocks.length}`} className="my-2 border-l-2 border-[var(--color-accent)] pl-2.5 text-[var(--color-mute)]">{inline(quote[1])}</blockquote>);
-      return;
+      continue;
     }
     const item = line.match(/^\s*(?:(\d+)[.)]|[-*+])\s+(.+)$/);
     if (item) {
@@ -87,13 +89,13 @@ export function Markdown({ value }: { value: string }) {
       if (list.length && ordered !== nextOrdered) flushList();
       ordered = nextOrdered;
       list.push(item[2]);
-      return;
+      continue;
     }
     flushList();
     paragraph.push(line);
-  });
+  }
 
-  if (code) blocks.push(<pre key={`code-${blocks.length}`} className="my-2 overflow-x-auto rounded bg-[var(--color-sheet-2)] p-2.5 font-mono text-[11.5px] leading-relaxed"><code>{code.join('\n')}</code></pre>);
+  if (inCode) blocks.push(<pre key={`code-${blocks.length}`} className="my-2 overflow-x-auto rounded bg-[var(--color-sheet-2)] p-2.5 font-mono text-[11.5px] leading-relaxed"><code>{code.join('\n')}</code></pre>);
   flush();
   return <div className="iterra-markdown">{blocks}</div>;
 }
