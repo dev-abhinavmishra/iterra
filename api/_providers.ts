@@ -111,6 +111,47 @@ export interface CompletionResult {
 const stripThoughts = (s: string): string =>
     s.replace(/<thought>[\s\S]*?(<\/thought>|$)/gi, '').replace(/<\/thought>/gi, '').trim();
 
+/* A caller-supplied key (the student's own provider account) rides the same
+   OpenAI-compatible request shape. It is tried FIRST — the whole point of
+   BYOK is dodging the shared pool's rate limits — and the shared providers
+   still answer if the personal key fails, so a bad key never breaks AI. */
+export interface ByokConfig {
+    provider?: string;
+    apiKey: string;
+    model?: string;
+    baseURL?: string;
+}
+
+const byokProvider = (byok: ByokConfig | undefined, vision: boolean): ProviderDef | null => {
+    if (!byok || typeof byok.apiKey !== 'string' || !byok.apiKey.trim()) return null;
+    const key = byok.apiKey.trim().slice(0, 300);
+    const knownId = typeof byok.provider === 'string' ? byok.provider : '';
+    const knownDef = PROVIDERS.find((p) => p.id === knownId);
+    if (knownDef) {
+        /* Vision calls ride the provider's vision model — a personal Gemini
+           key reads sheet photos just like the shared pool does. Custom
+           endpoints declare no vision model, so they stay text-only. */
+        if (vision && !knownDef.visionModel) return null;
+        return {
+            id: `byok:${knownId}`,
+            label: `Your ${knownId} key`,
+            baseURL: knownDef.baseURL,
+            apiKey: key,
+            model: vision ? knownDef.visionModel as string : ((typeof byok.model === 'string' && byok.model.trim()) || knownDef.model),
+            visionModel: knownDef.visionModel,
+            visionFallbacks: knownDef.visionFallbacks,
+            extraHeaders: knownDef.extraHeaders,
+        };
+    }
+    /* 'custom' (or an unknown id): an OpenAI-compatible endpoint the student
+       hosts themselves — baseURL must be a plain https URL. Text only. */
+    if (vision) return null;
+    const base = typeof byok.baseURL === 'string' ? byok.baseURL.trim() : '';
+    const model = typeof byok.model === 'string' ? byok.model.trim() : '';
+    if (!/^https:\/\/[\w.-]+(?::\d+)?(?:\/[\w./-]*)?$/.test(base) || !model || model.length > 120) return null;
+    return { id: 'byok:custom', label: 'Your custom endpoint', baseURL: base.replace(/\/+$/, ''), apiKey: key, model };
+};
+
 const activeProviders = (vision: boolean) =>
     PROVIDERS.filter(p => p.apiKey && (!vision || p.visionModel));
 
@@ -120,9 +161,13 @@ const activeProviders = (vision: boolean) =>
  */
 export async function chatCompletion(
     messages: ChatMessage[],
-    opts: { maxTokens?: number; temperature?: number; vision?: boolean } = {}
+    opts: { maxTokens?: number; temperature?: number; vision?: boolean; byok?: ByokConfig } = {}
 ): Promise<CompletionResult> {
-    const providers = activeProviders(!!opts.vision);
+    const personal = byokProvider(opts.byok, !!opts.vision);
+    const providers = [
+        ...(personal ? [personal] : []),
+        ...activeProviders(!!opts.vision),
+    ];
     if (providers.length === 0) {
         throw new Error(
             opts.vision

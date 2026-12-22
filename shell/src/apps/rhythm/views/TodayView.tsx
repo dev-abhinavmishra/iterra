@@ -37,6 +37,7 @@ export function TodayView({ openRoutine }: { openRoutine: (id: string) => void }
   const addException = useRegister((s) => s.addException);
   const removeEntry = useRegister((s) => s.removeEntry);
   const resumeRoutine = useRegister((s) => s.resumeRoutine);
+  const updateRoutine = useRegister((s) => s.updateRoutine);
 
   const today = todayISO();
   const [amountFor, setAmountFor] = useState<string | null>(null);
@@ -111,6 +112,13 @@ export function TodayView({ openRoutine }: { openRoutine: (id: string) => void }
     }
     return { scheduled, open, paused };
   }, [routines, today, pinnedName]);
+
+  /* archived channels keep their record but leave every list — without a
+     way back, "archive" is a quiet delete. This shelf is the way back. */
+  const archived = useMemo(
+    () => Object.values(routines).filter((r) => r.status === 'archived'),
+    [routines],
+  );
 
   const recentMisses = useMemo(
     () => recentMissedCheckIns(Object.values(routines), entries, exceptions, today),
@@ -300,6 +308,29 @@ export function TodayView({ openRoutine }: { openRoutine: (id: string) => void }
             ))}
           </div>
         </section>
+      )}
+
+      {/* ── The shelf — archived, never deleted ─────────────────── */}
+      {archived.length > 0 && (
+        <details className="mt-6 border-y border-rule">
+          <summary className="cursor-pointer px-2 py-3 text-sm font-medium">
+            Archived routines <span className="text-ink-faint">({archived.length})</span>
+          </summary>
+          <ul className="max-h-72 overflow-y-auto px-2 pb-2">
+            {archived.map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-3 border-t border-rule py-2">
+                <button onClick={() => openRoutine(r.id)} className="min-w-0 text-left">
+                  <div className="break-words text-sm font-medium hover:underline">{r.name}</div>
+                  <div className="text-xs text-ink-faint">off the register — history kept</div>
+                </button>
+                <button
+                  className="btn btn--quiet shrink-0"
+                  onClick={() => updateRoutine(r.id, { status: 'active' })}
+                >Unarchive</button>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
 
       {recentMisses.length > 0 && (

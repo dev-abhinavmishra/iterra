@@ -58,7 +58,7 @@ export function mountFlashcards(rootEl: HTMLElement, query: string) {
   const state = {
     decks: {},            // id -> deck
     currentId: null,
-    mode: 'review',       // review | learn | quiz | write | cards
+    mode: 'review',       // review | adaptive | learn | quiz | write | match | cards
     starredOnly: false,
     review: { order: [], idx: 0, flipped: false, shuffled: false },
     learn: { queue: [], total: 0, known: 0, passes: 0, done: false, missed: [] },
@@ -67,6 +67,12 @@ export function mountFlashcards(rootEl: HTMLElement, query: string) {
     search: '',
     libSearch: '',
   };
+
+  /* adaptive + match sessions live outside `state` — same lifecycle
+     (reset on deck switch / filter change) but not part of the shape the
+     other modes share */
+  let adaptiveSession = null;
+  let matchSession = null;
   
   function loadStore() {
     try {
@@ -562,7 +568,7 @@ export function mountFlashcards(rootEl: HTMLElement, query: string) {
       if (state.decks[deckKey]) {
         /* ?deck=x&p=quiz lands on the deck in the named mode, not just
            review — the p param is part of the same consumed link */
-        const mode = ['review', 'learn', 'quiz', 'write', 'cards'].includes(p.get('p'))
+        const mode = ['review', 'adaptive', 'learn', 'quiz', 'write', 'match', 'cards'].includes(p.get('p'))
           ? p.get('p')
           : 'review';
         selectDeck(deckKey, mode);
@@ -619,7 +625,7 @@ export function mountFlashcards(rootEl: HTMLElement, query: string) {
         state.currentId = null;
         state.mode = 'review';
         renderAll();
-      } else if (['review', 'learn', 'quiz', 'write', 'cards'].includes(pView)) {
+      } else if (['review', 'adaptive', 'learn', 'quiz', 'write', 'match', 'cards'].includes(pView)) {
         if (deck()) { state.mode = pView; renderAll(); }
         /* a mode p with no open deck is a valid link with an unmet
            precondition — the shelves are the honest landing */
@@ -823,6 +829,7 @@ export function mountFlashcards(rootEl: HTMLElement, query: string) {
     state.learn = { queue: shuffleInPlace([...order]), total: order.length, known: 0, passes: 0, done: false, missed: [] };
     state.quiz = { order: shuffleInPlace([...order]), idx: 0, correct: 0, answered: false, missed: [] };
     state.write = { order: shuffleInPlace([...order]), idx: 0, correct: 0, checked: false, missed: [] };
+    resetAdaptive(); resetMatch();
     state.search = '';
     state.statPrev = null;   // strip bumps only compare within this deck
     cardMotion.gen++;        // any in-flight slide belongs to the old session
@@ -878,13 +885,15 @@ export function mountFlashcards(rootEl: HTMLElement, query: string) {
       t.classList.toggle('active', t.dataset.mode === state.mode));
     positionTabInk();
   
-    for (const m of ['review', 'learn', 'quiz', 'write', 'cards'])
+    for (const m of ['review', 'adaptive', 'learn', 'quiz', 'write', 'match', 'cards'])
       $(`stage-${m}`).hidden = state.mode !== m;
   
     if (state.mode === 'review') renderReview();
+    else if (state.mode === 'adaptive') renderAdaptive();
     else if (state.mode === 'learn') renderLearn();
     else if (state.mode === 'quiz') renderQuiz();
     else if (state.mode === 'write') renderWrite();
+    else if (state.mode === 'match') renderMatch();
     else renderEditor();
   }
   
@@ -1315,7 +1324,7 @@ export function mountFlashcards(rootEl: HTMLElement, query: string) {
     const stillNeed = deck().cards.filter(c => L.missed.includes(c.id) && c.status !== 'mastered').length;
     openModal(`
       <h3>Session complete</h3>
-      <p class="modal-sub">${esc(deck().title)} · learn mode</p>
+      <p class="modal-sub">${esc(deck().title)} · recall mode</p>
       <div class="result-grid">
         <div class="result-cell good"><div class="rv">${masteredNow}</div><div class="rl">learned</div></div>
         <div class="result-cell ${stillNeed ? 'bad' : ''}"><div class="rv">${stillNeed}</div><div class="rl">still learning</div></div>
@@ -1646,8 +1655,149 @@ export function mountFlashcards(rootEl: HTMLElement, query: string) {
     });
   }
   
+  /* ---------------- ADAPTIVE ----------------
+     Two successful retrievals per card; misses rejoin the queue. Step one is
+     multiple-choice when the deck offers distractors, step two is typed.
+     Session state is separate from the saved card status. */
+
+  function resetAdaptive() {
+    const d = deck();
+    const cards = d ? studyCards(d) : [];
+    adaptiveSession = {
+      queue: shuffleInPlace(cards.map(c => c.id)),
+      steps: {}, total: cards.length, completed: 0,
+      feedback: null, options: null,
+    };
+  }
+
+  function renderAdaptive() {
+    const A = adaptiveSession, d = deck(), target = $('adaptive-content');
+    if (!A || !d || !target) return;
+    $('adaptive-count').textContent = `${A.completed} / ${A.total} learned`;
+    $('adaptive-progress').style.width = `${A.total ? A.completed / A.total * 100 : 0}%`;
+    $('adaptive-phase').textContent = A.queue.length ? `${A.queue.length} remaining` : '';
+    if (!A.total) {
+      target.innerHTML = `<p class="stage-empty">${state.starredOnly ? 'Star some cards to study them here.' : 'Add cards to start learning.'}</p>`;
+      return;
+    }
+    if (!A.queue.length) {
+      target.innerHTML = `<div class="study-panel"><span class="study-eyebrow">SESSION COMPLETE</span><h3>Nice work.</h3><p>You successfully recalled all ${A.total} cards twice.</p><button class="btn primary" id="adaptive-again">Study again</button></div>`;
+      $('adaptive-again').onclick = () => { resetAdaptive(); renderAdaptive(); };
+      return;
+    }
+    const c = d.cards.find(card => card.id === A.queue[0]);
+    if (!c) { A.queue.shift(); A.total--; renderAdaptive(); return; }
+    const step = A.steps[c.id] || 0;
+    const right = backText(c);
+    const pool = [...new Set(d.cards.filter(x => x.id !== c.id).map(backText).filter(x => x && x !== right))];
+    const multiple = step === 0 && pool.length >= 1;
+    if (multiple && !A.options) A.options = shuffleInPlace([right, ...shuffleInPlace(pool).slice(0, 3)]);
+    const feedback = A.feedback;
+    target.innerHTML = `<div class="study-panel"><span class="study-eyebrow">${multiple ? 'CHOOSE THE ANSWER' : 'WRITE THE ANSWER'} · ${step + 1} OF 2</span><h3 class="study-question">${esc(frontText(c))}</h3>${multiple ? `<div class="quiz-list">${A.options.map((x, i) => `<button class="quiz-opt" data-choice="${i}" ${feedback ? 'disabled' : ''}><span class="opt-key">${i + 1}</span><span>${esc(x)}</span></button>`).join('')}</div>` : `<form id="adaptive-form" class="write-form"><input class="write-input" id="adaptive-input" aria-label="Your answer" autocomplete="off" placeholder="Type your answer" ${feedback ? 'disabled' : ''}><button class="btn primary" ${feedback ? 'disabled' : ''}>Check</button></form>`}${feedback ? `<p class="adaptive-feedback ${feedback.ok ? 'good' : 'bad'}">${feedback.ok ? 'Correct.' : `Not quite. Answer: ${esc(right)}`}</p><div class="adaptive-actions">${!feedback.ok && !multiple ? '<button class="btn small ghost" id="adaptive-override">I was correct</button>' : ''}<button class="btn primary" id="adaptive-next">Continue</button></div>` : `<p class="study-hint">${multiple ? 'Choose the best answer.' : 'Capitalization, punctuation, and accents are ignored.'}</p>`}</div>`;
+    const grade = ok => { A.feedback = { ok }; renderAdaptive(); };
+    target.querySelectorAll('[data-choice]').forEach(btn => btn.onclick = () => grade(A.options[Number(btn.dataset.choice)] === right));
+    const form = $('adaptive-form');
+    if (form && !feedback) form.onsubmit = e => { e.preventDefault(); const input = $('adaptive-input').value.trim(); if (input) grade(norm(input) === norm(right)); };
+    const override = $('adaptive-override'); if (override) override.onclick = () => { A.feedback.ok = true; renderAdaptive(); };
+    const next = $('adaptive-next'); if (next) next.onclick = () => {
+      A.queue.shift();
+      if (A.feedback.ok) {
+        A.steps[c.id] = step + 1;
+        if (step + 1 >= 2) { A.completed++; c.status = 'mastered'; }
+        else A.queue.push(c.id);
+      } else {
+        c.status = 'learning';
+        A.queue.push(c.id);
+      }
+      A.feedback = null; A.options = null;
+      saveStore(); renderAdaptive(); renderLibrary(); renderMeta();
+    };
+  }
+
+  /* ---------------- MATCH ----------------
+     Memory pairs — only unique terms and answers are used so each tile has
+     one valid partner. */
+
+  function resetMatch() {
+    const d = deck();
+    const cards = d ? studyCards(d).filter(c => frontText(c).trim() && backText(c).trim()) : [];
+    const frontCounts = new Map(), backCounts = new Map();
+    cards.forEach(c => {
+      const f = norm(frontText(c)), b = norm(backText(c));
+      frontCounts.set(f, (frontCounts.get(f) || 0) + 1);
+      backCounts.set(b, (backCounts.get(b) || 0) + 1);
+    });
+    const picked = shuffleInPlace(cards.filter(c =>
+      frontCounts.get(norm(frontText(c))) === 1 && backCounts.get(norm(backText(c))) === 1)).slice(0, 6);
+    matchSession = {
+      tiles: shuffleInPlace(picked.flatMap(c => [
+        { id: c.id, side: 'term', text: frontText(c) },
+        { id: c.id, side: 'answer', text: backText(c) },
+      ])),
+      selected: null, matched: [], started: 0, elapsed: 0, message: '',
+      total: picked.length,
+    };
+  }
+
+  /* the clock only ticks while Match is on screen — leaving the tab must
+     not leave a rAF loop spinning; coming back re-arms it from render */
+  function startMatchTick(M) {
+    if (M._tick) return;
+    M._tick = true;
+    const tick = () => {
+      if (matchSession !== M || M.elapsed || M.matched.length === M.total || state.mode !== 'match') {
+        M._tick = false;
+        return;
+      }
+      const el = $('match-time');
+      if (el) el.textContent = ((Date.now() - M.started) / 1000).toFixed(1) + 's';
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  function renderMatch() {
+    const M = matchSession;
+    if (!M) return;
+    $('match-progress').textContent = `${M.matched.length} / ${M.total} pairs`;
+    $('match-time').textContent = M.started
+      ? `${((M.elapsed || Date.now() - M.started) / 1000).toFixed(1)}s`
+      : 'Timer starts on first selection';
+    $('match-message').textContent = !M.total
+      ? 'Add cards with unique terms and answers to play Match.'
+      : M.message;
+    const grid = $('match-grid');
+    if (!grid) return;
+    grid.innerHTML = M.tiles.map((t, i) =>
+      `<button class="match-tile ${M.selected === i ? 'selected' : ''} ${M.matched.includes(t.id) ? 'matched' : ''}" data-tile="${i}" ${M.matched.includes(t.id) ? 'disabled' : ''} aria-pressed="${M.selected === i}"><span>${esc(t.text)}</span></button>`).join('');
+    if (M.started && !M.elapsed && M.matched.length < M.total) startMatchTick(M);
+    grid.querySelectorAll('[data-tile]').forEach(btn => btn.onclick = () => {
+      const i = Number(btn.dataset.tile), tile = M.tiles[i];
+      if (!M.started) {
+        M.started = Date.now();
+        startMatchTick(M);
+      }
+      if (M.selected === null || M.selected === i) {
+        M.selected = M.selected === i ? null : i;
+        M.message = '';
+      } else {
+        const first = M.tiles[M.selected];
+        if (first.id === tile.id && first.side !== tile.side) {
+          M.matched.push(tile.id);
+          M.message = 'Matched!';
+          if (M.matched.length === M.total) {
+            M.elapsed = Date.now() - M.started;
+            M.message = `Board cleared in ${(M.elapsed / 1000).toFixed(1)} seconds.`;
+          }
+        } else M.message = 'Not a match. Try another pair.';
+        M.selected = null;
+      }
+      renderMatch();
+    });
+  }
+
   /* ---------------- CARDS EDITOR ---------------- */
-  
+
   function renderEditor() {
     const d = deck(); if (!d) return;
     const table = $('card-table');
@@ -2190,8 +2340,9 @@ export function mountFlashcards(rootEl: HTMLElement, query: string) {
         <div class="sk"><span>swap card sides</span><span class="kbd">R</span></div>
         <div class="sk"><span>fullscreen card</span><span class="kbd">F</span></div>
         <div class="sk"><span>starred-only filter</span><span class="kbd">*</span></div>
-        <div class="sk"><span>learn: knew it / again</span><span class="kbd">K / L</span></div>
+        <div class="sk"><span>recall: knew it / again</span><span class="kbd">K / L</span></div>
         <div class="sk"><span>quiz: answer 1–4</span><span class="kbd">1–4</span></div>
+        <div class="sk"><span>adaptive: pick / continue</span><span class="kbd">1–4 · ⏎</span></div>
         <div class="sk"><span>theme</span><span class="kbd">T</span></div>
         <div class="sk"><span>close dialog</span><span class="kbd">esc</span></div>
       </div>
@@ -2234,6 +2385,10 @@ export function mountFlashcards(rootEl: HTMLElement, query: string) {
       state.mode = t.dataset.mode;
       renderAll();
     });
+
+    // adaptive + match stage controls
+    $('adaptive-restart').addEventListener('click', () => { resetAdaptive(); renderAdaptive(); });
+    $('match-restart').addEventListener('click', () => { resetMatch(); renderMatch(); });
   
     // review stage
     $('card-wrap').addEventListener('click', e => {
@@ -2388,6 +2543,17 @@ export function mountFlashcards(rootEl: HTMLElement, query: string) {
           if (opts[i]) opts[i].click();
         } else if ((k === 'Enter' || k === 'n' || k === 'N' || k === 'ArrowRight') && state.quiz.answered) {
           $('quiz-next').click();
+        }
+      } else if (state.mode === 'adaptive') {
+        const panel = $('adaptive-content');
+        if (panel && !panel.querySelector('.adaptive-feedback')) {
+          if (['1', '2', '3', '4'].includes(k)) {
+            const opt = panel.querySelector(`[data-choice="${+k - 1}"]`);
+            if (opt) (opt as HTMLElement).click();
+          }
+        } else {
+          const next = $('adaptive-next');
+          if (next && (k === 'Enter' || k === 'n' || k === 'N' || k === 'ArrowRight')) next.click();
         }
       } else if (state.mode === 'write') {
         if ((k === 'Enter') && state.write.checked) { /* form submit handles */ }

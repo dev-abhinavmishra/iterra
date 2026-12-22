@@ -1,5 +1,6 @@
 import { Note } from '../types';
 import { apiFetch, LimitReachedError } from './apiClient';
+import { readByok } from '../../../ai';
 
 const LIMIT_MESSAGE = "You've reached your free limit. Your quota resets automatically — check back soon.";
 
@@ -23,7 +24,7 @@ export const generateChatResponse = async (
         const res = await apiFetch('/api/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ history, context, userMessage })
+            body: JSON.stringify({ history, context, userMessage, byok: readByok() ?? undefined })
         });
 
         if (!res.ok) throw new Error("Backend chat failure");
@@ -42,7 +43,7 @@ export const processDocument = async (base64Data: string, mimeType: string, file
         const res = await apiFetch('/api/document', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ base64Data, mimeType, fileName })
+            body: JSON.stringify({ base64Data, mimeType, fileName, byok: readByok() ?? undefined })
         });
 
         if (!res.ok) throw new Error("Backend document processing failure");
@@ -62,7 +63,7 @@ export const generateNoteFromTranscript = async (transcript: string, _title?: st
         const res = await apiFetch('/api/note', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'note', transcript })
+            body: JSON.stringify({ action: 'note', transcript, byok: readByok() ?? undefined })
         });
 
         if (!res.ok) throw new Error("Backend note failure");
@@ -83,7 +84,7 @@ export const generateTitle = async (transcript: string): Promise<string> => {
         const res = await apiFetch('/api/note', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'title', transcript })
+            body: JSON.stringify({ action: 'title', transcript, byok: readByok() ?? undefined })
         });
 
         if (!res.ok) throw new Error("Backend title failure");
@@ -125,7 +126,7 @@ export const generateGlobalAnalysis = async (notes: Note[], query: string, histo
         const res = await apiFetch('/api/analyze', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ notes: finalNotes, query, history })
+            body: JSON.stringify({ notes: finalNotes, query, history, byok: readByok() ?? undefined })
         });
 
         if (res.status === 413) {
@@ -151,7 +152,7 @@ export const runAction = async (action: AIAction, text: string, context?: string
         const res = await apiFetch('/api/action', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action, text, context })
+            body: JSON.stringify({ action, text, context, byok: readByok() ?? undefined })
         });
         if (!res.ok) {
             const data = await res.json().catch(() => ({}));

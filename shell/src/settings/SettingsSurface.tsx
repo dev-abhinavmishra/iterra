@@ -1,6 +1,7 @@
 import { AtlasMasthead } from '../mosaic/AtlasMasthead';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Moon, Sun, ChevronRight, Download, Upload, Sparkles, Eraser, HardDrive, Inbox, AlertTriangle, Trash2 } from 'lucide-react';
+import { Moon, Sun, ChevronRight, Download, Upload, Sparkles, Eraser, HardDrive, Inbox, AlertTriangle, Trash2, KeyRound } from 'lucide-react';
+import { BYOK_PROVIDERS, readByok, writeByok } from '../ai';
 import { PLACES } from '../places';
 import { Button, Dialog, SectionHeader } from '../ui/primitives';
 import { formatRelativeTime } from '../ui/ObjectRow';
@@ -74,7 +75,7 @@ export function SettingsSurface({ onGo, query = '', dataStatus, accent, onAccent
         <div className="grid gap-2 sm:grid-cols-2">
           {PLACES.filter((p) => hasToolSettings(p.id)).map((p) => (
             <button key={p.id} type="button" onClick={() => onGo(`#/settings?tool=${p.id}`)}
-              className="group flex min-w-0 items-center gap-3 rounded-lg border border-[var(--color-line)] bg-[var(--color-sheet)] px-4 py-3 text-left hover:bg-[var(--color-sheet-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] cursor-pointer">
+              className="group flex h-[76px] min-w-0 items-center gap-3 rounded-lg border border-[var(--color-line)] bg-[var(--color-sheet)] px-4 text-left hover:bg-[var(--color-sheet-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] cursor-pointer">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--color-sheet-2)] text-[var(--color-accent)] [&>svg]:h-5 [&>svg]:w-5">{p.glyph}</span>
               <span className="min-w-0 flex-1"><span className="block text-[13px] font-semibold text-[var(--color-ink)]">{p.label}</span><span className="mt-0.5 block text-[12px] leading-snug text-[var(--color-mute)]">{SETTINGS_NOTE[p.id] || p.shortDesc}</span></span>
               <ChevronRight className="h-4 w-4 shrink-0 text-[var(--color-faint)]" aria-hidden="true" />
@@ -145,6 +146,9 @@ export function SettingsSurface({ onGo, query = '', dataStatus, accent, onAccent
         </fieldset>
       </section>
 
+      {/* Iterra AI — optional bring-your-own-key escape hatch for rate limits */}
+      <AiKeySection />
+
       <BackupSection dataStatus={dataStatus} />
 
       {/* Sample semester */}
@@ -176,6 +180,123 @@ export function SettingsSurface({ onGo, query = '', dataStatus, accent, onAccent
         </button>
       </section>
     </div>
+  );
+}
+
+/* Iterra AI works out of the box on the shared free pool — this section is
+   only for students who hit rate limits and want their own provider key.
+   The key stays in this browser's localStorage and rides each /api/* request
+   as `byok`; the server tries it first and falls back to the shared pool, so
+   a bad or exhausted key never breaks the feature. */
+function AiKeySection() {
+  const saved = readByok();
+  const [provider, setProvider] = useState(saved?.provider || 'gemini');
+  const [apiKey, setApiKey] = useState('');
+  const [model, setModel] = useState(saved?.model || '');
+  const [baseURL, setBaseURL] = useState(saved?.baseURL || '');
+  const [savedHint, setSavedHint] = useState<string | null>(
+    saved ? `Using your own ${BYOK_PROVIDERS.find(p => p.id === saved.provider)?.label || saved.provider} key.` : null
+  );
+
+  const isCustom = provider === 'custom';
+
+  const save = () => {
+    const key = apiKey.trim();
+    if (!key) return;
+    writeByok({
+      provider,
+      apiKey: key,
+      model: isCustom ? model.trim() : (model.trim() || undefined),
+      baseURL: isCustom ? baseURL.trim() : undefined,
+    });
+    setApiKey('');
+    setSavedHint(`Using your own ${BYOK_PROVIDERS.find(p => p.id === provider)?.label || provider} key.`);
+  };
+
+  const clear = () => {
+    writeByok(null);
+    setApiKey('');
+    setModel('');
+    setBaseURL('');
+    setSavedHint(null);
+  };
+
+  return (
+    <section className="pt-6">
+      <SectionHeader title="Iterra AI" />
+      <div className="rounded-[6px] border border-[var(--color-line)] bg-[var(--color-sheet)] px-4 py-3">
+        <div className="flex items-start gap-3">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] bg-[var(--color-sheet-2)] text-[var(--color-mute)]">
+            <KeyRound className="h-4 w-4" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-semibold text-[var(--color-ink)]">Your own API key <span className="font-normal text-[var(--color-mute)]">(optional)</span></p>
+            <p className="mt-1 text-[12px] leading-relaxed text-[var(--color-mute)]">
+              AI features work free on Iterra's shared pool. If you hit rate limits, paste a key
+              from your own provider account — it's stored only in this browser and tried before the shared pool.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          <label className="block">
+            <span className="mb-1 block text-[12px] font-medium text-[var(--color-mute)]">Provider</span>
+            <select
+              value={provider}
+              onChange={(e) => setProvider(e.target.value)}
+              className="w-full rounded border border-[var(--color-line)] bg-[var(--color-sheet-2)] px-2.5 py-1.5 text-[13px] text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)]"
+            >
+              {BYOK_PROVIDERS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
+            </select>
+          </label>
+          <label className="block">
+            <span className="mb-1 block text-[12px] font-medium text-[var(--color-mute)]">API key</span>
+            <input
+              type="password"
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
+              placeholder={saved ? '••••••••  (enter a new key to replace)' : 'Paste your key'}
+              autoComplete="off"
+              className="w-full rounded border border-[var(--color-line)] bg-[var(--color-sheet-2)] px-2.5 py-1.5 text-[13px] text-[var(--color-ink)] placeholder:text-[var(--color-faint)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)]"
+            />
+          </label>
+          {isCustom && (
+            <label className="block">
+              <span className="mb-1 block text-[12px] font-medium text-[var(--color-mute)]">Base URL (https)</span>
+              <input
+                type="url"
+                value={baseURL}
+                onChange={(e) => setBaseURL(e.target.value)}
+                placeholder="https://your-endpoint.example.com/v1"
+                className="w-full rounded border border-[var(--color-line)] bg-[var(--color-sheet-2)] px-2.5 py-1.5 text-[13px] text-[var(--color-ink)] placeholder:text-[var(--color-faint)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)]"
+              />
+            </label>
+          )}
+          <label className="block">
+            <span className="mb-1 block text-[12px] font-medium text-[var(--color-mute)]">
+              Model {isCustom ? '(required)' : '(optional override)'}
+            </span>
+            <input
+              type="text"
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              placeholder={isCustom ? 'e.g. llama-3.3-70b-versatile' : 'Default for provider'}
+              className="w-full rounded border border-[var(--color-line)] bg-[var(--color-sheet-2)] px-2.5 py-1.5 text-[13px] text-[var(--color-ink)] placeholder:text-[var(--color-faint)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)]"
+            />
+          </label>
+        </div>
+
+        <div className="mt-3 flex items-center gap-2">
+          <Button variant="primary" onClick={save} disabled={!apiKey.trim()}>
+            {saved ? 'Replace key' : 'Save key'}
+          </Button>
+          {saved && (
+            <Button onClick={clear}>Remove key</Button>
+          )}
+          {savedHint && <span className="text-[12px] text-[var(--color-mute)]">{savedHint}</span>}
+        </div>
+      </div>
+    </section>
   );
 }
 

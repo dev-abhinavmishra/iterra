@@ -1,4 +1,20 @@
 @media screen {
+  /* Default (green accent) sky — the painted banners' base palette. The
+     accent blocks below retint it; graphite gets its own deeper cast so
+     banners follow the terrain switch instead of staying paper-green. */
+  html {
+    --atlas-sky-light: #315c40;
+    --atlas-sky-mid: #183e2c;
+    --atlas-sky-deep: #102f24;
+    --atlas-sky-edge: #0b231a;
+    --atlas-terrain-hue: 0deg;
+  }
+  html[data-theme='graphite'][data-accent='green'] {
+    --atlas-sky-light: #2b4f3b;
+    --atlas-sky-mid: #1d3a2b;
+    --atlas-sky-deep: #132a20;
+    --atlas-sky-edge: #0c1c15;
+  }
   /* Workspace accents also tint the shared mosaic mastheads. The terrain
      image stays recognizable while its hue follows the chosen workspace. */
   html[data-accent='blue'] {
@@ -172,6 +188,15 @@
   --color-ink: var(--terrain-ink); --color-ink-soft: var(--terrain-muted); --color-ink-faint: var(--terrain-faint);
   --color-rule: var(--terrain-line); --color-rule-dark: var(--terrain-line-strong);
 }
+/* The folio's semantic colors are paper-tuned — #9d3226 late-red and
+   #3f5d45 ok-green disappear into the graphite desk. Lift them for dark
+   terrain so danger/reset controls and success notes stay readable. */
+[data-terrain='graphite'] .it-place-syllabus.it-place-syllabus {
+  --color-late: #e0705f;
+  --color-ok: #8fbf9f;
+  --late-rgb: 224 112 95;
+  --ok-rgb: 143 191 159;
+}
 [data-terrain] .it-place-proof.it-place-proof {
   --color-bench: var(--terrain-paper); --color-bench-deep: var(--terrain-recess); --color-bench-edge: var(--terrain-line);
   --color-paper: var(--terrain-sheet); --color-paper-dim: var(--terrain-recess); --color-film: var(--terrain-sheet); --color-form: var(--terrain-sheet);
@@ -271,4 +296,21 @@
 [data-terrain] .it-place-rhythm.it-place-rhythm .sheet-modal .panel::-webkit-scrollbar-thumb:hover {
   background: var(--terrain-faint);
   background-clip: content-box;
+}
+
+/* The same painted terrain artwork appears outside the masthead — the
+   Today hero band, the chrome's bottom strip, first-run banners inside
+   apps, and the landing/marketing vignettes. Hue-rotate them with the
+   accent so no surface keeps the default evergreen cast. */
+.today-hero .today-contours,
+.workspace-chrome::after,
+img[src^='/atlas/valley-'],
+.atlas-mh-contours,
+.atlas-contours,
+.atlas-end::before,
+.mk-sky::before,
+.mk-course::before,
+.study-masthead::before,
+.it-nav-band::before {
+  filter: hue-rotate(var(--atlas-terrain-hue, 0deg)) saturate(0.9);
 }

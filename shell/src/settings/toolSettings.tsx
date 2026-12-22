@@ -2,6 +2,7 @@ import { AtlasMasthead } from '../mosaic/AtlasMasthead';
 import { Component, lazy, Suspense, useMemo, type ComponentType, type LazyExoticComponent, type ReactNode } from 'react';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { PLACE_MAP } from '../places';
+import { useWorkspaceTheme } from '../ui/theme';
 import './toolSettings.css';
 
 type ToolSettingsModule = { default: ComponentType };
@@ -90,6 +91,10 @@ class SettingsBoundary extends Component<{ children: ReactNode }, { failed: bool
 export function ToolSettings({ tool, onBack }: { tool: string; onBack: () => void }) {
   const place = PLACE_MAP[tool];
   const Component = useMemo(() => getToolSettingsComponent(tool), [tool]);
+  /* place-colors.css remaps each app's tokens under [data-terrain] — mark
+     the settings frame the same way the workspace does so accent and
+     terrain surfaces reach the embedded panels too */
+  const [theme] = useWorkspaceTheme();
 
   if (!place || !Component) return null;
 
@@ -108,7 +113,7 @@ export function ToolSettings({ tool, onBack }: { tool: string; onBack: () => voi
           title={place.label} sub={`Adjust preferences for ${place.label}.`} className="mt-4" />
       </div>
 
-      <div className="settings-tool-content overflow-hidden rounded-lg border border-[var(--color-line)] bg-[var(--color-sheet)]">
+      <div className="settings-tool-content overflow-hidden rounded-lg border border-[var(--color-line)] bg-[var(--color-sheet)]" data-terrain={theme}>
         <SettingsBoundary key={tool}>
         <Suspense
           fallback={(

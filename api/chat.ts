@@ -20,9 +20,12 @@ export default async function handler(req: any, res: any) {
 
     /* Validate before reserving quota — a malformed request should never
        consume then refund a use. */
-    const { history, context, userMessage } = readJsonBody(req);
+    const { history, context, userMessage, byok } = readJsonBody(req);
     if (typeof userMessage !== 'string' || !userMessage.trim()) {
         return res.status(400).json({ error: 'userMessage is required.' });
+    }
+    if (byok !== undefined && byok !== null && (typeof byok !== 'object' || Array.isArray(byok))) {
+        return res.status(400).json({ error: 'byok must be an object.' });
     }
     if (history !== undefined && !Array.isArray(history)) {
         return res.status(400).json({ error: 'history must be an array.' });
@@ -55,6 +58,7 @@ Answer the user's question using only this workspace information and conversatio
         const { content, provider } = await chatCompletion(messages, {
             maxTokens: 2048,
             temperature: 0.6,
+            byok: byok ?? undefined,
         });
 
         res.setHeader('x-ai-provider', provider);

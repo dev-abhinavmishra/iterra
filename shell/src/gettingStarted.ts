@@ -46,7 +46,7 @@ export const GETTING_STARTED: GettingStartedGuide[] = [
     place: 'flashcards',
     steps: [
       'Create a deck — paste "term : answer" lines, one per line.',
-      'Review in Flip mode, grade yourself in Learn, or run a Quiz.',
+      'Review in Flip mode, practice adaptively in Learn, or run a Quiz, Write, or Match round.',
       'Tag a deck with a course code so it files under that course.',
     ],
   },

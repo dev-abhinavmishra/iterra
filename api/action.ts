@@ -33,7 +33,7 @@ export default async function handler(req: any, res: any) {
 
     let ticket: Awaited<ReturnType<typeof reserveLimit>> = null;
     try {
-        const { action, text, context } = readJsonBody(req) as { action?: string; text?: string; context?: string };
+        const { action, text, context, byok } = readJsonBody(req) as { action?: string; text?: string; context?: string; byok?: unknown };
 
         const buildPrompt = action && PROMPTS[action];
         if (!buildPrompt) return res.status(400).json({ error: 'Unknown action' });
@@ -46,6 +46,9 @@ export default async function handler(req: any, res: any) {
         if (context !== undefined && context !== null && typeof context !== 'string') {
             return res.status(400).json({ error: 'context must be a string' });
         }
+        if (byok !== undefined && byok !== null && (typeof byok !== 'object' || Array.isArray(byok))) {
+            return res.status(400).json({ error: 'byok must be an object' });
+        }
 
         ticket = await reserveLimit(req, res);
         if (!ticket) return; // 429 already sent
@@ -53,7 +56,7 @@ export default async function handler(req: any, res: any) {
         const source = (context ? `Context:\n${context.slice(0, 30000)}\n\nSelection:\n${text.slice(0, 20000)}` : text.slice(0, 50000));
         const { content, provider } = await chatCompletion(
             [{ role: 'user', content: buildPrompt(source) }],
-            { maxTokens: 2500, temperature: 0.4 }
+            { maxTokens: 2500, temperature: 0.4, byok: (byok as any) ?? undefined }
         );
 
         res.setHeader('x-ai-provider', provider);

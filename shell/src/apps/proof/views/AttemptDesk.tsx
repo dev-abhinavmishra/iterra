@@ -12,9 +12,11 @@ import { DiffMeter } from '../components/DiffMeter';
 import { RetestChip, ToMarginButton } from '../components/TerrainChips';
 import type { ViewKey } from '../components/TopTabs';
 import {
-  Lightbulb, Send, Timer, Plus, Trash2, ImagePlus, PenLine, CheckCheck,
+  Lightbulb, Send, Timer, Plus, Trash2, ImagePlus, PenLine, CheckCheck, Sparkles,
 } from 'lucide-react';
 import { placeActive } from '../../active';
+import { aiChat } from '../../../ai';
+import { docToText } from '../lib/doc';
 
 function hasVisibleProofDialog() {
   const root = document.querySelector('.it-place-proof');
@@ -51,7 +53,28 @@ export function AttemptDesk({
   const [elapsed, setElapsed] = useState(0);
   const [activeStep, setActiveStep] = useState(0);
   const [verdict, setVerdict] = useState<string | null>(null);
+  const [aiNudge, setAiNudge] = useState<{ text: string; pending: boolean; error?: string } | null>(null);
   const submitted = !!attempt?.submittedAt;
+
+  /* Optional AI nudge — a hint the model writes from the claim and the
+     student's own work. Never recorded as a hint reveal and never required:
+     the desk works fully without it. */
+  const askAiNudge = async () => {
+    if (!attempt || !problem || aiNudge?.pending) return;
+    setAiNudge({ text: '', pending: true });
+    const workText = attempt.work.map((w, i) => `step ${i + 1}: ${docToText(w.text, 400)}`).join('\n');
+    const context = [
+      `Topic: ${problem.topic || 'general'}`,
+      `Difficulty: ${problem.difficulty}/5`,
+      `The claim to prove:\n${docToText(problem.promptDoc, 3000)}`,
+      workText ? `The student's work so far:\n${workText}` : 'The student has not written any work yet.',
+    ].join('\n\n');
+    const res = await aiChat(
+      'The student is stuck on this proof problem. Give one short nudge — 2 or 3 sentences that point at the next useful move WITHOUT revealing the answer or doing the work for them. Plain prose, no headers.',
+      { context },
+    );
+    setAiNudge(res.error ? { text: '', pending: false, error: res.error } : { text: res.content, pending: false });
+  };
 
   // elapsed ticker
   useEffect(() => {
@@ -341,6 +364,35 @@ export function AttemptDesk({
                   );
                 })}
               </div>
+              {!submitted && (
+                <div className="mt-2">
+                  {!aiNudge || aiNudge.error ? (
+                    <button
+                      type="button"
+                      className="xbtn mono text-[10px]"
+                      onClick={() => void askAiNudge()}
+                      disabled={aiNudge?.pending}
+                    >
+                      <Sparkles size={11} className="mr-1" />
+                      {aiNudge?.pending ? 'asking…' : 'ask AI for a nudge'}
+                    </button>
+                  ) : null}
+                  {aiNudge?.error && (
+                    <p className="mt-1 text-[10.5px] leading-snug text-[var(--color-bad)]">{aiNudge.error}</p>
+                  )}
+                  {aiNudge?.text && (
+                    <div className="hint-pane mt-2 px-3 py-2">
+                      <div className="mb-1 flex items-center justify-between">
+                        <span className="mono text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[var(--color-hint-deep)]">
+                          ai nudge — not a filed hint
+                        </span>
+                        <button type="button" className="xbtn mono text-[10px]" onClick={() => setAiNudge(null)}>dismiss</button>
+                      </div>
+                      <p className="text-[13px] leading-snug">{aiNudge.text}</p>
+                    </div>
+                  )}
+                </div>
+              )}
               <div className="mt-2 text-[10.5px] leading-snug text-[var(--color-ink-faint)]">
                 Each level reveals once and is recorded on the rail. The worked solution (level 4) only opens after submission.
               </div>

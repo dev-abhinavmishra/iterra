@@ -17,7 +17,7 @@ export default async function handler(req: any, res: any) {
 
     /* Validate before reserving quota — a malformed request should never
        consume then refund a use. */
-    const { notes, query, history } = readJsonBody(req);
+    const { notes, query, history, byok } = readJsonBody(req);
     if (typeof query !== 'string' || !query.trim()) {
         return res.status(400).json({ error: 'query is required.' });
     }
@@ -96,6 +96,7 @@ export default async function handler(req: any, res: any) {
         const { content, provider } = await chatCompletion(messages, {
             maxTokens: 2048,
             temperature: 0.7,
+            byok: byok ?? undefined,
         });
 
         res.setHeader('x-ai-provider', provider);

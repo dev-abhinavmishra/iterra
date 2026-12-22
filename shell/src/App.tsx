@@ -1491,6 +1491,7 @@ export default function App() {
             [
               ['⌘K / Ctrl+K / /', 'Open search and commands'],
               ['⌘P / Ctrl+P (in palette)', 'Pin the highlighted result'],
+              ['⌘↵ / Ctrl+↵ (in palette)', 'Stage the highlighted result for batch send'],
               ['Tab / → (in palette)', 'Send the highlighted result to a tool'],
               ['⌘0 / Ctrl+0', 'Go back to Today'],
               ['⌘1 – ⌘9', 'Jump to tool 1–9'],

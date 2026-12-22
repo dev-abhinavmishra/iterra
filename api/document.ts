@@ -27,7 +27,7 @@ export default async function handler(req: any, res: any) {
 
     /* Validate before reserving quota — a malformed request should never
        consume then refund a use. */
-    const { base64Data, mimeType, fileName } = readJsonBody(req);
+    const { base64Data, mimeType, fileName, byok } = readJsonBody(req);
     if (typeof base64Data !== 'string' || !base64Data || typeof mimeType !== 'string' || !mimeType) {
         return res.status(400).json({ error: 'base64Data and mimeType are required.' });
     }
@@ -95,7 +95,7 @@ export default async function handler(req: any, res: any) {
                     { type: 'image_url', image_url: { url: `data:${mime};base64,${clean64}` } },
                 ],
             }],
-            { vision: true, maxTokens: 4000, temperature: 0.4 }
+            { vision: true, maxTokens: 4000, temperature: 0.4, byok: byok ?? undefined }
         );
 
         res.setHeader('x-ai-provider', provider);

@@ -1,9 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import { useStore } from '../store';
 import { generatePDF } from '../lib/pdfGenerator';
 import { Icon, BubbleMark } from '../components/ui';
 import { DueCardsChip, DossierChip } from '../components/terrain';
 import { studentScans } from '../lib/student';
+import { AtlasMasthead } from '../../../mosaic/AtlasMasthead';
 
 const steps = [
   { icon: 'quiz', title: 'Choose a practice sheet', body: 'Pick an assessment already on the desk, or build a fresh bubble sheet for tonight\u2019s review.' },
@@ -11,7 +13,7 @@ const steps = [
   { icon: 'fact_check', title: 'Review the misses', body: 'See the questions you missed and turn weak spots into flashcards or a study block.' },
 ];
 
-export function Dashboard() {
+export function Dashboard({ onMenuClick }: { onMenuClick?: () => void }) {
   const tests = useStore(state => state.tests);
   const scans = useStore(state => state.scans);
   const studentProfile = useStore(state => state.studentProfile);
@@ -39,45 +41,51 @@ export function Dashboard() {
     .slice(-6);
 
   const mostRecent = tests[0];
+  const hasWork = tests.length > 0 || ownScans.length > 0;
+
+  /* The register stats ride inside the painted desk banner — one band, no
+     separate app header underneath it. */
+  const registerStats = hasWork && (
+    <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+      <span className="text-[11px] tracking-wide text-[#cfdccf]">
+        {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
+      </span>
+      <span className="flex items-baseline gap-1.5">
+        <span className="font-mono text-sm font-semibold text-[#f6efda]">{tests.length}</span>
+        <span className="text-[10px] uppercase tracking-[0.14em] text-[#d9c690]">assessment{tests.length === 1 ? '' : 's'}</span>
+      </span>
+      <span className="flex items-baseline gap-1.5">
+        <span className="font-mono text-sm font-semibold text-[#f6efda]">{ownScans.length}</span>
+        <span className="text-[10px] uppercase tracking-[0.14em] text-[#d9c690]">attempt{ownScans.length === 1 ? '' : 's'}</span>
+      </span>
+      {pendingReview.length > 0 && (
+        <Link to="/results" className="flex items-baseline gap-1.5 group">
+          <span className="font-mono text-sm font-semibold text-[#f0a58f] group-hover:underline">{pendingReview.length}</span>
+          <span className="text-[10px] uppercase tracking-[0.14em] text-[#f0a58f]">to review</span>
+        </Link>
+      )}
+    </div>
+  );
 
   return (
+    <>
+      <div className="flex items-center gap-1 px-3 md:px-6 lg:px-10 max-w-7xl mx-auto w-full">
+        <AtlasMasthead
+          compact
+          object="grid"
+          place="gradestack"
+          title="Practice Desk"
+          sub="Take assessments, scan answer sheets, and review your misses."
+          actions={registerStats || undefined}
+          className="grade-banner min-w-0"
+        />
+        <button type="button" aria-label="Assessment menu" onClick={onMenuClick}
+          className="md:hidden shrink-0 p-3 text-ink"><Menu size={20} /></button>
+      </div>
     <div className="p-6 lg:p-10 !pt-3 max-w-6xl mx-auto w-full flex-1">
-      {/* Register header */}
-      {(tests.length > 0 || ownScans.length > 0) && <div className="mb-5 border-b border-hairline pb-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm text-pencil mb-1">
-              {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}
-            </p>
-
-          </div>
-          <div className="flex flex-wrap items-center gap-3 text-sm">
-            <div className="flex flex-col items-end">
-              <span className="font-mono text-2xl font-semibold text-ink leading-none">{tests.length}</span>
-              <span className="ledger-label mt-1">assessment{tests.length === 1 ? '' : 's'}</span>
-            </div>
-            <div className="w-px h-8 bg-hairline" />
-            <div className="flex flex-col items-end">
-              <span className="font-mono text-2xl font-semibold text-ink leading-none">{ownScans.length}</span>
-              <span className="ledger-label mt-1">attempt{ownScans.length === 1 ? '' : 's'}</span>
-            </div>
-            {pendingReview.length > 0 && (
-              <>
-                <div className="w-px h-8 bg-hairline" />
-                <Link to="/results" className="flex flex-col items-end group">
-                  <span className="font-mono text-2xl font-semibold text-red leading-none group-hover:underline">{pendingReview.length}</span>
-                  <span className="ledger-label mt-1 text-red">to review</span>
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </div>}
-
       {tests.length === 0 ? (
         /* First-run — the workflow, honestly described */
         <div className="doc overflow-hidden">
-          <img src="/atlas/valley-0.png" alt="" className="w-full h-28 object-cover" />
           <div className="p-5 sm:p-8 border-b border-hairline">
             <BubbleMark size={9} className="text-mark mb-6" />
             <h3 className="text-headline-md max-w-md">Build your first practice sheet</h3>
@@ -293,5 +301,6 @@ export function Dashboard() {
         </div>
       )}
     </div>
+    </>
   );
 }

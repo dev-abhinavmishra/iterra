@@ -59,7 +59,7 @@ const SettingsBody: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 className={clsx(
                   'flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded border transition-colors',
                   prefs.editorTextSize === size.id
-                    ? 'border-ink bg-paper-dim text-ink'
+                    ? 'border-[var(--color-pencil)] bg-[var(--color-pencil-wash)] text-ink'
                     : 'border-line text-ink-faint hover:border-line-strong hover:text-ink'
                 )}
               >
@@ -160,7 +160,7 @@ const Toggle: React.FC<{ label: string; hint: string; checked: boolean; onChange
     </span>
     <span className={clsx(
       'w-8 h-[18px] rounded-full flex items-center px-0.5 transition-colors flex-shrink-0',
-      checked ? 'bg-ink justify-end' : 'bg-line-strong justify-start'
+      checked ? 'bg-[var(--color-pencil)] justify-end' : 'bg-line-strong justify-start'
     )}>
       <span className={clsx('w-3.5 h-3.5 rounded-full bg-paper shadow-sm flex items-center justify-center')}>
         {checked && <Check className="w-2.5 h-2.5 text-ink" strokeWidth={3} />}

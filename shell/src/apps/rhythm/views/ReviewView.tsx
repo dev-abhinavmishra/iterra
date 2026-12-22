@@ -10,8 +10,9 @@ import { addDaysISO, diffDaysISO, fmtDay, fmtMinutes, fmtWeekRange, todayISO, we
 import { Pad } from '../components/Pad';
 import { Lamp } from '../components/Lamp';
 import { Field } from '../components/Field';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
 import { cx } from '../lib/utils';
+import { aiChat } from '../../../ai';
 
 const PROMPTS = [
   'What made the missed days hard — and what would have made them easier?',
@@ -43,6 +44,40 @@ export function ReviewView({ openRoutine }: { openRoutine: (id: string) => void 
   const [reflection, setReflection] = useState('');
   const [adjustment, setAdjustment] = useState('');
   const [filed, setFiled] = useState(false);
+  const [aiDraft, setAiDraft] = useState<{ pending: boolean; error?: string } | null>(null);
+
+  /* Optional AI draft — the scorecard goes to Iterra AI as context and a
+     suggested reflection + one adjustment come back for the student to
+     edit. Filing still requires their own words; nothing is sent anywhere
+     else and the review works fine without it. */
+  const draftWithAi = async () => {
+    if (aiDraft?.pending) return;
+    setAiDraft({ pending: true });
+    const lines = card.weeks.map((w) => {
+      const r = s.routines[w.routineId];
+      if (!r) return null;
+      const unit = r.measure === 'duration' ? 'min' : r.unit || r.measure;
+      return `- ${r.name}: ${w.exempt ? 'exempt' : `${w.actual}/${w.effectiveTarget} ${r.measure === 'check' ? 'days' : unit}`} · ${w.sessions} sessions`;
+    }).filter(Boolean).join('\n');
+    const context = [
+      `Week of ${fmtWeekRange(weekStart)} — attendance register scorecard.`,
+      card.hitRate === null ? 'No routines were scored this week.' : `${card.hits} of ${card.scored} routines met target · ${card.totalSessions} sessions · ${fmtMinutes(card.totalMinutes)} logged.`,
+      lines || '(no routine rows)',
+    ].join('\n');
+    const res = await aiChat(
+      'Draft a weekly review for this attendance register. Reply in exactly two parts: a line starting "Reflection:" followed by 2-3 honest sentences about the week, then a line starting "Adjustment:" followed by one small concrete change for next week. Plain prose only.',
+      { context },
+    );
+    if (res.error) {
+      setAiDraft({ pending: false, error: res.error });
+      return;
+    }
+    const refl = res.content.match(/Reflection:\s*([\s\S]*?)(?=\n\s*Adjustment:|$)/i);
+    const adj = res.content.match(/Adjustment:\s*([\s\S]*)$/i);
+    setReflection((refl?.[1] ?? res.content).trim());
+    setAdjustment(adj?.[1]?.trim() ?? '');
+    setAiDraft(null);
+  };
 
   /* The composer belongs to one measure — turning the page must reset it,
      or the "Cut." receipt for week A would dead-end the form for week B. */
@@ -175,6 +210,18 @@ export function ReviewView({ openRoutine }: { openRoutine: (id: string) => void 
                   placeholder="two or three lines, no essays"
                 />
               </Field>
+              <div className="-mt-2 flex items-center gap-3">
+                <button type="button" className="btn btn--quiet !px-2 !py-1 text-[11px]" onClick={() => void draftWithAi()} disabled={aiDraft?.pending}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Sparkles size={11} />
+                    {aiDraft?.pending ? 'drafting…' : 'draft with AI'}
+                  </span>
+                </button>
+                {aiDraft?.error && <span className="text-[11px] text-[var(--color-bad)]">{aiDraft.error}</span>}
+                {(reflection || adjustment) && aiDraft === null && (
+                  <span className="text-[10.5px] italic text-ink-faint">edit freely — the review is yours</span>
+                )}
+              </div>
               <Field label="One adjustment for next week (optional)" hint="a single change, not a resolution">
                 <input
                   className="f-input"

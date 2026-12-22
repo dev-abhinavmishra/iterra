@@ -342,6 +342,7 @@
 .atlas-masthead[data-app] .atlas-mh-sub { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
 .atlas-masthead[data-app] .atlas-mh-terrain {
   width:min(62%,575px);
+  height:100%;
   object-position:center 41%;
   opacity:.84;
   mask-image:linear-gradient(90deg,transparent,#000b 45%,#000);
@@ -358,3 +359,9 @@
 }
 
 .atlas-masthead.grade-banner { flex:1 1 0; }
+/* Gradestack folds its register stats into the desk banner — a hairline
+   separates them from the title row inside the same painted band. */
+.atlas-masthead.grade-banner .atlas-mh-actions {
+  padding: 3px 0 8px;
+  border-top: 1px solid #ebd0992e;
+}

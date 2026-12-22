@@ -107,10 +107,10 @@ export const FLASHCARDS_MARKUP = `<div class="app">
       <!-- Standalone introduction (shown only when running outside Iterra) -->
       <div class="empty-state" id="standalone-empty-stage">
         <p class="big">A card file that fits in a link.</p>
-        <p class="sub">Type terms and answers, study them four ways, and share a snapshot of the deck as a single URL — no accounts, no server. Everything is kept in this browser.</p>
+        <p class="sub">Type terms and answers, study them six ways, and share a snapshot of the deck as a single URL — no accounts, no server. Everything is kept in this browser.</p>
         <ol class="welcome-steps">
           <li><b>01</b><span>Type or paste cards — <code>term : answer</code>, one per line. Tabs, commas and semicolons work too.</span></li>
-          <li><b>02</b><span>Study them four ways — flip through them in <b class="em">Review</b>, grade yourself in <b class="em">Learn</b>, take a <b class="em">Quiz</b>, or <b class="em">Write</b> the answers.</span></li>
+          <li><b>02</b><span>Study them six ways — flip through them in <b class="em">Review</b>, practice with adaptive <b class="em">Learn</b>, grade yourself in <b class="em">Recall</b>, take a <b class="em">Quiz</b>, <b class="em">Write</b>, or play <b class="em">Match</b>.</span></li>
           <li><b>03</b><span>Share any deck as a snapshot link, or back the whole library up as a .json from the sidebar.</span></li>
         </ol>
         <div class="empty-grid">
@@ -164,9 +164,11 @@ export const FLASHCARDS_MARKUP = `<div class="app">
 
       <nav class="mode-tabs" id="mode-tabs" aria-label="Study modes">
         <button class="mode-tab active" data-mode="review">Review</button>
-        <button class="mode-tab" data-mode="learn">Learn</button>
+        <button class="mode-tab" data-mode="adaptive">Learn</button>
+        <button class="mode-tab" data-mode="learn">Recall</button>
         <button class="mode-tab" data-mode="quiz">Quiz</button>
         <button class="mode-tab" data-mode="write">Write</button>
+        <button class="mode-tab" data-mode="match">Match</button>
         <button class="mode-tab" data-mode="cards">Cards <span class="count" id="cards-tab-count"></span></button>
         <i class="tab-ink" id="tab-ink" aria-hidden="true"></i>
       </nav>
@@ -210,7 +212,21 @@ export const FLASHCARDS_MARKUP = `<div class="app">
           <div class="stat-strip" id="review-stats"></div>
         </div>
 
-        <!-- LEARN -->
+        <!-- ADAPTIVE LEARN -->
+        <div class="card-stage" id="stage-adaptive" hidden>
+          <div class="study-intro"><div><span class="study-eyebrow">ACTIVE RECALL</span><h2>Learn at your pace.</h2><p>Answer each card twice, then revisit anything you miss. Your progress stays in this browser.</p></div><button class="btn small ghost" id="adaptive-restart">Start over</button></div>
+          <div class="progress-line"><span class="n" id="adaptive-count"></span><div class="track"><i id="adaptive-progress"></i></div><span id="adaptive-phase"></span></div>
+          <div id="adaptive-content" aria-live="polite"></div>
+        </div>
+
+        <!-- MATCH -->
+        <div class="card-stage" id="stage-match" hidden>
+          <div class="study-intro"><div><span class="study-eyebrow">QUICK PRACTICE</span><h2>Make the match.</h2><p>Choose a term and its answer. Clear the board to finish.</p></div><button class="btn small ghost" id="match-restart">New round</button></div>
+          <div class="match-meta"><span id="match-progress"></span><span id="match-time"></span></div>
+          <p id="match-message" role="status"></p><div class="match-grid" id="match-grid"></div>
+        </div>
+
+        <!-- LEARN (self-grade recall) -->
         <div class="card-stage" id="stage-learn" hidden>
           <div class="progress-line"><span class="n" id="learn-count"></span><div class="track"><i id="learn-progress"></i></div><span id="learn-round"></span></div>
           <div class="card-wrap" id="learn-wrap" role="button" tabindex="0" aria-label="Flashcard — activate to flip">

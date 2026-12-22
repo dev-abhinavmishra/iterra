@@ -17,8 +17,17 @@ export function GradesView({ onOpenCourse, onInspect }: {
   const commitments = useFolio((state) => state.commitments);
   const updateCommitment = useFolio((state) => state.updateCommitment);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
   const [clearMessage, setClearMessage] = useState('');
   const importedGradeCount = Object.values(commitments).filter((commitment) => !!commitment.hacGrade).length;
+  const anyGradeCount = Object.values(commitments).filter((commitment) => !!commitment.hacGrade || (typeof commitment.grade === 'number' && Number.isFinite(commitment.grade))).length;
+  const clearGrades = (match: (commitment: (typeof commitments)[string]) => boolean, done: (count: number) => void) => {
+    const targets = Object.values(useFolio.getState().commitments).filter(match);
+    targets.forEach((commitment) => {
+      updateCommitment(commitment.id, { grade: undefined, hacGrade: undefined });
+    });
+    done(targets.length);
+  };
   const books = useMemo(() => courses
     .filter((course) => !course.archived)
     .map((course) => buildCourseGradebook(
@@ -39,21 +48,38 @@ export function GradesView({ onOpenCourse, onInspect }: {
 
       <HacImport />
       <div className="grade-clear-tools">
-        {!confirmClear ? (
-          <button type="button" className="btn btn--ghost grade-clear-open" disabled={importedGradeCount === 0} onClick={() => { setClearMessage(''); setConfirmClear(true); }}>
+        {!confirmClear && importedGradeCount > 0 && (
+          <button type="button" className="btn btn--ghost grade-clear-open" onClick={() => { setClearMessage(''); setConfirmClear(true); }}>
             <Trash2 size={13} aria-hidden /> Clear imported grades
           </button>
-        ) : (
+        )}
+        {confirmClear && (
           <div className="grade-clear-confirm" role="group" aria-label="Clear imported grades">
             <p>Remove scores and HAC weight details from {importedGradeCount} record{importedGradeCount === 1 ? '' : 's'}? Courses, assignments, and schedules will stay.</p>
             <button type="button" className="btn btn--late" onClick={() => {
-              Object.values(useFolio.getState().commitments).filter((commitment) => commitment.hacGrade).forEach((commitment) => {
-                updateCommitment(commitment.id, { grade: undefined, hacGrade: undefined });
+              clearGrades((commitment) => !!commitment.hacGrade, (count) => {
+                setConfirmClear(false);
+                setClearMessage(`Cleared imported grades from ${count} record${count === 1 ? '' : 's'}. Assignments remain.`);
               });
-              setConfirmClear(false);
-              setClearMessage(`Cleared imported grades from ${importedGradeCount} record${importedGradeCount === 1 ? '' : 's'}. Assignments remain.`);
             }}>Clear grades</button>
             <button type="button" className="btn btn--ghost" onClick={() => setConfirmClear(false)}>Cancel</button>
+          </div>
+        )}
+        {!confirmClear && !confirmClearAll && anyGradeCount > importedGradeCount && (
+          <button type="button" className="btn btn--ghost grade-clear-open" onClick={() => { setClearMessage(''); setConfirmClearAll(true); }}>
+            <Trash2 size={13} aria-hidden /> Clear all grades
+          </button>
+        )}
+        {confirmClearAll && (
+          <div className="grade-clear-confirm" role="group" aria-label="Clear all grades">
+            <p>Remove every score — imported and manually entered — from {anyGradeCount} record{anyGradeCount === 1 ? '' : 's'}? Courses, assignments, and schedules will stay.</p>
+            <button type="button" className="btn btn--late" onClick={() => {
+              clearGrades((commitment) => !!commitment.hacGrade || (typeof commitment.grade === 'number' && Number.isFinite(commitment.grade)), (count) => {
+                setConfirmClearAll(false);
+                setClearMessage(`Cleared all grades from ${count} record${count === 1 ? '' : 's'}. Assignments remain.`);
+              });
+            }}>Clear all grades</button>
+            <button type="button" className="btn btn--ghost" onClick={() => setConfirmClearAll(false)}>Cancel</button>
           </div>
         )}
         {clearMessage && <p className="grade-clear-message" role="status">{clearMessage}</p>}

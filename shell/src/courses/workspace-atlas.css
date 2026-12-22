@@ -1,9 +1,9 @@
-.study-masthead { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:18px; position:relative; isolation:isolate; overflow:hidden; padding:clamp(24px,4vw,45px); color:#eff4e6; background:linear-gradient(110deg,#193b2b,#30563c); border-radius:9px; }
+.study-masthead { display:flex; align-items:end; justify-content:space-between; flex-wrap:wrap; gap:18px; position:relative; isolation:isolate; overflow:hidden; padding:clamp(24px,4vw,45px); color:#eff4e6; background:linear-gradient(110deg,var(--atlas-sky-mid,#193b2b),var(--atlas-sky-light,#30563c)); border-radius:9px; }
 .study-masthead::before { content:""; z-index:-1; position:absolute; inset:0; pointer-events:none; background:center/cover url('/atlas/contours.webp'); opacity:.43; mask-image:linear-gradient(120deg,transparent,#000); }
 .study-masthead h1 { font:450 clamp(38px,4vw,58px)/1.04 Newsreader,Georgia,serif; letter-spacing:-.045em; }
 .study-masthead p { margin-top:9px; max-width:48ch; font-size:14px; line-height:1.5; color:#d7e4d5; }
-.study-masthead button { background:#e4edd7; color:#183725; border-color:#c9dbbb; min-height:36px; }
-.study-masthead button:hover { background:#f0f5e8; color:#153021; }
+.study-masthead button { background:var(--color-accent-soft,#e4edd7); color:var(--color-ink,#183725); border-color:var(--color-accent,#c9dbbb); min-height:36px; }
+.study-masthead button:hover { background:var(--color-accent-soft,#f0f5e8); color:var(--color-ink,#153021); }
 .study-filter-line,.study-results-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; color:var(--color-mute); font-size:13px; }
 .study-filter-line input { padding:9px 12px; min-width:0; border:1px solid var(--color-line-2); border-radius:5px; background:var(--color-sheet); color:var(--color-ink); }
 .study-filter-line span { margin-inline-start:auto; }

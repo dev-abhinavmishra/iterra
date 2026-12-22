@@ -22,6 +22,59 @@ export interface AiResult {
 }
 
 const UNREACHABLE = 'The AI service isn’t reachable right now — check your connection and try again.';
+
+/* ── Bring-your-own key ──────────────────────────────────────────────────
+   Iterra's shared /api/* endpoints are the default — free, no setup. A
+   student who hits provider rate limits can paste their own key in
+   Settings → Iterra AI; it rides each request as `byok` and the server
+   tries it before the shared pool. Stored only in this browser. */
+export interface ByokConfig {
+  provider: string;
+  apiKey: string;
+  model?: string;
+  baseURL?: string;
+}
+
+const BYOK_KEY = 'iterra.v1.ai.byok';
+
+export const BYOK_PROVIDERS = [
+  { id: 'gemini', label: 'Google Gemini (AI Studio)' },
+  { id: 'groq', label: 'Groq' },
+  { id: 'openrouter', label: 'OpenRouter' },
+  { id: 'nvidia', label: 'NVIDIA NIM' },
+  { id: 'gateway', label: 'Vercel AI Gateway' },
+  { id: 'custom', label: 'Custom OpenAI-compatible endpoint' },
+] as const;
+
+export function readByok(): ByokConfig | null {
+  try {
+    const raw = localStorage.getItem(BYOK_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.apiKey !== 'string' || !parsed.apiKey.trim()) return null;
+    return {
+      provider: typeof parsed.provider === 'string' ? parsed.provider : 'gemini',
+      apiKey: parsed.apiKey.trim(),
+      model: typeof parsed.model === 'string' && parsed.model.trim() ? parsed.model.trim() : undefined,
+      baseURL: typeof parsed.baseURL === 'string' && parsed.baseURL.trim() ? parsed.baseURL.trim() : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function writeByok(cfg: ByokConfig | null): void {
+  try {
+    if (!cfg || !cfg.apiKey.trim()) localStorage.removeItem(BYOK_KEY);
+    else localStorage.setItem(BYOK_KEY, JSON.stringify({
+      provider: cfg.provider,
+      apiKey: cfg.apiKey.trim(),
+      model: cfg.model?.trim() || undefined,
+      baseURL: cfg.baseURL?.trim() || undefined,
+    }));
+  } catch { /* storage unavailable — AI still works on the shared pool */ }
+}
+
 const responseJson = async (res: Response): Promise<Record<string, unknown>> => {
   const data: unknown = await res.json().catch(() => ({}));
   return data && typeof data === 'object' ? data as Record<string, unknown> : {};
@@ -45,7 +98,7 @@ export const runAiAction = async (action: AiAction, text: string, context?: stri
   const trimmed = (text || '').trim();
   if (!trimmed) return { content: '', error: 'Nothing to work on — add some text first.' };
   try {
-    const res = await post('/api/action', { action, text: trimmed.slice(0, 50000), context });
+    const res = await post('/api/action', { action, text: trimmed.slice(0, 50000), context, byok: readByok() ?? undefined });
     const data = await responseJson(res);
     if (!res.ok) return { content: '', error: typeof data.error === 'string' ? data.error : `AI request failed (${res.status})` };
     if (typeof data.content !== 'string' || !data.content.trim()) return { content: '', error: 'The AI service returned an empty answer. Try again.' };
@@ -73,6 +126,7 @@ export const aiChat = async (
       userMessage: msg.slice(0, 20000),
       context: (opts.context || '').slice(0, 50000),
       history: (opts.history || []).slice(-40).map(h => ({ role: h.role, text: h.text.slice(0, 20000) })),
+      byok: readByok() ?? undefined,
     });
     const data = await responseJson(res);
     if (!res.ok) return { content: '', error: typeof data.error === 'string' ? data.error : `AI request failed (${res.status})` };

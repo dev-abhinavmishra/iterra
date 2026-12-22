@@ -69,6 +69,9 @@ function terrainDigest(
   return lines.join('\n');
 }
 
+const ASK_HISTORY_KEY = 'iterra.v1.ask.messages';
+const ASK_HISTORY_MAX = 40;
+
 export function AskIterra({
   entities,
   indexes,
@@ -79,11 +82,39 @@ export function AskIterra({
   shared: Record<string, SharedField>;
 }) {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<AskMessage[]>([]);
+  /* the conversation survives a reload within the tab — a student who
+     asks, clicks a citation, and comes back shouldn't re-explain context.
+     sessionStorage (not localStorage): chat is per-tab scratch space. */
+  const [messages, setMessages] = useState<AskMessage[]>(() => {
+    try {
+      const raw = sessionStorage.getItem(ASK_HISTORY_KEY);
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((m): m is AskMessage =>
+          !!m && typeof m === 'object' &&
+          (m.role === 'user' || m.role === 'assistant') &&
+          typeof m.text === 'string' && m.text.trim().length > 0)
+        .slice(-ASK_HISTORY_MAX);
+    } catch {
+      return [];
+    }
+  });
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    try {
+      const clean = messages
+        .filter((m) => !m.pending && m.text.trim())
+        .slice(-ASK_HISTORY_MAX)
+        .map((m) => ({ role: m.role, text: m.text.slice(0, 20000), provider: m.provider }));
+      if (clean.length) sessionStorage.setItem(ASK_HISTORY_KEY, JSON.stringify(clean));
+      else sessionStorage.removeItem(ASK_HISTORY_KEY);
+    } catch { /* storage unavailable or full — chat still works in-memory */ }
+  }, [messages]);
 
   const context = useMemo(
     () => terrainDigest(entities, indexes, shared),
@@ -91,9 +122,23 @@ export function AskIterra({
   );
 
   /* the palette's "Ask the terrain" command pings this card open wherever
-     the workspace is mounted */
+     the workspace is mounted. The command also navigates to Today first,
+     so the ping can land before this card exists — the sessionStorage flag
+     covers that ordering; whichever arrives first opens the card once. */
   useEffect(() => {
-    const on = () => setOpen(true);
+    const consumeFlag = () => {
+      try {
+        if (sessionStorage.getItem('iterra:ask-open') === '1') {
+          sessionStorage.removeItem('iterra:ask-open');
+          setOpen(true);
+        }
+      } catch { /* storage unavailable */ }
+    };
+    consumeFlag();
+    const on = () => {
+      try { sessionStorage.removeItem('iterra:ask-open'); } catch { /* ignore */ }
+      setOpen(true);
+    };
     window.addEventListener('iterra:ask-open', on);
     return () => window.removeEventListener('iterra:ask-open', on);
   }, []);
@@ -155,6 +200,17 @@ export function AskIterra({
 
       {open && (
         <div className="border-t border-[var(--color-line)] px-4 py-3">
+          {messages.length > 0 && (
+            <div className="mb-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setMessages([])}
+                className="text-[11px] text-[var(--color-faint)] hover:text-[var(--color-ink)] cursor-pointer"
+              >
+                Clear chat
+              </button>
+            </div>
+          )}
           {messages.length === 0 && (
             <div className="mb-3 flex flex-wrap gap-1.5">
               {SUGGESTIONS.map(s => (

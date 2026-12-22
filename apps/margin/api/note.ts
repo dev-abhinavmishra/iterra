@@ -16,7 +16,7 @@ export default async function handler(req: any, res: any) {
     }
 
     try {
-        const { action, transcript } = readJsonBody(req);
+        const { action, transcript, byok } = readJsonBody(req);
 
         if (action === 'title' || action === 'note') {
             // Both actions need real text — validate before reserving quota so
@@ -44,7 +44,7 @@ export default async function handler(req: any, res: any) {
                     /* thinking-tier models burn tokens on <thought> blocks
                        before the title — 30 truncated them mid-reasoning
                        and shipped the scratchpad as the note title */
-                    { maxTokens: 400, temperature: 0.5 }
+                    { maxTokens: 400, temperature: 0.5, byok: byok ?? undefined }
                 );
                 return res.status(200).json({ content: content.trim().replace(/^["']|["']$/g, '') || 'New Session' });
             } catch {
@@ -101,7 +101,7 @@ export default async function handler(req: any, res: any) {
             try {
                 const { content, provider } = await chatCompletion(
                     [{ role: 'user', content: prompt }],
-                    { maxTokens: 4000, temperature: 0.5 }
+                    { maxTokens: 4000, temperature: 0.5, byok: byok ?? undefined }
                 );
                 res.setHeader('x-ai-provider', provider);
                 return res.status(200).json({ content: content || 'Could not generate notes.', provider });

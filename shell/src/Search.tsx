@@ -115,6 +115,9 @@ export function Search({
         sub: 'Command · Assistant',
         url: '#/today',
         run: () => {
+          /* flag survives the navigation — AskIterra may mount after this
+             event already fired */
+          try { sessionStorage.setItem('iterra:ask-open', '1'); } catch { /* ignore */ }
           window.dispatchEvent(new CustomEvent('iterra:ask-open'));
           onGo('#/today');
         },
@@ -392,6 +395,16 @@ export function Search({
 
   useEffect(() => setSel(0), [hits.length]);
 
+  /* arrow/hover moves sel without moving the list — keep the active row
+     visible. 'nearest' is a no-op when it's already on screen, so mouse
+     hover doesn't yank the scroll position. */
+  useEffect(() => {
+    if (!open) return;
+    const el = document.getElementById(`sr-${hitId(hits[sel])}`);
+    el?.scrollIntoView?.({ block: 'nearest' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sel, open, hits.length]);
+
   const sendHit = useMemo(() => {
     if (!sendForKey) return null;
     return hits.find((h) => hitId(h) === sendForKey) || null;
@@ -480,6 +493,15 @@ export function Search({
       <div
         className="border border-[var(--color-line-2)] bg-[var(--color-sheet)] shadow-xl anim-rise w-full max-w-2xl overflow-hidden rounded-[20px]"
         onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          /* Escape lives on the panel, not the input — focus can sit on a
+             result row or send-submenu button after Tab/arrow navigation,
+             and Escape must still dismiss (submenu first, palette second) */
+          if (e.key !== 'Escape') return;
+          e.stopPropagation();
+          if (sendForKey) setSendForKey(null);
+          else onClose();
+        }}
       >
         <div className="flex items-center gap-2.5 border-b border-[var(--color-line)] px-4 py-3">
           <SearchIcon className="h-4 w-4 text-[var(--color-accent)] shrink-0" />
@@ -492,10 +514,6 @@ export function Search({
             aria-activedescendant={hits[sel] ? `sr-${hitId(hits[sel])}` : undefined}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Escape') {
-                if (sendForKey) setSendForKey(null);
-                else onClose();
-              }
               if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 /* submenu open: ↓ hands focus to its first action — the
@@ -513,6 +531,19 @@ export function Search({
               if (e.key === 'ArrowUp') {
                 e.preventDefault();
                 setSel((s) => Math.max(s - 1, 0));
+              }
+              /* ⌘/Ctrl+Enter stages the highlighted entity for a batch
+                 send — the keyboard path to what Shift+click does with
+                 the mouse, so batch send isn't pointer-only */
+              if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && hits[sel]?.entity) {
+                e.preventDefault();
+                const h = hits[sel]!;
+                setStaged((cur) =>
+                  cur.some((x) => hitId(x) === hitId(h))
+                    ? cur.filter((x) => hitId(x) !== hitId(h))
+                    : [...cur, h],
+                );
+                return;
               }
               if (e.key === 'Enter' && hits[sel]) {
                 activateHit(hits[sel]);
@@ -549,6 +580,8 @@ export function Search({
           <span>↵ open</span>
           <span>·</span>
           <span>⌘P pin to shelf</span>
+          <span>·</span>
+          <span>⌘↵ stage for batch send</span>
           <span>·</span>
           <span>→ inspect &amp; send</span>
           <span>·</span>
@@ -663,6 +696,11 @@ export function Search({
                         {pinned.has(h.url) && (
                           <span className="shrink-0 text-[11px] text-[var(--color-accent)]" title="Pinned on the shelf">
                             ◈
+                          </span>
+                        )}
+                        {staged.some((x) => hitId(x) === hitId(h)) && (
+                          <span className="shrink-0 text-[11px] font-semibold text-[var(--color-accent)]" title="Staged for batch send">
+                            ✓
                           </span>
                         )}
                         {h.entity && (

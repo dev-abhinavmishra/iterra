@@ -34,6 +34,7 @@ export function RoutineView({ routineId }: { routineId: string }) {
   const [editOpen, setEditOpen] = useState(false);
   const [pauseOpen, setPauseOpen] = useState(false);
   const [pauseReason, setPauseReason] = useState('');
+  const [archiveOpen, setArchiveOpen] = useState(false);
 
   const band = useMemo(
     () => (r ? bandFor(r, s.entries, s.exceptions, s.experiments, today, s.settings.weekStartsOn) : null),
@@ -113,15 +114,13 @@ export function RoutineView({ routineId }: { routineId: string }) {
             </button>
           ) : null}
           {r.status !== 'archived' && (
-            <button
-              className="btn btn--danger"
-              onClick={() => {
-                if (window.confirm(`Archive "${r.name}"? Its history stays on the record, but it leaves Today.`)) {
-                  s.archiveRoutine(r.id);
-                }
-              }}
-            >
+            <button className="btn btn--danger" onClick={() => setArchiveOpen(true)}>
               Archive
+            </button>
+          )}
+          {r.status === 'archived' && (
+            <button className="btn btn--primary" onClick={() => s.updateRoutine(r.id, { status: 'active' })}>
+              Unarchive
             </button>
           )}
         </div>
@@ -350,6 +349,31 @@ export function RoutineView({ routineId }: { routineId: string }) {
               </button>
             </div>
           </form>
+        </Sheet>
+      )}
+
+      {archiveOpen && (
+        <Sheet title={`Archive "${r.name}"?`} onClose={() => setArchiveOpen(false)}>
+          <div className="space-y-4">
+            <p className="text-[12px] leading-snug text-ink-soft">
+              Its history stays on the record, but it leaves Today. You can unarchive it later from the routines list.
+            </p>
+            <div className="flex justify-end gap-2">
+              <button type="button" className="btn btn--quiet" onClick={() => setArchiveOpen(false)}>
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn--danger"
+                onClick={() => {
+                  s.archiveRoutine(r.id);
+                  setArchiveOpen(false);
+                }}
+              >
+                Archive routine
+              </button>
+            </div>
+          </div>
         </Sheet>
       )}
     </div>

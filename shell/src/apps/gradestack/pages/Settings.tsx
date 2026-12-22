@@ -247,11 +247,12 @@ export function Settings({ embedded = false }: { embedded?: boolean }) {
         <div className="flex flex-wrap gap-3">
           <Button
             variant="outline" icon="download"
+            className="h-10 px-5"
             onClick={() => { downloadFile(`gradestack-backup-${new Date().toISOString().slice(0, 10)}.json`, exportData(), 'application/json'); feed('backup exported', '/apps/gradestack/'); }}
           >
             Export backup (JSON)
           </Button>
-          <Button variant="outline" icon="upload" onClick={() => fileRef.current?.click()}>
+          <Button variant="outline" icon="upload" className="h-10 px-5" onClick={() => fileRef.current?.click()}>
             Restore backup
           </Button>
           <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(e) => void handleImport(e)} />
@@ -305,7 +306,7 @@ export function Settings({ embedded = false }: { embedded?: boolean }) {
             <Button variant="ghost" onClick={() => setConfirmReset(false)} className="h-10">Cancel</Button>
           </div>
         ) : (
-          <Button variant="outline" className="h-10 border-red/40 text-red hover:bg-red-mist" onClick={() => setConfirmReset(true)}>
+          <Button variant="outline" className="h-10 px-5 border-red/40 text-red hover:bg-red-mist" onClick={() => setConfirmReset(true)}>
             Clear all data…
           </Button>
         )}
