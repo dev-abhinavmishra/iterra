@@ -150,3 +150,47 @@ describe('store-shape crash guard', () => {
     expect(w.document.body.textContent).toContain('NoTitle');
   });
 });
+
+describe('adaptive learning and match', () => {
+  const cards = [
+    { id: 'a', q: 'Alpha', a: 'First', status: 'new' },
+    { id: 'b', q: 'Beta', a: 'Second', status: 'new' },
+  ];
+  function study() {
+    return boot('/?deck=d', { [STORE]: JSON.stringify({ d: deck('Practice', cards) }) });
+  }
+  it('requeues a missed card and requires recognition and written recall', () => {
+    const w = study(), doc = w.document;
+    doc.querySelector('[data-mode="adaptive"]').click();
+    let question = doc.querySelector('.study-question').textContent;
+    const answer = question === 'Alpha' ? 'First' : 'Second';
+    [...doc.querySelectorAll('[data-choice]')].find(b => !b.textContent.includes(answer)).click();
+    expect(doc.querySelector('.adaptive-feedback').textContent).toContain('Not quite');
+    doc.querySelector('#adaptive-next').click();
+    expect(doc.querySelector('#adaptive-count').textContent).toContain('0 / 2');
+    for (let i = 0; i < 10 && doc.querySelector('#adaptive-again') === null; i++) {
+      question = doc.querySelector('.study-question').textContent;
+      const correct = question === 'Alpha' ? 'First' : 'Second';
+      const options = [...doc.querySelectorAll('[data-choice]')];
+      if (options.length) options.find(b => b.textContent.includes(correct)).click();
+      else { doc.querySelector('#adaptive-input').value = correct; doc.querySelector('#adaptive-form').dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); }
+      doc.querySelector('#adaptive-next').click();
+    }
+    expect(doc.querySelector('#adaptive-again')).not.toBeNull();
+    expect(JSON.parse(w.localStorage.getItem(STORE)).d.cards.every(c => c.status === 'mastered')).toBe(true);
+  });
+  it('matches pairs and excludes ambiguous duplicate terms', () => {
+    const w = study(), doc = w.document;
+    doc.querySelector('[data-mode="match"]').click();
+    const tile = text => [...doc.querySelectorAll('[data-tile]')].find(b => b.textContent === text);
+    tile('Alpha').click(); tile('Second').click();
+    expect(doc.querySelector('#match-message').textContent).toContain('Not a match');
+    tile('Alpha').click(); tile('First').click();
+    tile('Beta').click(); tile('Second').click();
+    expect(doc.querySelector('#match-message').textContent).toContain('Board cleared');
+    const duplicated = [...cards, { id: 'c', q: 'Alpha', a: 'Third' }];
+    const w2 = boot('/?deck=d', { [STORE]: JSON.stringify({ d: deck('Duplicates', duplicated) }) });
+    w2.document.querySelector('[data-mode="match"]').click();
+    expect(w2.document.querySelectorAll('[data-tile]').length).toBe(2);
+  });
+});
