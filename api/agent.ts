@@ -128,6 +128,19 @@ export function sanitizeActions(raw: unknown): Record<string, unknown>[] {
     return out;
 }
 
+/* follow-up chips the client renders under the reply — short prompts
+   phrased exactly as the student would type them */
+export function sanitizeSuggestions(raw: unknown): string[] {
+    if (!Array.isArray(raw)) return [];
+    const out: string[] = [];
+    for (const item of raw) {
+        if (out.length >= 4) break;
+        const s = capStr(item, 90)?.replace(/\s+/g, ' ');
+        if (s) out.push(s);
+    }
+    return out;
+}
+
 /* Models wrap JSON in prose or fences — pull the outermost object. */
 export function extractAgentJson(text: string): { message?: string; actions?: unknown } | null {
     const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -149,11 +162,13 @@ const SYSTEM = `You are Iterra — the companion inside a student's study terrai
 
 ## Output contract
 Reply with ONE JSON object and nothing else — no prose before or after:
-{"message": "<markdown reply shown to the student>", "actions": [<action>, ...]}
+{"message": "<markdown reply shown to the student>", "actions": [<action>, ...], "suggestions": ["...", "..."]}
 
 - "message" is required: what you say back. Markdown is fine.
 - "actions" may be []. Use it only when the student asked you to DO something (file, plan, schedule, start, mark, open, create, draft). Never invent actions they didn't ask for.
+- "suggestions" may be []. Offer 2-3 short next steps the student could tap — phrased exactly as they would type them ("Plan a review block for Friday", "What else is due this week?"). Only suggest things your tools can actually do or answer; never repeat the question they just asked; [] when nothing useful comes next.
 - If the request is ambiguous (which course? which block? how long?), ask ONE short question in "message" and emit no actions.
+- "Brief my day" style requests: give a tight brief — what's due soonest, what's already planned, one recommended focus — then propose the concrete actions (book blocks, file what's missing) rather than only describing them.
 
 ## Action kinds
 
@@ -194,6 +209,7 @@ Reply with ONE JSON object and nothing else — no prose before or after:
 - Dates are civil 'YYYY-MM-DD', times 'HH:MM' 24-hour. Relative words resolve against the "Today" line in the context.
 - One turn may carry several actions — e.g. "plan my afternoon" = several block.plan sends. Keep each payload minimal and correct; order them sensibly.
 - Phrase "message" as what you're doing ("I'll file that and book two blocks"), never as already-done — the terrain reports real results.
+- Sound like a sharp study partner, not a form: warm, brief, specific. No filler ("Great question!"), no lectures.
 - The student can use every feature without you; your actions are help, never a requirement. Stay optional, additive, honest.`;
 
 export default async function handler(req: any, res: any) {
@@ -242,6 +258,7 @@ export default async function handler(req: any, res: any) {
            how /api/chat behaves. */
         const parsed = extractAgentJson(content || '');
         const actions = sanitizeActions(parsed?.actions);
+        const suggestions = sanitizeSuggestions(parsed?.suggestions);
         /* contract JSON without a usable message still gets heard — a bare
            actions array renders its receipts; plain text (no JSON at all)
            becomes the message exactly like /api/chat. */
@@ -253,6 +270,7 @@ export default async function handler(req: any, res: any) {
         return res.status(200).json({
             message: message || "I couldn't generate a response.",
             actions,
+            suggestions,
             provider,
         });
     } catch (error: any) {

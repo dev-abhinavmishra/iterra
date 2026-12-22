@@ -36,6 +36,8 @@ export type AgentAction = AgentSendAction | AgentOpenAction;
 export interface AgentChatResult {
   message: string;
   actions: AgentAction[];
+  /** tappable next-step prompts the model offered — rendered as chips */
+  suggestions?: string[];
   provider?: string;
   error?: string;
 }
@@ -143,6 +145,19 @@ export function sanitizeAgentActions(raw: unknown): AgentAction[] {
       if (label) a.label = label;
       out.push(a);
     }
+  }
+  return out;
+}
+
+/* follow-up chips — same caps as the server; a suggestion is just a
+   prefilled prompt, so the worst a bad one does is waste a send */
+export function sanitizeSuggestions(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  for (const item of raw) {
+    if (out.length >= 4) break;
+    const s = capStr(item, 90)?.replace(/\s+/g, ' ');
+    if (s) out.push(s);
   }
   return out;
 }
@@ -289,6 +304,7 @@ export const agentChat = async (
     return {
       message,
       actions: sanitizeAgentActions(data.actions),
+      suggestions: sanitizeSuggestions(data.suggestions),
       provider: typeof data.provider === 'string' ? data.provider : undefined,
     };
   } catch {

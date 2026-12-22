@@ -5,8 +5,14 @@
 proposes actions. The model replies with one JSON object:
 
 ```json
-{ "message": "…markdown reply…", "actions": [ { "kind": "send" | "open", … } ] }
+{ "message": "…markdown reply…", "actions": [ { "kind": "send" | "open", … } ], "suggestions": ["…", "…"] }
 ```
+
+`suggestions` (optional, ≤4 × 90 chars) are tappable next-step prompts the
+client renders as chips under the newest reply — phrased as the student
+would type them. History sent back to the model appends each past reply's
+action receipts (`[iterra actions: …]`) so the agent remembers what it
+already did.
 
 The shell (`shell/src/agent.ts` + `Ask.tsx`) re-validates every action
 against the intake catalogue before anything runs — a hallucinated verb

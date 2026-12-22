@@ -115,11 +115,10 @@ export function Search({
         sub: 'Command · Assistant',
         url: '#/today',
         run: () => {
-          /* flag survives the navigation — AskIterra may mount after this
-             event already fired */
+          /* AskIterra is mounted at shell level now — the flag + event
+             open it in place, no navigation needed */
           try { sessionStorage.setItem('iterra:ask-open', '1'); } catch { /* ignore */ }
           window.dispatchEvent(new CustomEvent('iterra:ask-open'));
-          onGo('#/today');
         },
       },
       {

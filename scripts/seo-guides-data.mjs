@@ -3609,6 +3609,168 @@ export const GUIDES = [
       },
     ],
   },
+  {
+    slug: "iterra-pricing-plans",
+    title: "Iterra pricing: what’s <em>free</em>, and what the plans add",
+    seoTitle: "Iterra pricing — free forever, plus AI plans at $1.99 and $9.99",
+    description: "Every tool in Iterra stays free. The new plans only cover Ask iterra’s AI usage — more conversations, more actions, deeper help. Here’s exactly what each tier includes.",
+    kicker: "Iterra",
+    datePublished: "2026-12-14",
+    dateModified: "2026-12-14",
+    readMinutes: 3,
+    keywords: ["iterra pricing","iterra plus","iterra pro","is iterra free","ai study app pricing"],
+    tools: [],
+    related: ["iterra-ai-study-companion","why-iterra-stays-free","plan-a-semester","building-a-weekly-study-routine"],
+    lede: "Every tool in Iterra stays free. The new plans only cover Ask iterra’s AI usage — more conversations, more actions, deeper help. Here’s exactly what each tier includes.",
+    takeaways: ["Nothing in the terrain is paywalled — the plans only raise the AI ceiling."],
+    faq: [
+      {"q":"Is Iterra really free?","a":"Yes. All nine tools — Planning, Daily Board, Attendance, Timer, Flashcards, Notes, Study Materials, Calculations and Assessments — are free with no account required. Your data stays on your device."},
+      {"q":"What do the paid plans actually buy?","a":"Only AI usage: a higher monthly allowance for Ask iterra, priority model access, and earlier access to new agent features. No tool, no file, no feature outside the assistant is gated."},
+      {"q":"Can I use Iterra without paying for AI?","a":"Absolutely — that’s the design. Every action iterra can take rides the same intake system the rest of the app uses, so nothing depends on the assistant being switched on."},
+      {"q":"Why are there two paid tiers?","a":"$1.99 covers students who want iterra alongside them all term. $9.99 is for heavy daily use — bigger allowances and first access to whatever the agent learns to do next."},
+    ],
+    sections: [
+      {
+        h2: "The short version",
+        blocks: [
+          {"k":"p","t":"Iterra now has an assistant that can do things, not just answer questions — it files assignments, books study blocks, drafts flashcards and briefs your day. Running an AI that acts on your behalf costs real money per conversation, so there are plans. Everything else was, is, and stays free."},
+          {"k":"table","caption":"Iterra plans at a glance","head":["Plan","Price","What it covers"],"rows":[["Free","$0","The whole terrain, plus Ask iterra chat, actions and the daily brief card"],["Iterra+","$1.99/mo","Everything in Free, with a higher monthly AI allowance, priority model access and proactive nudges"],["Iterra Pro","$9.99/mo","Everything in Iterra+, with the highest allowance and first access to new agent powers"]]},
+        ],
+      },
+      {
+        h2: "What “AI usage” means here",
+        blocks: [
+          {"k":"p","t":"Every message you send to Ask iterra is one AI conversation, and every batch of actions it performs rides along inside that same conversation — filing three assignments and booking two study blocks is still one message. The plans meter that conversation volume, nothing else."},
+          {"k":"p","t":"The terrain itself never asks for a card. No subscription unlocks a tool, a view, an export or a backup. If the assistant disappeared tomorrow, Iterra would still do everything it did yesterday."},
+        ],
+      },
+      {
+        h2: "Why the free tier isn’t a trial",
+        blocks: [
+          {"k":"p","t":"A trial expires and teaches you to hoard it. The free tier is the product: the full atlas of tools, plus a real allowance of assistant use every month — enough to brief your day, file a term’s worth of deadlines and plan a week of blocks."},
+          {"k":"callout","tone":"tip","t":"Start free and see whether the assistant earns its keep. If it does, Iterra+ is about a coffee’s worth per month; if it doesn’t, you lost nothing — the tools were never behind it."},
+        ],
+      },
+      {
+        h2: "What changes at $1.99 and $9.99",
+        blocks: [
+          {"k":"deflist","items":[{"t":"Iterra+ — $1.99/month","d":"For students who want iterra alongside them all term: a higher monthly AI allowance, priority access when demand is high, and proactive nudges — iterra noticing a deadline cluster before you do."},{"t":"Iterra Pro — $9.99/month","d":"For heavy daily users: the highest allowance, first access to new agent capabilities as they ship, and a direct line to the studio’s priorities."}]},
+          {"k":"p","t":"Both paid tiers are early — checkout isn’t wired yet, and the pricing page will say so plainly when it is. The free tier works today, in full."},
+        ],
+      },
+      {
+        h2: "The part we’re not doing",
+        blocks: [
+          {"k":"p","t":"We’re not metering your notes, your streaks or your semester. The apps were built local-first on purpose — your syllabus, your decks and your gradebook live on your device, and no plan changes that. The only thing a plan buys is a bigger share of the assistant."},
+        ],
+      },
+    ],
+  },
+  {
+    slug: "iterra-ai-study-companion",
+    title: "What <em>Ask iterra</em> can actually do for your week",
+    seoTitle: "What Ask iterra can do — the AI study companion, honestly explained",
+    description: "Ask iterra isn’t a chatbot taped to the corner. It reads your courses, deadlines and routines, then files, plans and schedules on your behalf — with receipts you can check.",
+    kicker: "Iterra",
+    datePublished: "2026-12-15",
+    dateModified: "2026-12-15",
+    readMinutes: 3,
+    keywords: ["ask iterra","ai study assistant","ai that plans your study","study companion app"],
+    tools: ["syllabus","boxed","timer","flashcards","rhythm"],
+    related: ["iterra-pricing-plans","why-iterra-stays-free","time-blocking-for-students","building-a-weekly-study-routine","how-to-study-for-finals-week"],
+    lede: "Ask iterra isn’t a chatbot taped to the corner. It reads your courses, deadlines and routines, then files, plans and schedules on your behalf — with receipts you can check.",
+    takeaways: ["Every action iterra takes shows up as a receipt — you approve anything hard to undo."],
+    faq: [
+      {"q":"Does iterra make decisions for me?","a":"No. It proposes and executes only what you ask for. Anything destructive — dropping a commitment, finishing a focus session — waits for your explicit approve."},
+      {"q":"What if iterra gets something wrong?","a":"Actions go through the same intake system the rest of the app uses, so a missed course or a bad date comes back as an honest error, not a silent corruption. You can undo anything in the tools themselves."},
+      {"q":"Do I need AI for Iterra to be useful?","a":"No — every feature works without it. The assistant is a faster pair of hands, never a dependency."},
+      {"q":"Where does my data go when I chat?","a":"Your question and a compact digest of your workspace go to the AI provider for that one reply. The terrain itself stays local-first; see the privacy notes in Settings."},
+    ],
+    sections: [
+      {
+        h2: "It starts in the top bar",
+        blocks: [
+          {"k":"p","t":"Ask iterra lives in the workspace header next to Search — one click and a panel drops down, on every screen, surviving every navigation. Type naturally: “file my essay due Friday for MTH” or “what should I review first today?”"},
+          {"k":"p","t":"Under each reply, iterra shows what it did — filed, booked, drafted — as receipts with the handler’s own report. When it’s mid-action you’ll see it working: a live timer, the current step named, and the panel docks to a sidebar so you watch the terrain change."},
+        ],
+      },
+      {
+        h2: "A real week, assisted",
+        blocks: [
+          {"k":"steps","items":["Monday morning: the brief card on Today counts your deadlines and offers a one-tap day brief — what’s due, what’s planned, where the gaps are.","You tap it. iterra reads the terrain and proposes study blocks for your top priorities; each one lands on the Planning folio as a real slip you can move or drop.","Wednesday: “quiz Friday for BIO — make me a deck.” iterra files the commitment if it isn’t there and drafts five to twelve flashcards in one send.","Friday: “start a 50-minute focus block for the MTH problem set.” The timer starts, labelled and linked to the commitment it’s serving."]},
+        ],
+      },
+      {
+        h2: "What it can and can’t touch",
+        blocks: [
+          {"k":"p","t":"iterra acts through the same doors you do — the intake bus every tool already answers. It can file courses and commitments, book and defer study blocks, generate paced study plans, add board tasks, plan and check routines, draft decks and notes, log activity, steer the focus timer, and take you anywhere in the app."},
+          {"k":"p","t":"It can’t see your screen, can’t invent records, and can’t do anything you couldn’t do yourself — faster, maybe, but never more powerful. When it isn’t sure which course you mean, it asks instead of guessing."},
+        ],
+      },
+      {
+        h2: "The guardrails are the feature",
+        blocks: [
+          {"k":"p","t":"Anything irreversible — dropping a commitment, retiring work, finishing a live session — pauses on an approve card until you say run. Everything else executes immediately, because filing a draft or booking a block is cheap to undo and you asked for it."},
+          {"k":"quote","t":"The assistant should feel like a sharp study partner leaning over your shoulder — not a black box making decisions behind you."},
+        ],
+      },
+      {
+        h2: "Try it once",
+        blocks: [
+          {"k":"p","t":"Open Today and tap “Brief my day” on the iterra card — or just ask in the top bar: “what’s due this week, and can you set up blocks for it?” One conversation is enough to see whether it earns a permanent spot in your term."},
+        ],
+      },
+    ],
+  },
+  {
+    slug: "why-iterra-stays-free",
+    title: "Why the <em>whole terrain</em> stays free",
+    seoTitle: "Why Iterra's tools stay free — and what the AI plans pay for",
+    description: "Study apps love to meter everything: notes after three, exports behind a paywall, streaks that vanish. Iterra took the opposite bet — the tools are free, forever; only the AI assistant has plans.",
+    kicker: "Iterra",
+    datePublished: "2026-12-16",
+    dateModified: "2026-12-16",
+    readMinutes: 3,
+    keywords: ["free study app","local first software","why is iterra free","student software pricing"],
+    tools: [],
+    related: ["iterra-pricing-plans","iterra-ai-study-companion","local-first-software","how-to-avoid-study-burnout","plan-a-semester"],
+    lede: "Study apps love to meter everything: notes after three, exports behind a paywall, streaks that vanish. Iterra took the opposite bet — the tools are free, forever; only the AI assistant has plans.",
+    takeaways: ["Your notes, decks and gradebook were never for sale — they live on your device."],
+    faq: [
+      {"q":"How does Iterra make money then?","a":"Only through optional AI plans. The assistant costs real compute per message, so it’s the one thing with usage tiers — everything else is the product, given away."},
+      {"q":"Will free tools ever get paywalled?","a":"No. The pricing page states it plainly: plans cover AI usage only. If that ever changed, it would be a different product."},
+      {"q":"Why local-first?","a":"Because a semester’s worth of notes and deadlines shouldn’t depend on a company’s uptime or a subscription staying active. Your data on your device works even if we disappear."},
+    ],
+    sections: [
+      {
+        h2: "The meter everyone else installed",
+        blocks: [
+          {"k":"p","t":"Count the study apps you’ve tried. The notebook that locks your third lecture. The planner that exports to PDF for premium only. The flashcard app that resets your streak if you miss a Tuesday — then sells you the streak back."},
+          {"k":"p","t":"None of that is villainy; it’s arithmetic. Storage, sync and support cost money, and the easiest bill to send is the one attached to your own work. Iterra just chose a different arithmetic."},
+        ],
+      },
+      {
+        h2: "What we actually charge for",
+        blocks: [
+          {"k":"p","t":"Ask iterra sends your question and a compact digest of your workspace to an AI provider, and every reply costs compute. That’s the one genuinely metered thing in the product — so it’s the only thing with plans: $0 for a real monthly allowance, $1.99 for more, $9.99 for the heaviest use."},
+          {"k":"keypoint","label":"The rule","t":"If a feature works without the assistant, it will never require a plan. The assistant is help you can decline — the terrain is yours either way."},
+        ],
+      },
+      {
+        h2: "Local-first is the other half",
+        blocks: [
+          {"k":"p","t":"Iterra’s tools keep your data on your device by default — your syllabus, decks, notes and gradebook aren’t hostage to an account that could be suspended, a server that could go down, or a pricing page that could change. Sync and backup exist, but they extend your workspace; they don’t own it."},
+          {"k":"p","t":"It’s the same philosophy as the pricing: build the thing students need first, then ask only for what genuinely costs something to run."},
+        ],
+      },
+      {
+        h2: "What this means for you",
+        blocks: [
+          {"k":"checklist","items":["Use every tool free, forever — no account, no card, no expiry.","Try Ask iterra within the free allowance; upgrade only if it earns the spend.","Keep your data yours — export and back up from Settings whenever you like."]},
+        ],
+      },
+    ],
+  },
 ];
 
 export const GUIDE_BY_SLUG = Object.fromEntries(GUIDES.map((g) => [g.slug, g]));

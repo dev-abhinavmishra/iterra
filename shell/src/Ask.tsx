@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Sparkles, SendHorizonal, X, Check, Clock, Play, SkipForward, ChevronDown, Loader2, PanelRight, PanelRightClose } from 'lucide-react';
 import type { AiChatTurn } from './ai';
 import {
@@ -38,12 +39,23 @@ interface AskMessage extends AiChatTurn {
   pending?: boolean;
   provider?: string;
   actions?: ActionRun[];
+  /** tappable next-step prompts — only the newest reply's are shown */
+  suggestions?: string[];
 }
 
 const SUGGESTIONS = [
+  'Brief my day — what’s due and what should I focus on?',
   'What should I review first today?',
   'Plan a study block for MTH tomorrow afternoon',
   'File my essay as an assignment due Friday',
+];
+
+/* rotating status lines while the model reads the terrain — the wait
+   feels like work, not a frozen spinner */
+const THINKING = [
+  'Reading the terrain…',
+  'Weighing what it can do…',
+  'Drafting the steps…',
 ];
 
 const localISO = (d: Date) =>
@@ -146,6 +158,9 @@ function hydrateMessage(m: any, idx: number): AskMessage | null {
     text: m.text,
     provider: typeof m.provider === 'string' ? m.provider : undefined,
     actions: actions?.length ? actions : undefined,
+    suggestions: Array.isArray(m.suggestions)
+      ? m.suggestions.filter((s: unknown) => typeof s === 'string' && s.trim()).slice(0, 4)
+      : undefined,
   };
 }
 
@@ -208,7 +223,8 @@ function ActionCard({
 
   return (
     <div className={`flex items-start gap-1.5 rounded-[4px] text-[11.5px] ${tone} ${status === 'running' ? 'bg-[var(--color-accent-soft)]/70 px-1.5 py-0.5 -mx-1.5' : ''}`}>
-      <span className="mt-0.5 shrink-0">{icon}</span>
+      {/* keyed by status — each transition pops the glyph in fresh */}
+      <span key={status} className="mt-0.5 inline-flex shrink-0 anim-pop">{icon}</span>
       <span className="min-w-0">
         <span className="font-medium">{title}</span>
         {detail && <span className="text-[var(--color-mute)]"> — {detail}</span>}
@@ -266,8 +282,13 @@ export function AskIterra({
      a long batch doesn't bury the conversation */
   const [showRuns, setShowRuns] = useState(true);
   const [elapsed, setElapsed] = useState(0);
+  const [thinkIdx, setThinkIdx] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  /* the header trigger mounts into a slot in the workspace chrome —
+     found once on mount (the slot renders earlier in the same tree) */
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   const idRef = useRef(0);
   const runRef = useRef(0);
   /* fresh message ids carry a per-mount nonce — a stored 'm3' from an
@@ -284,6 +305,7 @@ export function AskIterra({
           actions: m.actions?.map(r => ({
             id: r.id, action: r.action, status: r.status, detail: r.detail, url: r.url,
           })),
+          suggestions: m.suggestions?.slice(0, 4),
         }));
       if (clean.length) sessionStorage.setItem(ASK_HISTORY_KEY, JSON.stringify(clean));
       else sessionStorage.removeItem(ASK_HISTORY_KEY);
@@ -343,6 +365,62 @@ export function AskIterra({
     () => messages.reduce((n, m) => n + (m.actions || []).filter(r => r.status === 'running' || r.status === 'awaiting').length, 0),
     [messages],
   );
+  /* actions parked on an approval — surfaced as a badge on the header
+     trigger so a closed popover still says "iterra needs you" */
+  const awaitCount = useMemo(
+    () => messages.reduce((n, m) => n + (m.actions || []).filter(r => r.status === 'awaiting').length, 0),
+    [messages],
+  );
+  const pending = messages.length > 0
+    && messages[messages.length - 1].role === 'assistant'
+    && messages[messages.length - 1].pending === true;
+
+  useEffect(() => {
+    setSlot(document.getElementById('iterra-ask-slot'));
+  }, []);
+
+  /* popover dismiss: Esc or a press outside panel + trigger closes it —
+     the docked sidebar is a workspace, not a popover, so it stays */
+  useEffect(() => {
+    if (!open || docked) return;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (!t) return;
+      if (sectionRef.current?.contains(t) || t.closest('[data-ask-iterra]')) return;
+      setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, docked]);
+
+  /* rotate the thinking line while the model reads the terrain */
+  useEffect(() => {
+    if (!pending) { setThinkIdx(0); return; }
+    const t = window.setInterval(() => setThinkIdx(i => (i + 1) % THINKING.length), 1800);
+    return () => window.clearInterval(t);
+  }, [pending]);
+
+  /* a surface (the morning card on Today, a guide deep-link…) can ask
+     iterra to open AND send a prompt — the prompt waits in sessionStorage
+     until the chat is actually open, then fires once */
+  const promptSentRef = useRef(false);
+  useEffect(() => {
+    if (!open || promptSentRef.current || busy) return;
+    try {
+      const p = sessionStorage.getItem('iterra:ask-prompt');
+      if (p) {
+        sessionStorage.removeItem('iterra:ask-prompt');
+        promptSentRef.current = true;
+        void send(p);
+      }
+    } catch { /* storage unavailable */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, busy]);
 
   /* patch one receipt wherever it lives — runs carry unique ids so a
      cleared/rebuilt message list can never write into the wrong row */
@@ -377,9 +455,17 @@ export function AskIterra({
   const send = async (text: string) => {
     const q = text.trim();
     if (!q || busy) return;
+    /* history carries what iterra DID, not just what it said — receipts
+       become a bracketed line so the model remembers its own actions
+       across turns instead of offering to file the same thing twice */
     const history: AiChatTurn[] = messages
       .filter(m => !m.pending && m.text.trim())
-      .map(m => ({ role: m.role, text: m.text }));
+      .map(m => {
+        const acts = m.actions?.length
+          ? `\n[iterra actions: ${m.actions.map(r => `${describeAction(r.action)} → ${r.status}`).join('; ')}]`
+          : '';
+        return { role: m.role, text: m.text + acts };
+      });
     const assistantId = `m${sessionRef.current}-${++idRef.current}`;
     setMessages(prev => [...prev, { id: `m${sessionRef.current}-${++idRef.current}`, role: 'user', text: q }, { id: assistantId, role: 'assistant', text: '', pending: true }]);
     setInput('');
@@ -413,6 +499,7 @@ export function AskIterra({
         text: res.message || 'Done.',
         provider: res.provider,
         actions: runs.length ? runs : undefined,
+        suggestions: res.suggestions?.length ? res.suggestions : undefined,
       };
       return next;
     });
@@ -436,13 +523,55 @@ export function AskIterra({
     }
   };
 
+  /* the header trigger — portaled into the workspace chrome's ask slot,
+     so the assistant lives in the top bar like Search and Tools */
+  const trigger = slot ? createPortal(
+    <button
+      type="button"
+      data-ask-iterra
+      onClick={() => setOpen(v => !v)}
+      aria-expanded={open}
+      aria-label="Ask iterra"
+      title="Ask iterra — chat with the terrain, or ask it to file, plan & schedule"
+      className={`inline-flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
+        open
+          ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
+          : 'border-[var(--color-line)] bg-[var(--color-paper)]/70 text-[var(--color-mute)] hover:border-[var(--color-accent)] hover:text-[var(--color-ink)]'
+      }`}
+    >
+      <span className="relative inline-flex">
+        <Sparkles className={`h-3.5 w-3.5 ${busy ? 'animate-pulse' : ''} text-[var(--color-accent)]`} aria-hidden="true" />
+        {busy && (
+          <span className="absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full border border-[var(--color-paper)] bg-[var(--color-accent)] live-dot" />
+        )}
+      </span>
+      <span className="hidden md:inline">Ask iterra</span>
+      {busy && (
+        <span className="hidden font-mono text-[10px] tabular-nums text-[var(--color-accent)] lg:inline">
+          {elapsed}s
+        </span>
+      )}
+      {!busy && awaitCount > 0 && (
+        <span
+          className="rounded-[3px] bg-[var(--color-warn-soft)] px-1 font-mono text-[10px] font-semibold text-[var(--color-warn)]"
+          title={`${awaitCount} action${awaitCount === 1 ? '' : 's'} waiting for approval`}
+        >
+          {awaitCount}
+        </span>
+      )}
+    </button>,
+    slot,
+  ) : null;
+
   return (
     <>
+      {trigger}
+
       {/* iterra's own cursor — a live marker naming the action being
-          performed right now, parked clear of the docked sidebar */}
+          performed right now, parked top-center clear of the panel */}
       {activeRun && (
         <div
-          className="pointer-events-none fixed left-1/2 top-4 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--color-line-2)] bg-[var(--color-sheet)] py-1.5 pl-2 pr-3 shadow-[0_4px_16px_rgba(0,0,0,0.18)]"
+          className="pointer-events-none fixed left-1/2 top-14 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--color-line-2)] bg-[var(--color-sheet)] py-1.5 pl-2 pr-3 shadow-[0_4px_16px_rgba(0,0,0,0.18)]"
           role="status"
           aria-label={`Iterra is ${describeAction(activeRun.action)}`}
         >
@@ -457,51 +586,52 @@ export function AskIterra({
         </div>
       )}
 
-      {/* mounted once at shell level — the card/sidebar survives route
-          changes, so queued sends can navigate without killing the chat */}
+      {/* mounted once at shell level — the panel/sidebar survives route
+          changes, so queued sends can navigate without killing the chat.
+          Undocked it hangs off the header button; docked it is a sidebar. */}
+      {open && (
       <section
+        ref={sectionRef}
+        data-ask-iterra
         aria-label="Ask iterra"
-        className={docked
-          ? 'fixed inset-y-3 right-3 z-40 flex w-[min(400px,92vw)] flex-col rounded-[8px] border border-[var(--color-line-2)] bg-[var(--color-sheet)] shadow-[0_8px_30px_rgba(0,0,0,0.18)]'
-          : 'anim-rise fixed bottom-[calc(1rem+var(--iterra-bottom-inset,0px))] right-4 z-40 flex max-h-[75vh] w-[min(400px,calc(100vw-2rem))] flex-col rounded-[8px] border border-[var(--color-line-2)] bg-[var(--color-sheet)] shadow-[0_8px_30px_rgba(0,0,0,0.18)]'}
+        className={`fixed z-40 flex flex-col rounded-[8px] border border-[var(--color-line-2)] bg-[var(--color-sheet)] ${
+          docked
+            ? 'inset-y-3 right-3 w-[min(400px,92vw)] shadow-[0_8px_30px_rgba(0,0,0,0.18)]'
+            : 'anim-pop right-3 top-[3.75rem] max-h-[calc(100vh-5rem)] w-[min(420px,calc(100vw-1.5rem))] shadow-[0_12px_40px_rgba(0,0,0,0.22)]'
+        } ${activeRun ? 'ask-live' : ''}`}
       >
-      <div className="flex items-stretch">
+      <div className="flex items-center gap-2 border-b border-[var(--color-line)] px-3 py-2">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] border border-[var(--color-line)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+        <span className="text-[12.5px] font-semibold text-[var(--color-ink)]">Ask iterra</span>
+        <span className="min-w-0 flex-1 truncate text-[10.5px] text-[var(--color-mute)]">
+          {busy
+            ? `working · ${elapsed}s`
+            : awaitCount > 0
+              ? `${awaitCount} awaiting your approval`
+              : ''}
+        </span>
         <button
           type="button"
-          onClick={() => setOpen(v => !v)}
-          aria-expanded={open}
-          className="flex min-w-0 flex-1 items-center gap-2.5 px-4 py-3 text-left cursor-pointer"
+          onClick={() => setDocked(v => !v)}
+          aria-label={docked ? 'Return chat to the popover' : 'Dock chat as a sidebar'}
+          title={docked ? 'Back to popover' : 'Dock as sidebar'}
+          className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[var(--color-faint)] hover:bg-[var(--color-paper)]/60 hover:text-[var(--color-ink)]"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-[var(--color-line)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-            <Sparkles className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[13.5px] font-semibold text-[var(--color-ink)]">Ask iterra</span>
-            <span className="block truncate text-[11.5px] text-[var(--color-mute)]">
-              {open
-                ? 'Your question and a workspace summary are sent to the AI provider'
-                : 'Chat with everything on the terrain — it can also file, plan, and schedule for you'}
-            </span>
-          </span>
-          <span className="shrink-0 text-[var(--color-faint)]" aria-hidden="true">
-            {open ? <X className="h-4 w-4" /> : <SendHorizonal className="h-4 w-4" />}
-          </span>
+          {docked ? <PanelRightClose className="h-3.5 w-3.5" aria-hidden="true" /> : <PanelRight className="h-3.5 w-3.5" aria-hidden="true" />}
         </button>
-        {open && (
-          <button
-            type="button"
-            onClick={() => { setDocked(v => !v); setOpen(true); }}
-            aria-label={docked ? 'Return chat to the card' : 'Dock chat as a sidebar'}
-            title={docked ? 'Return to card' : 'Dock as sidebar'}
-            className="flex w-9 shrink-0 cursor-pointer items-center justify-center border-l border-[var(--color-line)] text-[var(--color-faint)] hover:bg-[var(--color-paper)]/60 hover:text-[var(--color-ink)]"
-          >
-            {docked ? <PanelRightClose className="h-4 w-4" aria-hidden="true" /> : <PanelRight className="h-4 w-4" aria-hidden="true" />}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          aria-label="Close Ask iterra"
+          className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[var(--color-faint)] hover:bg-[var(--color-paper)]/60 hover:text-[var(--color-ink)]"
+        >
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
+        </button>
       </div>
 
-      {open && (
-        <div className="flex min-h-0 flex-1 flex-col border-t border-[var(--color-line)] px-4 py-3">
+      <div className="flex min-h-0 flex-1 flex-col px-4 py-3">
           {messages.length > 0 && (
             <div className="mb-2 flex justify-end">
               <button
@@ -530,17 +660,17 @@ export function AskIterra({
 
           {messages.length > 0 && (
             <div ref={scrollRef} className="mb-3 min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1">
-              {messages.map((m) => (
+              {messages.map((m, i) => (
                 <div
                   key={m.id}
                   className={m.role === 'user'
-                    ? 'ml-8 rounded-[6px] bg-[var(--color-accent-soft)] px-3 py-2 text-[12.5px] text-[var(--color-ink)]'
-                    : 'mr-4 rounded-[6px] border border-[var(--color-line)] bg-[var(--color-paper)]/60 px-3 py-2 text-[12.5px] text-[var(--color-ink)] whitespace-pre-wrap'}
+                    ? 'anim-rise ml-8 rounded-[6px] bg-[var(--color-accent-soft)] px-3 py-2 text-[12.5px] text-[var(--color-ink)]'
+                    : 'anim-pop mr-4 rounded-[6px] border border-[var(--color-line)] bg-[var(--color-paper)]/60 px-3 py-2 text-[12.5px] text-[var(--color-ink)] whitespace-pre-wrap'}
                 >
                   {m.pending ? (
-                    <span className="inline-flex items-center gap-1.5 text-[var(--color-mute)]" aria-label="Thinking">
-                      <span className="live-dot h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]" />
-                      Reading the terrain…
+                    <span className="inline-flex items-center gap-1.5 text-[12.5px]" aria-label="Thinking">
+                      <span className="live-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]" />
+                      <span className="ask-think">{THINKING[thinkIdx]}</span>
                     </span>
                   ) : (
                     m.role === 'assistant' ? (
@@ -560,6 +690,22 @@ export function AskIterra({
                           </div>
                         )}
                         {m.provider && <div className="mt-2 border-t border-[var(--color-line)] pt-1.5 text-[10px] text-[var(--color-faint)]">Answered with {m.provider}</div>}
+                        {/* next-step chips — only the newest reply offers
+                            them; tapping one sends it verbatim */}
+                        {i === messages.length - 1 && m.suggestions && m.suggestions.length > 0 && (
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {m.suggestions.map(s => (
+                              <button
+                                key={s}
+                                type="button"
+                                onClick={() => void send(s)}
+                                className="rounded-full border border-[var(--color-line)] bg-[var(--color-sheet)] px-2.5 py-1 text-[11px] text-[var(--color-mute)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] cursor-pointer"
+                              >
+                                {s}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </>
                     ) : m.text
                   )}
@@ -612,9 +758,9 @@ export function AskIterra({
               <SendHorizonal className="h-4 w-4" aria-hidden="true" />
             </button>
           </form>
-        </div>
-      )}
+      </div>
       </section>
+      )}
     </>
   );
 }

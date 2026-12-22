@@ -976,6 +976,11 @@ export default function App() {
             {courseMenuContent}
           </DropdownMenu>
 
+          {/* Ask iterra trigger — AskIterra portals its button here so the
+              assistant lives in the top bar; it stays mounted at shell
+              level so the chat survives navigation */}
+          <span id="iterra-ask-slot" className="inline-flex items-center" />
+
           {/* Global Search / Command Palette */}
           <button
             type="button"

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { extractAgentJson, sanitizeActions } from './agent';
+import { extractAgentJson, sanitizeActions, sanitizeSuggestions } from './agent';
 
 describe('extractAgentJson', () => {
   it('parses a bare JSON object', () => {
@@ -74,5 +74,27 @@ describe('sanitizeActions', () => {
   it('caps the batch at 16 actions', () => {
     const many = Array.from({ length: 40 }, () => ({ kind: 'open', url: '#/today' }));
     expect(sanitizeActions(many)).toHaveLength(16);
+  });
+});
+
+describe('sanitizeSuggestions', () => {
+  it('keeps short strings, caps at 4, flattens whitespace', () => {
+    const out = sanitizeSuggestions([
+      'Plan a review block for Friday',
+      '  What\nelse is due?  ',
+      'x'.repeat(200),
+      '',
+      42,
+      'a', 'b', 'c', 'd', 'e',
+    ]);
+    expect(out).toHaveLength(4);
+    expect(out[0]).toBe('Plan a review block for Friday');
+    expect(out[1]).toBe('What else is due?');
+    expect(out[2]).toHaveLength(90);
+  });
+
+  it('returns [] for non-arrays', () => {
+    expect(sanitizeSuggestions('nope')).toEqual([]);
+    expect(sanitizeSuggestions(undefined)).toEqual([]);
   });
 });

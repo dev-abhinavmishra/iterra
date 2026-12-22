@@ -91,6 +91,82 @@ export interface TodayWorkspaceProps {
   onGo: (url: string) => void;
 }
 
+/* ── iterra morning card ────────────────────────────────────────────────
+   Once a day, Today offers the assistant's headline trick: a one-tap day
+   brief that reads the terrain and books the study blocks. It counts real
+   open commitments due inside the week so the pitch is never generic;
+   dismissal is per-day so it greets, not nags. */
+
+const BRIEF_DAY_KEY = 'iterra.v1.brief.day';
+const BRIEF_PROMPT =
+  'Brief my day — tell me what’s due soon, what’s already planned, and set up study blocks for my top priorities.';
+
+function deadlinesThisWeek(entities: StoreEntity[]): number {
+  const now = Date.now();
+  const horizon = now + 7 * 86400000;
+  let n = 0;
+  for (const e of entities || []) {
+    /* 'commitment' is syllabus's filed-work type — dueAt/status ride in
+       data (see commitmentEntity in the syllabus adapter) */
+    if (e?.type !== 'commitment') continue;
+    const status = e.data?.status;
+    if (typeof status === 'string' && status !== 'open') continue;
+    const raw = e.data?.dueAt;
+    const t = typeof raw === 'string' ? Date.parse(raw) : NaN;
+    if (Number.isFinite(t) && t >= now - 86400000 && t <= horizon) n++;
+  }
+  return n;
+}
+
+function IterraBrief({ entities }: { entities: StoreEntity[] }) {
+  const day = todayISO();
+  const [dismissed, setDismissed] = useState(() => {
+    try { return localStorage.getItem(BRIEF_DAY_KEY) === day; } catch { return false; }
+  });
+  if (dismissed) return null;
+  const n = deadlinesThisWeek(entities);
+  const dismiss = () => {
+    try { localStorage.setItem(BRIEF_DAY_KEY, day); } catch { /* ignore */ }
+    setDismissed(true);
+  };
+  const brief = () => {
+    dismiss();
+    /* hand the prompt to the shell-level chat — it opens and sends once
+       the panel is actually mounted (iterra:ask-prompt in Ask.tsx) */
+    try {
+      sessionStorage.setItem('iterra:ask-prompt', BRIEF_PROMPT);
+      sessionStorage.setItem('iterra:ask-open', '1');
+    } catch { /* ignore */ }
+    window.dispatchEvent(new CustomEvent('iterra:ask-open'));
+  };
+  return (
+    <section
+      aria-label="iterra morning brief"
+      className="anim-rise flex flex-wrap items-center gap-3 rounded-[6px] border border-[var(--color-accent)]/40 bg-[var(--color-accent-soft)]/50 px-4 py-3"
+    >
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-[var(--color-line)] bg-[var(--color-sheet)] text-[var(--color-accent)]">
+        <Sparkles className="h-4 w-4" aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="text-[13px] font-semibold text-[var(--color-ink)]">
+          {n > 0 ? `iterra · ${n} deadline${n === 1 ? '' : 's'} in the next 7 days` : 'iterra · Morning check-in'}
+        </div>
+        <div className="text-[11.5px] text-[var(--color-mute)]">
+          {n > 0
+            ? 'I can brief your day and book study blocks around them.'
+            : 'Ask me to brief your day — I’ll read what’s due and set things up.'}
+        </div>
+      </div>
+      <Button variant="primary" size="xs" onClick={brief}>
+        Brief my day
+      </Button>
+      <Button variant="ghost" size="xs" onClick={dismiss}>
+        Not now
+      </Button>
+    </section>
+  );
+}
+
 export function TodayWorkspace({
   presences,
   mounted = [],
@@ -1066,7 +1142,10 @@ export function TodayWorkspace({
         )}
 
         {!focusLive && !proofSessionLive && (
-          <PlanFromToday entities={entities} courseFilter={activeCourseFilter} onGo={onGo} />
+          <>
+            <IterraBrief entities={entities} />
+            <PlanFromToday entities={entities} courseFilter={activeCourseFilter} onGo={onGo} />
+          </>
         )}
 
         {/* ── Pinned Shelf Strip (when items are pinned) ── */}

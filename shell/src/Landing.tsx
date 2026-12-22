@@ -12,6 +12,57 @@ const groups: { title: string; ids: string[]; action?: string }[] = [
   { title: 'Practice for a test', ids: ['timer', 'proof', 'gradestack'] },
 ];
 
+/* AI plans — the terrain itself is free forever; tiers only cover Ask
+   iterra's usage. Checkout isn't wired yet, so paid CTAs point at the
+   pricing post until plans go live. */
+const TIERS = [
+  {
+    name: 'Free',
+    price: '$0',
+    cadence: 'forever',
+    tagline: 'The whole terrain, free.',
+    features: [
+      'Every tool in the atlas — always free',
+      'Ask iterra chat & answers',
+      'Agent actions — file, plan, schedule',
+      'Daily brief & follow-up suggestions',
+    ],
+    cta: 'Open workspace',
+    href: '#/today',
+    featured: false,
+  },
+  {
+    name: 'Iterra+',
+    price: '$1.99',
+    cadence: '/month',
+    tagline: 'iterra works alongside you.',
+    features: [
+      'Everything in Free',
+      'Higher monthly AI allowance',
+      'Priority model access',
+      'Proactive nudges & morning briefs',
+    ],
+    cta: 'Coming soon',
+    href: '/guides/iterra-pricing-plans',
+    featured: true,
+  },
+  {
+    name: 'Iterra Pro',
+    price: '$9.99',
+    cadence: '/month',
+    tagline: 'The full companion.',
+    features: [
+      'Everything in Iterra+',
+      'Highest AI allowance',
+      'First access to new agent powers',
+      'Support the studio',
+    ],
+    cta: 'Coming soon',
+    href: '/guides/iterra-pricing-plans',
+    featured: false,
+  },
+];
+
 const paths = [
   { label: 'Start a semester', steps: [
     ['syllabus', 'Add your courses and term dates.'],
@@ -132,6 +183,30 @@ export function LandingPage({ onEnter, onGo }: { onEnter: (id: string) => void; 
             </section>
           ))}
         </div>
+      </section>
+      <section className="atlas-pricing" aria-labelledby="atlas-pricing">
+        <div className="atlas-pricing-head">
+          <h2 id="atlas-pricing" tabIndex={-1}>Iterra is free. <em>Iterra+</em> powers the AI.</h2>
+          <p>Every tool in the atlas stays free — always. Plans only cover Ask iterra’s usage: more conversations, more actions, deeper help.</p>
+        </div>
+        <div className="atlas-tiers">
+          {TIERS.map(tier => (
+            <article key={tier.name} className={`atlas-tier${tier.featured ? ' is-featured' : ''}`}>
+              <span className="atlas-tier-name">{tier.name}{tier.featured && <em> · most popular</em>}</span>
+              <span className="atlas-tier-price">{tier.price} <small>{tier.cadence}</small></span>
+              <span className="atlas-tier-tag">{tier.tagline}</span>
+              <ul>
+                {tier.features.map(f => <li key={f}>{f}</li>)}
+              </ul>
+              {tier.href.startsWith('#') ? (
+                <button className="atlas-tier-cta" onClick={() => onGo(tier.href)}>{tier.cta} <ArrowUpRight size={14} aria-hidden="true" /></button>
+              ) : (
+                <a className="atlas-tier-cta" href={tier.href}>{tier.cta} <ArrowUpRight size={14} aria-hidden="true" /></a>
+              )}
+            </article>
+          ))}
+        </div>
+        <p className="atlas-pricing-note">Plans are coming soon — the workspace works fully without them today.</p>
       </section>
       <footer className="atlas-end">
         <MosaicScene className="atlas-end-mosaic" />
