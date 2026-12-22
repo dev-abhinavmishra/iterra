@@ -70,6 +70,7 @@ import { StudyEntities } from './integration/StudySessionPlan';
 import { Dialog, DropdownMenu, IconButton } from './ui/primitives';
 import { WorkspaceDataGate } from './WorkspaceDataGate';
 import { TimerPopup } from './timer/TimerPopup';
+import { AskIterra } from './Ask';
 import { WorkspaceHomeButton } from './ui/WorkspaceHomeButton';
 import { type WorkspaceObject } from './ui/ObjectRow';
 import { useIterraGlass } from './ui/glass';
@@ -1477,6 +1478,12 @@ export default function App() {
         onEnter={enter}
         ensurePlace={ensurePlaceMounted}
       />
+
+      {/* Ask iterra — mounted at shell level so the chat (and its
+          action sidebar) survives navigation while the agent works */}
+      {section !== 'welcome' && (
+        <AskIterra entities={entities} indexes={indexes} shared={shared} onGo={goUrl} />
+      )}
 
       {/* Keyboard Shortcuts Dialog */}
       <Dialog

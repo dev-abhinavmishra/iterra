@@ -442,7 +442,7 @@ export function AskIterra({
           performed right now, parked clear of the docked sidebar */}
       {activeRun && (
         <div
-          className={`pointer-events-none fixed bottom-4 z-50 flex items-center gap-2 rounded-full border border-[var(--color-line-2)] bg-[var(--color-sheet)] py-1.5 pl-2 pr-3 shadow-[0_4px_16px_rgba(0,0,0,0.18)] ${docked ? 'left-4' : 'right-4'}`}
+          className="pointer-events-none fixed left-1/2 top-4 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--color-line-2)] bg-[var(--color-sheet)] py-1.5 pl-2 pr-3 shadow-[0_4px_16px_rgba(0,0,0,0.18)]"
           role="status"
           aria-label={`Iterra is ${describeAction(activeRun.action)}`}
         >
@@ -457,11 +457,13 @@ export function AskIterra({
         </div>
       )}
 
+      {/* mounted once at shell level — the card/sidebar survives route
+          changes, so queued sends can navigate without killing the chat */}
       <section
         aria-label="Ask iterra"
         className={docked
           ? 'fixed inset-y-3 right-3 z-40 flex w-[min(400px,92vw)] flex-col rounded-[8px] border border-[var(--color-line-2)] bg-[var(--color-sheet)] shadow-[0_8px_30px_rgba(0,0,0,0.18)]'
-          : 'anim-rise rounded-[6px] border border-[var(--color-line-2)] bg-[var(--color-sheet)] shadow-[0_1px_2px_rgba(0,0,0,0.04)]'}
+          : 'anim-rise fixed bottom-[calc(1rem+var(--iterra-bottom-inset,0px))] right-4 z-40 flex max-h-[75vh] w-[min(400px,calc(100vw-2rem))] flex-col rounded-[8px] border border-[var(--color-line-2)] bg-[var(--color-sheet)] shadow-[0_8px_30px_rgba(0,0,0,0.18)]'}
       >
       <div className="flex items-stretch">
         <button
@@ -499,7 +501,7 @@ export function AskIterra({
       </div>
 
       {open && (
-        <div className={`border-t border-[var(--color-line)] px-4 py-3 ${docked ? 'flex min-h-0 flex-1 flex-col' : ''}`}>
+        <div className="flex min-h-0 flex-1 flex-col border-t border-[var(--color-line)] px-4 py-3">
           {messages.length > 0 && (
             <div className="mb-2 flex justify-end">
               <button
@@ -527,7 +529,7 @@ export function AskIterra({
           )}
 
           {messages.length > 0 && (
-            <div ref={scrollRef} className={`space-y-2.5 overflow-y-auto pr-1 ${docked ? 'mb-3 min-h-0 flex-1' : 'mb-3 max-h-72'}`}>
+            <div ref={scrollRef} className="mb-3 min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1">
               {messages.map((m) => (
                 <div
                   key={m.id}
