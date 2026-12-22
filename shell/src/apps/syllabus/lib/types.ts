@@ -62,6 +62,7 @@ export interface Commitment {
   status: CommitmentStatus;
   grade?: number; // 0–100 score, entered when the work is filed/returned
   hacGrade?: { score: number; total: number | null; category: string; due: string; assignmentWeight?: number; weightedScore?: number; weightedTotal?: number; gradingPeriod?: 1 | 2 | 3 | 4 };
+  importedFrom?: 'hac'; // set by the HAC grade import — lets a bad import be struck wholesale
   recurrence?: 'weekly'; // filing done spawns the next instance at due+7d
   pinned: boolean; // user-marked urgency
   dependencies: string[]; // commitment ids that must be done first

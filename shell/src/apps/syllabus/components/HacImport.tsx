@@ -99,6 +99,7 @@ export function HacImport() {
       const percent = row.total === null ? null : row.score / row.total * 100;
       return [{ courseId, title: row.title, type: 'assignment' as const, dueAt: isoAtTime(row.due, '23:59'), weight: 0, estimatedMinutes: 0, status: 'done' as const,
         grade: percent !== null && percent <= 100 ? Math.round(percent * 100) / 100 : undefined,
+        importedFrom: 'hac' as const,
         hacGrade: { score: row.score, total: row.total, category: row.category, due: row.due, assignmentWeight: row.assignmentWeight ?? 1, weightedScore: row.weightedScore, weightedTotal: row.weightedTotal, gradingPeriod: Number(period) as 1 | 2 | 3 | 4 } }];
     });
     s.addCommitments(drafts);

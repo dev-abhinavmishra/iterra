@@ -14,13 +14,30 @@ export function GradesView({ onOpenCourse, onInspect }: {
 }) {
   const [period, setPeriod] = useState('all');
   const courses = useFolio(useShallow(selectTermCourses));
+  const allCourses = useFolio((state) => state.courses);
   const commitments = useFolio((state) => state.commitments);
   const updateCommitment = useFolio((state) => state.updateCommitment);
+  const removeCommitments = useFolio((state) => state.removeCommitments);
   const [confirmClear, setConfirmClear] = useState(false);
   const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [clearMessage, setClearMessage] = useState('');
   const importedGradeCount = Object.values(commitments).filter((commitment) => !!commitment.hacGrade).length;
   const anyGradeCount = Object.values(commitments).filter((commitment) => !!commitment.hacGrade || (typeof commitment.grade === 'number' && Number.isFinite(commitment.grade))).length;
+
+  /* HAC imports file bare 'done' records — weight 0, no minutes, no
+     completedAt (a hand-filed done item gets one). Rows whose scores were
+     already cleared lose hacGrade/importedFrom, so the signature is the
+     fallback; anything scheduled or worked since then drops out too. */
+  const importedRows = Object.values(commitments).filter((commitment) =>
+    commitment.importedFrom === 'hac' ||
+    (commitment.type === 'assignment' && commitment.status === 'done' &&
+      commitment.weight === 0 && commitment.estimatedMinutes === 0 && commitment.loggedMinutes === 0 &&
+      !commitment.completedAt && !commitment.pinned && (commitment.dependencies?.length ?? 0) === 0));
+  const importedByCourse = importedRows.reduce<Record<string, number>>((acc, c) => {
+    acc[allCourses[c.courseId]?.code || 'Unfiled'] = (acc[allCourses[c.courseId]?.code || 'Unfiled'] || 0) + 1;
+    return acc;
+  }, {});
   const clearGrades = (match: (commitment: (typeof commitments)[string]) => boolean, done: (count: number) => void) => {
     const targets = Object.values(useFolio.getState().commitments).filter(match);
     targets.forEach((commitment) => {
@@ -79,6 +96,28 @@ export function GradesView({ onOpenCourse, onInspect }: {
               });
             }}>Clear all grades</button>
             <button type="button" className="btn btn--ghost" onClick={() => setConfirmClearAll(false)}>Cancel</button>
+          </div>
+        )}
+        {!confirmRemove && importedRows.length > 0 && (
+          <button type="button" className="btn btn--ghost grade-clear-open" onClick={() => { setClearMessage(''); setConfirmRemove(true); }}>
+            <Trash2 size={13} aria-hidden /> Remove imported coursework ({importedRows.length})
+          </button>
+        )}
+        {confirmRemove && (
+          <div className="grade-clear-confirm" role="group" aria-label="Remove imported coursework">
+            <p>
+              Delete {importedRows.length} imported record{importedRows.length === 1 ? '' : 's'}
+              {Object.keys(importedByCourse).length > 0 && ` across ${Object.keys(importedByCourse).length} course${Object.keys(importedByCourse).length === 1 ? '' : 's'}`}
+              {' '}({Object.entries(importedByCourse).slice(0, 4).map(([code, n]) => `${code} ${n}`).join(' · ')}
+              {Object.keys(importedByCourse).length > 4 ? ' …' : ''})? Anything you filed by hand, scheduled, or logged time against stays — along with the courses themselves.
+            </p>
+            <button type="button" className="btn btn--late" onClick={() => {
+              const ids = importedRows.map((c) => c.id);
+              removeCommitments(ids);
+              setConfirmRemove(false);
+              setClearMessage(`Removed ${ids.length} imported record${ids.length === 1 ? '' : 's'}. Hand-filed work and courses remain.`);
+            }}>Remove records</button>
+            <button type="button" className="btn btn--ghost" onClick={() => setConfirmRemove(false)}>Cancel</button>
           </div>
         )}
         {clearMessage && <p className="grade-clear-message" role="status">{clearMessage}</p>}

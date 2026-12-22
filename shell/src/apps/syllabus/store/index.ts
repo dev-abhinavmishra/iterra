@@ -73,6 +73,7 @@ interface FolioState extends FolioData {
   addCommitment: (draft: CommitmentDraft) => Commitment;
   addCommitments: (drafts: CommitmentDraft[]) => Commitment[];
   updateCommitment: (id: string, patch: Partial<Commitment>) => void;
+  removeCommitments: (ids: string[]) => void;
   setCommitmentStatus: (id: string, status: CommitmentStatus) => void;
   togglePin: (id: string) => void;
 
@@ -315,6 +316,20 @@ export const useFolio = create<FolioState>()(
         set((s) => ({
           commitments: { ...s.commitments, [id]: { ...s.commitments[id], ...patch } },
         })),
+
+      /* strike records wholesale — a bad grade import leaves bare
+         commitments behind after scores are cleared; this removes the
+         rows and anything scheduled against them */
+      removeCommitments: (ids) => {
+        const drop = new Set(ids.filter((id) => get().commitments[id]));
+        if (!drop.size) return;
+        set((s) => ({
+          commitments: Object.fromEntries(Object.entries(s.commitments).filter(([id]) => !drop.has(id))),
+          blocks: Object.fromEntries(Object.entries(s.blocks).filter(([, b]) => !drop.has(b.commitmentId))),
+          links: Object.fromEntries(Object.entries(s.links).filter(([, l]) => !l.commitmentId || !drop.has(l.commitmentId))),
+        }));
+        feed(`commitments struck: ${drop.size}`, '/apps/syllabus/?p=grades');
+      },
 
       setCommitmentStatus: (id, status) => {
         const before = get().commitments[id];

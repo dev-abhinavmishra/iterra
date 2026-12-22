@@ -13,12 +13,20 @@ export function SettingsView({ embedded = false }: { embedded?: boolean }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
-  const [confirmGrades, setConfirmGrades] = useState<null | 'imported' | 'all'>(null);
+  const [confirmGrades, setConfirmGrades] = useState<null | 'imported' | 'all' | 'records'>(null);
   const [gradeMsg, setGradeMsg] = useState('');
 
   const gradeRows = Object.values(s.commitments);
   const importedGradeCount = gradeRows.filter((c) => !!c.hacGrade).length;
   const anyGradeCount = gradeRows.filter((c) => !!c.hacGrade || (typeof c.grade === 'number' && Number.isFinite(c.grade))).length;
+
+  /* same signature as the grades ledger — bare 'done' records with no
+     minutes, no weight, no completedAt are import residue, not hand work */
+  const importedRows = gradeRows.filter((c) =>
+    c.importedFrom === 'hac' ||
+    (c.type === 'assignment' && c.status === 'done' &&
+      c.weight === 0 && c.estimatedMinutes === 0 && c.loggedMinutes === 0 &&
+      !c.completedAt && !c.pinned && (c.dependencies?.length ?? 0) === 0));
 
   const strikeGrades = (all: boolean) => {
     const targets = Object.values(useFolio.getState().commitments)
@@ -245,18 +253,33 @@ export function SettingsView({ embedded = false }: { embedded?: boolean }) {
                 <Trash2 size={13} /> Clear all grades ({anyGradeCount})
               </button>
             )}
-            {anyGradeCount === 0 && <p className="text-[12px] text-[color:var(--color-ink-faint)]">No scores on file.</p>}
+            {importedRows.length > 0 && (
+              <button className="btn btn--ghost !text-[color:var(--color-late)] !border-[color:var(--color-late)] inline-flex items-center gap-2" onClick={() => { setGradeMsg(''); setConfirmGrades('records'); }}>
+                <Trash2 size={13} /> Remove imported coursework ({importedRows.length})
+              </button>
+            )}
+            {anyGradeCount === 0 && importedRows.length === 0 && <p className="text-[12px] text-[color:var(--color-ink-faint)]">No scores on file.</p>}
             {gradeMsg && <span className="mono text-[11px] text-[color:var(--color-ink-soft)]">{gradeMsg}</span>}
           </div>
         ) : (
           <div className="slip pl-4 pr-3 py-3 flex items-center gap-3">
             <p className="text-[12.5px] flex-1">
-              {confirmGrades === 'all'
+              {confirmGrades === 'records'
+                ? `Deletes ${importedRows.length} imported record${importedRows.length === 1 ? '' : 's'} outright — the bare assignments a grade import left behind. Hand-filed work, anything scheduled or logged, and the courses themselves stay.`
+                : confirmGrades === 'all'
                 ? `Strikes every score — imported and manually entered — from ${anyGradeCount} record${anyGradeCount === 1 ? '' : 's'}. Courses, assignments, and schedules stay.`
                 : `Strikes scores and HAC weight details from ${importedGradeCount} imported record${importedGradeCount === 1 ? '' : 's'}. Manually entered grades stay.`}
             </p>
-            <button className="btn btn--late" onClick={() => strikeGrades(confirmGrades === 'all')}>
-              Strike grades
+            <button className="btn btn--late" onClick={() => {
+              if (confirmGrades === 'records') {
+                const ids = importedRows.map((c) => c.id);
+                s.removeCommitments(ids);
+                setGradeMsg(`Removed ${ids.length} imported record${ids.length === 1 ? '' : 's'}. Courses stay — archive empty ones in Semester.`);
+              } else {
+                strikeGrades(confirmGrades === 'all');
+              }
+            }}>
+              {confirmGrades === 'records' ? 'Remove records' : 'Strike grades'}
             </button>
             <button className="btn btn--ghost" onClick={() => setConfirmGrades(null)}>Keep</button>
           </div>
