@@ -13,6 +13,22 @@ export function SettingsView({ embedded = false }: { embedded?: boolean }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [importMsg, setImportMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmGrades, setConfirmGrades] = useState<null | 'imported' | 'all'>(null);
+  const [gradeMsg, setGradeMsg] = useState('');
+
+  const gradeRows = Object.values(s.commitments);
+  const importedGradeCount = gradeRows.filter((c) => !!c.hacGrade).length;
+  const anyGradeCount = gradeRows.filter((c) => !!c.hacGrade || (typeof c.grade === 'number' && Number.isFinite(c.grade))).length;
+
+  const strikeGrades = (all: boolean) => {
+    const targets = Object.values(useFolio.getState().commitments)
+      .filter((c) => all
+        ? !!c.hacGrade || (typeof c.grade === 'number' && Number.isFinite(c.grade))
+        : !!c.hacGrade);
+    targets.forEach((c) => s.updateCommitment(c.id, { grade: undefined, hacGrade: undefined }));
+    setGradeMsg(`Cleared ${all ? 'all' : 'imported'} grades from ${targets.length} record${targets.length === 1 ? '' : 's'}. Courses, assignments, and schedules stay.`);
+    setConfirmGrades(null);
+  };
 
   const doExport = () => {
     const blob = new Blob([s.exportJSON()], { type: 'application/json' });
@@ -212,6 +228,37 @@ export function SettingsView({ embedded = false }: { embedded?: boolean }) {
               Strike it
             </button>
             <button className="btn btn--ghost" onClick={() => setConfirmReset(false)}>Keep</button>
+          </div>
+        )}
+
+        {/* grades — scores only; the records themselves stay filed */}
+        <div className="hrule kicker mt-8 mb-4">GRADES — STRIKE SCORES, KEEP THE RECORD</div>
+        {!confirmGrades ? (
+          <div className="flex items-center gap-3 flex-wrap">
+            {importedGradeCount > 0 && (
+              <button className="btn btn--ghost !text-[color:var(--color-late)] !border-[color:var(--color-late)] inline-flex items-center gap-2" onClick={() => { setGradeMsg(''); setConfirmGrades('imported'); }}>
+                <Trash2 size={13} /> Clear imported grades ({importedGradeCount})
+              </button>
+            )}
+            {anyGradeCount > importedGradeCount && (
+              <button className="btn btn--ghost !text-[color:var(--color-late)] !border-[color:var(--color-late)] inline-flex items-center gap-2" onClick={() => { setGradeMsg(''); setConfirmGrades('all'); }}>
+                <Trash2 size={13} /> Clear all grades ({anyGradeCount})
+              </button>
+            )}
+            {anyGradeCount === 0 && <p className="text-[12px] text-[color:var(--color-ink-faint)]">No scores on file.</p>}
+            {gradeMsg && <span className="mono text-[11px] text-[color:var(--color-ink-soft)]">{gradeMsg}</span>}
+          </div>
+        ) : (
+          <div className="slip pl-4 pr-3 py-3 flex items-center gap-3">
+            <p className="text-[12.5px] flex-1">
+              {confirmGrades === 'all'
+                ? `Strikes every score — imported and manually entered — from ${anyGradeCount} record${anyGradeCount === 1 ? '' : 's'}. Courses, assignments, and schedules stay.`
+                : `Strikes scores and HAC weight details from ${importedGradeCount} imported record${importedGradeCount === 1 ? '' : 's'}. Manually entered grades stay.`}
+            </p>
+            <button className="btn btn--late" onClick={() => strikeGrades(confirmGrades === 'all')}>
+              Strike grades
+            </button>
+            <button className="btn btn--ghost" onClick={() => setConfirmGrades(null)}>Keep</button>
           </div>
         )}
       </section>
