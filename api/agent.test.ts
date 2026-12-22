@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { extractAgentJson, sanitizeActions } from './agent';
+
+describe('extractAgentJson', () => {
+  it('parses a bare JSON object', () => {
+    const out = extractAgentJson('{"message":"On it.","actions":[]}');
+    expect(out?.message).toBe('On it.');
+  });
+
+  it('finds JSON inside prose and code fences', () => {
+    const fenced = extractAgentJson('Here you go:\n```json\n{"message":"Done","actions":[{"kind":"open","url":"#/today"}]}\n```');
+    expect(fenced?.message).toBe('Done');
+    const prose = extractAgentJson('Sure! {"message":"Hi","actions":[]} — anything else?');
+    expect(prose?.message).toBe('Hi');
+  });
+
+  it('returns null on plain prose', () => {
+    expect(extractAgentJson('Just a normal chat answer.')).toBeNull();
+  });
+});
+
+describe('sanitizeActions', () => {
+  it('keeps in-catalogue sends and internal opens', () => {
+    const out = sanitizeActions([
+      { kind: 'send', to: 'syllabus', action: 'commitment.file', payload: { title: 'Essay', course: 'MTH' }, label: 'File essay', confirm: true },
+      { kind: 'open', url: '/apps/timer/', label: 'Open timer' },
+    ]);
+    expect(out).toHaveLength(2);
+    expect(out[0]).toMatchObject({ kind: 'send', to: 'syllabus', action: 'commitment.file', confirm: true });
+    expect(out[1]).toMatchObject({ kind: 'open', url: '/apps/timer/' });
+  });
+
+  it('drops hallucinated verbs, wrong-place intakes, and external urls', () => {
+    const out = sanitizeActions([
+      { kind: 'send', to: 'syllabus', action: 'grade.boost' },
+      { kind: 'send', to: 'timer', action: 'block.plan' },
+      { kind: 'send', to: 'boxed', action: 'task.add' }, // valid — survives
+      { kind: 'open', url: 'https://evil.example/x' },
+      { kind: 'open', url: 'javascript:alert(1)' },
+      { kind: 'open', url: '#/p/proof' }, // valid — survives
+      'not-an-object',
+      null,
+    ]);
+    expect(out).toHaveLength(2);
+    expect(out[0]).toMatchObject({ to: 'boxed', action: 'task.add' });
+    expect(out[1]).toMatchObject({ kind: 'open', url: '#/p/proof' });
+  });
+
+  it('strips forged entity keys and caps payload size', () => {
+    const [a] = sanitizeActions([
+      {
+        kind: 'send', to: 'boxed', action: 'task.add',
+        entity: { app: 'boxed', type: 'task', id: 't1', key: 'boxed:task:forged', title: 'Read ch.4' },
+        payload: { title: 'x'.repeat(20000) },
+      },
+    ]);
+    expect(a.entity).toMatchObject({ id: 't1', title: 'Read ch.4' });
+    expect('key' in (a.entity as object)).toBe(false);
+    expect(a.payload).toBeUndefined();
+  });
+
+  it('drops id-less entities (the hub would reject the whole send)', () => {
+    const [a] = sanitizeActions([
+      {
+        kind: 'send', to: 'syllabus', action: 'commitment.file',
+        entity: { app: 'syllabus', type: 'commitment', title: 'Quiz 1' },
+        payload: { title: 'Quiz 1', course: 'MTH' },
+      },
+    ]);
+    expect(a.entity).toBeUndefined();
+    expect(a.payload).toMatchObject({ title: 'Quiz 1' });
+  });
+
+  it('caps the batch at 16 actions', () => {
+    const many = Array.from({ length: 40 }, () => ({ kind: 'open', url: '#/today' }));
+    expect(sanitizeActions(many)).toHaveLength(16);
+  });
+});

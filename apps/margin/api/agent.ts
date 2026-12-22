@@ -1,0 +1,263 @@
+import { chatCompletion, ChatMessage } from './_providers';
+import { reserveLimit } from './_usage';
+import { readJsonBody } from './_http';
+
+/* The terrain's agent endpoint — /api/chat answers questions, /api/agent
+   also proposes ACTIONS the shell can execute through the hub's intake
+   bus (iterra.send) and router (iterra.open). The model replies with one
+   JSON object {message, actions[]}; this handler validates the action
+   shapes before they ever reach a client — the client re-validates against
+   its own allowlist before executing, so a hallucinated verb dies here or
+   there, never inside an app. */
+
+export const config = {
+    api: {
+        bodyParser: {
+            sizeLimit: '4.5mb',
+        },
+    },
+};
+
+/* place id → intake actions it answers (docs/ADAPTER.md catalogue).
+   'commitment.file' is syllabus's newer filing verb. Anything not listed
+   is dropped — an intake with no handler would sit pending forever. */
+const SEND_ACTIONS: Record<string, readonly string[]> = {
+    syllabus: ['course.file', 'commitment.file', 'block.plan', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
+    timer: ['timer.start', 'timer.control'],
+    boxed: ['task.add'],
+    rhythm: ['routine.plan', 'routine.check', 'log.activity'],
+    flashcards: ['cards.create', 'problem.retest'],
+    margin: ['note.create'],
+    ink: ['note.create'],
+    proof: ['step.append', 'problem.create'],
+    gradestack: ['weights.import'],
+};
+
+const MAX_ACTIONS = 16;
+const MAX_PAYLOAD_CHARS = 16000;
+const MAX_LABEL = 140;
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+    !!v && typeof v === 'object' && !Array.isArray(v);
+
+const capStr = (v: unknown, max: number): string | undefined =>
+    typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined;
+
+/* entity passthrough — only the fields the hub's validateEntity accepts.
+   The hub REQUIRES app ([a-z]+), a catalogued type, and id (≤200) — an
+   entity missing any of them fails the whole send, so an incomplete one
+   is dropped here rather than sinking the action. `key` is deliberately
+   NOT forwarded: the hub rebuilds it from app:type:id, and a forged key
+   could point a send at the wrong row. */
+function sanitizeEntity(raw: unknown): Record<string, unknown> | undefined {
+    if (!isPlainObject(raw)) return undefined;
+    const app = capStr(raw.app, 40);
+    const type = capStr(raw.type, 60);
+    const id = capStr(raw.id, 200);
+    if (!app || !/^[a-z]+$/.test(app) || !type || !id) return undefined;
+    const out: Record<string, unknown> = { app, type, id };
+    for (const k of ['title', 'sub', 'course', 'courseId', 'topic', 'url', 'lang'] as const) {
+        const v = capStr(raw[k], 300);
+        if (v !== undefined) out[k] = v;
+    }
+    if (raw.data !== undefined) {
+        try {
+            const j = JSON.stringify(raw.data);
+            if (typeof j === 'string' && j.length <= 65536) out.data = raw.data;
+        } catch { /* unserializable data is dropped, not fatal */ }
+    }
+    return out;
+}
+
+function sanitizePayload(raw: unknown): Record<string, unknown> | undefined {
+    if (raw === undefined || raw === null) return undefined;
+    if (!isPlainObject(raw)) return undefined;
+    try {
+        const j = JSON.stringify(raw);
+        if (typeof j !== 'string' || j.length > MAX_PAYLOAD_CHARS) return undefined;
+    } catch {
+        return undefined;
+    }
+    return raw;
+}
+
+/* 'open' urls stay inside the terrain: /apps/<place>/… deep links and
+   '#/…' hash routes (dossiers, places, workspace sections). External or
+   script urls are rejected outright. */
+function sanitizeOpenUrl(raw: unknown): string | undefined {
+    const u = capStr(raw, 500);
+    if (!u) return undefined;
+    if (/^\/apps\/[a-z]+(?:[/?#]|$)/.test(u)) return u;
+    if (/^#\/(?:p\/|c\/|today|courses|library|settings|welcome)?[^\s]*$/.test(u)) return u;
+    return undefined;
+}
+
+export function sanitizeActions(raw: unknown): Record<string, unknown>[] {
+    if (!Array.isArray(raw)) return [];
+    const out: Record<string, unknown>[] = [];
+    for (const item of raw) {
+        if (out.length >= MAX_ACTIONS) break;
+        if (!isPlainObject(item)) continue;
+        const kind = item.kind;
+        const label = capStr(item.label, MAX_LABEL);
+        const confirm = item.confirm === true;
+
+        if (kind === 'send') {
+            const to = capStr(item.to, 24);
+            const action = capStr(item.action, 60);
+            if (!to || !action || !SEND_ACTIONS[to]?.includes(action)) continue;
+            const a: Record<string, unknown> = { kind: 'send', to, action };
+            const entity = sanitizeEntity(item.entity);
+            if (entity) a.entity = entity;
+            const payload = sanitizePayload(item.payload);
+            if (payload) a.payload = payload;
+            if (label) a.label = label;
+            if (confirm) a.confirm = true;
+            out.push(a);
+            continue;
+        }
+
+        if (kind === 'open') {
+            const url = sanitizeOpenUrl(item.url);
+            if (!url) continue;
+            const a: Record<string, unknown> = { kind: 'open', url };
+            if (label) a.label = label;
+            out.push(a);
+        }
+    }
+    return out;
+}
+
+/* Models wrap JSON in prose or fences — pull the outermost object. */
+export function extractAgentJson(text: string): { message?: string; actions?: unknown } | null {
+    const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+    const candidates = [fenced?.[1], text];
+    for (const c of candidates) {
+        if (!c) continue;
+        const start = c.indexOf('{');
+        const end = c.lastIndexOf('}');
+        if (start === -1 || end <= start) continue;
+        try {
+            const parsed = JSON.parse(c.slice(start, end + 1));
+            if (parsed && typeof parsed === 'object') return parsed;
+        } catch { /* try the next candidate */ }
+    }
+    return null;
+}
+
+const SYSTEM = `You are Iterra — the companion inside a student's study terrain. You answer questions about their workspace AND you can act on it for them through structured actions.
+
+## Output contract
+Reply with ONE JSON object and nothing else — no prose before or after:
+{"message": "<markdown reply shown to the student>", "actions": [<action>, ...]}
+
+- "message" is required: what you say back. Markdown is fine.
+- "actions" may be []. Use it only when the student asked you to DO something (file, plan, schedule, start, mark, open, create, draft). Never invent actions they didn't ask for.
+- If the request is ambiguous (which course? which block? how long?), ask ONE short question in "message" and emit no actions.
+
+## Action kinds
+
+1. send — deliver work to a place through the terrain's intake bus:
+{"kind":"send","to":"<place>","action":"<intake>","payload":{...},"entity":{...},"label":"...","confirm":true|false}
+
+   Places and the intakes each answers:
+   - syllabus (Planning):
+     · course.file {code?, name|title, termId?|term?, instructor?, color?} — file a NEW course on the register (dedupes on code/name)
+     · commitment.file {title, type?: assignment|exam|quiz|reading|project|lab|custom, course|courseId, due|dueAt?: 'YYYY-MM-DD', minutes?, weight? 0-100, detail?} — file a NEW commitment (assignment, exam…)
+     · block.plan {title, course|courseId, date?: 'YYYY-MM-DD', start?: 'HH:MM', minutes?: 15-240, phase?: work|review|practice|draft|outline|read|check, label?} — book a study slip on the folio
+     · study-plan.request {courseId|course, examId?} — generate a full paced study plan for a course (blocks + register routine)
+     · block.done {blockId} · block.defer {blockId, date?} · commitment.done {commitmentId} · commitment.drop {commitmentId}
+   - timer (Timer):
+     · timer.start {label?, minutes?, course|courseId?, commitmentId?, blockId?, thenBreak?: 1-60} — start a focus countdown
+     · timer.control {op: pause|resume|finish|extend, minutes?} — steer the live session
+   - boxed (Daily Board): task.add {title, estimateMin?, zone?: dump|top, date?, course|courseId?, topic?, commitmentId?}
+   - rhythm (Attendance):
+     · routine.plan {name, course|courseId?, dueAt?, perWeek?, minutes?, unit?} — put a routine on the register
+     · routine.check {routineId, date?, value?} — check in a routine
+     · log.activity {kind, minutes?, course|courseId?, label?} — log work done
+   - flashcards: cards.create {deckTitle?, cards: [{q, a, ex?}], course|courseId?} — draft a deck (5-12 cards)
+   - margin (Study Materials) or ink (Notes): note.create {text?} — a new document/page; pair with entity {app:"ask", type:"note", id:"<short-slug>", title:"<title>", course?, courseId?}
+   - proof (Calculations): problem.create {prompt|title, topic?, course|courseId?, difficulty?: 1-5, tags?} · step.append {entity}
+   - gradestack (Assessments): weights.import {courseId|course} — pull grade categories/weights from Planning
+
+   "entity" (optional): describes the existing thing the action targets — copy fields VERBATIM from the workspace digest ({app, type, id, title, course, courseId, key…}). It MUST always carry app+type+id — an entity without them is dropped. For lifecycle actions prefer payload ids (blockId/commitmentId/routineId = the entity's "id" field). For brand-new content (a note, a deck, a course being filed) mint a short slug id yourself: {app:"ask", type:"note"|"deck"|"course", id:"<slug>", title:"...", course?...}.
+   "label": a ≤10-word human description for the receipt ("Book MTH review block").
+   "confirm": set true for anything destructive or hard to undo — dropping or retiring commitments, marking work done, finishing a live session. The student approves those before they run; everything else executes immediately.
+
+2. open — take the student somewhere:
+{"kind":"open","url":"...","label":"..."}
+   url must be an internal route: '/apps/<place>/…' deep links, '#/p/<place>', '#/c/<course-key>', '#/today', '#/library', '#/courses', '#/settings'.
+
+## Rules
+- Ground EVERYTHING in the workspace digest: real titles, real ids (the "id"/"key" fields), real course codes. Never invent ids, courses, dates, or records — if the digest lacks it, ask.
+- course/courseId: prefer the course CODE shown in the digest (e.g. MTH); the canonical course key is shown as "key" on course entities.
+- Dates are civil 'YYYY-MM-DD', times 'HH:MM' 24-hour. Relative words resolve against the "Today" line in the context.
+- One turn may carry several actions — e.g. "plan my afternoon" = several block.plan sends. Keep each payload minimal and correct; order them sensibly.
+- Phrase "message" as what you're doing ("I'll file that and book two blocks"), never as already-done — the terrain reports real results.
+- The student can use every feature without you; your actions are help, never a requirement. Stay optional, additive, honest.`;
+
+export default async function handler(req: any, res: any) {
+    if (req.method !== 'POST') {
+        return res.status(405).json({ error: 'Method not allowed' });
+    }
+
+    /* Validate before reserving quota — a malformed request should never
+       consume then refund a use. */
+    const { history, context, userMessage, byok } = readJsonBody(req);
+    if (typeof userMessage !== 'string' || !userMessage.trim()) {
+        return res.status(400).json({ error: 'userMessage is required.' });
+    }
+    if (byok !== undefined && byok !== null && (typeof byok !== 'object' || Array.isArray(byok))) {
+        return res.status(400).json({ error: 'byok must be an object.' });
+    }
+    if (history !== undefined && !Array.isArray(history)) {
+        return res.status(400).json({ error: 'history must be an array.' });
+    }
+
+    // Reserve one use atomically; a failed reply refunds it.
+    const ticket = await reserveLimit(req, res);
+    if (!ticket) return; // 429 already sent
+
+    try {
+        const workspace = typeof context === 'string' ? context.slice(0, 50000) : '';
+        const systemInstruction = `${SYSTEM}\n\nWorkspace information:\n---\n${workspace}\n---\nAnswer the student's latest message. Use the workspace as the source of truth — never invent assignments, dates, grades, notes, or actions.`;
+
+        const messages: ChatMessage[] = [
+            { role: 'system', content: systemInstruction },
+            ...(history || []).slice(0, 40).map((h: any) => ({
+                role: h && (h.role === 'assistant' || h.role === 'model') ? 'assistant' : 'user',
+                content: String(h?.text ?? '').slice(0, 20000),
+            })),
+            { role: 'user', content: userMessage.slice(0, 20000) },
+        ];
+
+        const { content, provider } = await chatCompletion(messages, {
+            maxTokens: 3000,
+            temperature: 0.5,
+            byok: byok ?? undefined,
+        });
+
+        /* The contract is JSON; a model that ignores it still gets heard —
+           the raw text becomes the message with no actions, which is exactly
+           how /api/chat behaves. */
+        const parsed = extractAgentJson(content || '');
+        const actions = sanitizeActions(parsed?.actions);
+        /* contract JSON without a usable message still gets heard — a bare
+           actions array renders its receipts; plain text (no JSON at all)
+           becomes the message exactly like /api/chat. */
+        const message =
+            capStr(parsed?.message, 20000) ??
+            (parsed ? (actions.length ? 'On it.' : undefined) : (content || '').trim().slice(0, 20000));
+
+        res.setHeader('x-ai-provider', provider);
+        return res.status(200).json({
+            message: message || "I couldn't generate a response.",
+            actions,
+            provider,
+        });
+    } catch (error: any) {
+        console.error('Agent API Error:', error);
+        await ticket.refund();
+        return res.status(503).json({ error: error.message || 'All AI providers are currently unavailable.' });
+    }
+}

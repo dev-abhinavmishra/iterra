@@ -10,7 +10,7 @@
 import { useFolio } from '../store';
 import { execCommand } from '../../../integration/commands';
 import { addDaysISO, clamp, diffDaysISO, dueDateISO, isoAtTime, todayISO } from './utils';
-import type { Commitment, Course, Term, WorkBlock } from './types';
+import type { Commitment, CommitmentType, Course, Term, WorkBlock } from './types';
 import type { ProposedBlock } from './schedule';
 import { flushNativeStore } from '../../../integration/nativePersistence';
 
@@ -564,6 +564,96 @@ export function registerAdapter() {
     title: 'Syllabus',
     intakes: {
       'study-plan.request': durableIntake(studyPlan),
+      /* {code?, name|title, termId?|term?, instructor?, color?} → file a NEW
+         course on the register — the agent's "set up my semester" path.
+         Dedupes on code; lands on the course dossier. */
+      'course.file': durableIntake(async (rec: any) => {
+        await whenBooted();
+        const s = useFolio.getState();
+        const p = (rec?.payload ?? {}) as Record<string, any>;
+        const code = String(p.code ?? rec?.entity?.course ?? '').trim().slice(0, 40);
+        const name = String(p.name ?? p.title ?? rec?.entity?.title ?? code).trim().slice(0, 120);
+        if (!name) return { url: null, toast: 'course.file needs a name or code' };
+        const existing = Object.values(s.courses).find(
+          (c) => (code && String(c.code).toLowerCase() === code.toLowerCase()) ||
+            String(c.name).toLowerCase() === name.toLowerCase(),
+        );
+        if (existing) {
+          return {
+            url: existing.code ? `#/c/${encodeURIComponent(existing.code)}` : '/apps/syllabus/',
+            toast: `${existing.code || existing.name} is already filed`,
+          };
+        }
+        /* term: explicit local/canonical id, a term name, or the active
+           term (addCourse's own default). */
+        const rawTerm = String(p.termId ?? p.term ?? '');
+        const termKey = rawTerm.replace(/^syllabus:term:/, '');
+        const term =
+          s.terms[termKey] ??
+          Object.values(s.terms).find(
+            (t) => termKey && (t.id === termKey || String(t.name).toLowerCase() === termKey.toLowerCase()),
+          );
+        const COLORS = ['oxblood', 'hunter', 'navy', 'ochre', 'plum', 'teal', 'slate', 'rust'];
+        try {
+          const c = s.addCourse({
+            name,
+            code,
+            instructor: typeof p.instructor === 'string' && p.instructor.trim() ? p.instructor.trim().slice(0, 120) : undefined,
+            color: COLORS.includes(p.color) ? p.color : 'slate',
+            termId: term?.id,
+          });
+          return { url: c.code ? `#/c/${encodeURIComponent(c.code)}` : '/apps/syllabus/' };
+        } catch {
+          return { url: null, toast: 'No active term — file a term in Planning first' };
+        }
+      }),
+      /* {title, type?, course|courseId, due?|dueAt?, minutes?, weight?,
+         detail?} → file a NEW commitment (assignment, exam, quiz…) on the
+         course — the agent's "file this for me" path. Same course
+         resolution as block.plan: canonical key, bare id, or display code. */
+      'commitment.file': durableIntake(async (rec: any) => {
+        await whenBooted();
+        const s = useFolio.getState();
+        const p = (rec?.payload ?? {}) as Record<string, any>;
+        const rawKey = String(
+          p.courseId ??
+          (rec?.entity?.type === 'course'
+            ? rec.entity.courseId ?? rec.entity.key ?? rec.entity.id
+            : rec?.entity?.courseId) ??
+          '',
+        );
+        const courseName = p.course ?? rec?.entity?.course;
+        const localId = rawKey.startsWith(COURSE_KEY) ? rawKey.slice(COURSE_KEY.length) : rawKey;
+        const course =
+          s.courses[localId] ??
+          Object.values(s.courses).find(
+            (c) => courseName && String(c.code).toLowerCase() === String(courseName).toLowerCase(),
+          );
+        if (!course) {
+          const asked = courseName || localId;
+          return {
+            url: null,
+            toast: asked ? `No course “${asked}” in Planning — add it first` : 'commitment.file needs a course',
+          };
+        }
+        const title = typeof p.title === 'string' ? p.title.trim() : '';
+        if (!title) return { url: null, toast: 'commitment.file needs a title' };
+        const TYPES: CommitmentType[] = ['assignment', 'exam', 'quiz', 'reading', 'project', 'lab', 'custom'];
+        const type = TYPES.includes(p.type) ? p.type : 'custom';
+        const dueRaw = typeof p.due === 'string' ? p.due : typeof p.dueAt === 'string' ? p.dueAt.slice(0, 10) : '';
+        const due = /^\d{4}-\d{2}-\d{2}$/.test(dueRaw) ? dueRaw : todayISO();
+        const c = s.addCommitment({
+          courseId: course.id,
+          type,
+          title,
+          detail: typeof p.detail === 'string' && p.detail.trim() ? p.detail.trim().slice(0, 500) : undefined,
+          dueAt: isoAtTime(due, '23:59'),
+          weight: clamp(Math.round(Number(p.weight) || 0), 0, 100),
+          estimatedMinutes: clamp(Math.round(Number(p.minutes) || 0), 0, 6000),
+          pinned: false,
+        });
+        return { url: `/apps/syllabus/?commitment=${encodeURIComponent(c.id)}` };
+      }),
       /* {title, courseId?, course?, date?, minutes?, phase?, label?} → book a
          slip on the folio: the rhythm app files routine sessions here so
          'what's planned' and 'what was done' live on the same ledger.
@@ -720,8 +810,11 @@ export function registerAdapter() {
         await whenBooted();
         const s = useFolio.getState();
         const p = (rec?.payload ?? {}) as Record<string, any>;
-        const bid = typeof p.blockId === 'string' ? p.blockId
-          : (rec?.entity?.type === 'block' && typeof rec.entity.id === 'string' ? rec.entity.id : '');
+        /* senders may carry the canonical key ('syllabus:block:b1') where
+           the local id ('b1') is wanted — accept both */
+        const bid = (typeof p.blockId === 'string' ? p.blockId
+          : (rec?.entity?.type === 'block' && typeof rec.entity.id === 'string' ? rec.entity.id : '')
+        ).replace(/^syllabus:block:/, '');
         const b = bid ? s.blocks[bid] : undefined;
         if (!b) return { url: null, toast: 'that slip no longer exists' };
         const deep = `/apps/syllabus/?block=${encodeURIComponent(b.id)}`;
@@ -745,8 +838,9 @@ export function registerAdapter() {
         await whenBooted();
         const s = useFolio.getState();
         const p = (rec?.payload ?? {}) as Record<string, any>;
-        const cid = typeof p.commitmentId === 'string' ? p.commitmentId
-          : (rec?.entity?.type === 'commitment' && typeof rec.entity.id === 'string' ? rec.entity.id : '');
+        const cid = (typeof p.commitmentId === 'string' ? p.commitmentId
+          : (rec?.entity?.type === 'commitment' && typeof rec.entity.id === 'string' ? rec.entity.id : '')
+        ).replace(/^syllabus:commitment:/, '');
         const c = cid ? s.commitments[cid] : undefined;
         if (!c) return { url: null, toast: 'that commitment no longer exists' };
         const deep = `/apps/syllabus/?commitment=${encodeURIComponent(c.id)}`;
@@ -761,8 +855,9 @@ export function registerAdapter() {
         await whenBooted();
         const s = useFolio.getState();
         const p = (rec?.payload ?? {}) as Record<string, any>;
-        const cid = typeof p.commitmentId === 'string' ? p.commitmentId
-          : (rec?.entity?.type === 'commitment' && typeof rec.entity.id === 'string' ? rec.entity.id : '');
+        const cid = (typeof p.commitmentId === 'string' ? p.commitmentId
+          : (rec?.entity?.type === 'commitment' && typeof rec.entity.id === 'string' ? rec.entity.id : '')
+        ).replace(/^syllabus:commitment:/, '');
         const c = cid ? s.commitments[cid] : undefined;
         if (!c) return { url: null, toast: 'that commitment no longer exists' };
         const deep = `/apps/syllabus/?commitment=${encodeURIComponent(c.id)}`;
@@ -775,8 +870,9 @@ export function registerAdapter() {
         await whenBooted();
         const s = useFolio.getState();
         const p = (rec?.payload ?? {}) as Record<string, any>;
-        const bid = typeof p.blockId === 'string' ? p.blockId
-          : (rec?.entity?.type === 'block' && typeof rec.entity.id === 'string' ? rec.entity.id : '');
+        const bid = (typeof p.blockId === 'string' ? p.blockId
+          : (rec?.entity?.type === 'block' && typeof rec.entity.id === 'string' ? rec.entity.id : '')
+        ).replace(/^syllabus:block:/, '');
         const b = bid ? s.blocks[bid] : undefined;
         if (!b) return { url: null, toast: 'that slip no longer exists' };
         const deep = `/apps/syllabus/?block=${encodeURIComponent(b.id)}`;

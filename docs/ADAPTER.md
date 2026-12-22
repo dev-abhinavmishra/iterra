@@ -103,6 +103,8 @@ Emit only types in the catalogue — others are rejected.
 | `problem.retest` | flashcards | alias of `cards.create` for a diverged attempt |
 | `routine.plan` | rhythm | `{payload:{name, course?, courseId?, dueAt?, perWeek?, minutes?, unit?}}` → real routine on the register |
 | `routine.check` | rhythm | `{entity|payload:{routineId}}` → idempotent today's check-in; `{url:null,navigate:false}` |
+| `course.file` | syllabus | `{payload:{code?, name|title, termId?|term?, instructor?, color?}}` → files a NEW course (dedupes on code/name, lands on `#/c/<code>`); `{url:null,toast}` when no term exists |
+| `commitment.file` | syllabus | `{payload:{title, type?, course?, courseId?, due?|dueAt?: 'YYYY-MM-DD', minutes?, weight?, detail?}}` → files a NEW commitment (assignment/exam/quiz/reading/project/lab/custom) on the course; `{url:'…?commitment=<id>'}` |
 | `block.plan` | syllabus | `{payload:{title, courseId?, course?, date?, start?, minutes?, phase?, label?}}` → a slip on the folio |
 | `block.done` | syllabus | `{entity|payload:{blockId}}` → stamps the slip done off-clock; idempotent; `{url:'…?block=<id>',navigate:false}` |
 | `commitment.done` | syllabus | `{entity|payload:{commitmentId}}` → files the commitment done (weekly ones spawn their next instance); idempotent; `{url:'…?commitment=<id>',navigate:false}` |

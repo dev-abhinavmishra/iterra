@@ -1072,7 +1072,7 @@ export function TodayWorkspace({
 
         {/* ── Ask iterra — the terrain's own assistant, grounded in the
             shared doc index + canonical store ── */}
-        <AskIterra entities={entities} indexes={indexes} shared={shared} />
+        <AskIterra entities={entities} indexes={indexes} shared={shared} onGo={onGo} />
 
         {/* ── Pinned Shelf Strip (when items are pinned) ── */}
         {pins.length > 0 && (

@@ -3,6 +3,7 @@
 // module under test is imported (its subscribe/adapter() calls wire at import
 // time); vi.resetModules per test re-baselines the adapter's diff memory.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { dueDateISO } from './utils';
 
 let puts: any[];
 let removes: string[];
@@ -617,5 +618,98 @@ describe('commitment.drop intake', () => {
     await seedCommitment();
     const res = await adapterOpts.intakes['commitment.drop']({ id: 'cx6', action: 'commitment.drop', payload: { commitmentId: 'ghost' } });
     expect(res).toEqual({ url: null, toast: 'that commitment no longer exists' });
+  });
+});
+
+describe('commitment.file intake', () => {
+  it('files a new commitment on the resolved course and lands on it', async () => {
+    const { useFolio } = await seedAndWire({
+      terms: { t1: mkTerm() },
+      courses: { c1: mkCourse('c1', 'MTH151') },
+    });
+    const res = await adapterOpts.intakes['commitment.file']({
+      id: 'cf1', action: 'commitment.file',
+      payload: { title: 'Problem set 4', type: 'assignment', course: 'MTH151', due: '2026-10-20', minutes: 90, weight: 10 },
+    });
+    const made = Object.values(useFolio.getState().commitments) as any[];
+    expect(made).toHaveLength(1);
+    const c = made[0];
+    expect(c).toMatchObject({
+      courseId: 'c1', type: 'assignment', title: 'Problem set 4',
+      status: 'open', weight: 10, estimatedMinutes: 90,
+    });
+    /* dueAt is a UTC instant — compare the local civil day, not the prefix */
+    expect(dueDateISO(c.dueAt)).toBe('2026-10-20');
+    expect(res.url).toBe(`/apps/syllabus/?commitment=${c.id}`);
+    /* the mirror picks it up like any other commitment */
+    expect(entities.get(`syllabus:commitment:${c.id}`)).toBeTruthy();
+  });
+
+  it('accepts the canonical course key and defaults sane fields', async () => {
+    const { useFolio } = await seedAndWire({
+      terms: { t1: mkTerm() },
+      courses: { c1: mkCourse('c1', 'MTH151') },
+    });
+    const res = await adapterOpts.intakes['commitment.file']({
+      id: 'cf2', action: 'commitment.file',
+      payload: { title: 'Reading response', courseId: 'syllabus:course:c1' },
+    });
+    const c = Object.values(useFolio.getState().commitments)[0] as any;
+    expect(c.type).toBe('custom');
+    expect(c.weight).toBe(0);
+    expect(res.url).toContain(`commitment=${c.id}`);
+  });
+
+  it('explains a missing course or title instead of filing nothing', async () => {
+    await seedAndWire({ terms: { t1: mkTerm() }, courses: { c1: mkCourse('c1', 'MTH151') } });
+    const noCourse = await adapterOpts.intakes['commitment.file']({
+      id: 'cf3', action: 'commitment.file', payload: { title: 'X', course: 'NOPE101' },
+    });
+    expect(noCourse.url).toBeNull();
+    expect(noCourse.toast).toContain('NOPE101');
+    const noTitle = await adapterOpts.intakes['commitment.file']({
+      id: 'cf4', action: 'commitment.file', payload: { course: 'MTH151' },
+    });
+    expect(noTitle).toEqual({ url: null, toast: 'commitment.file needs a title' });
+  });
+});
+
+describe('course.file intake', () => {
+  it('files a new course on the active term and lands on its dossier', async () => {
+    const { useFolio } = await seedAndWire({
+      terms: { t1: mkTerm() },
+    });
+    /* seedAndWire doesn't set activeTermId — point it at t1 like boot does */
+    useFolio.setState({ activeTermId: 't1' } as any);
+    const res = await adapterOpts.intakes['course.file']({
+      id: 'cu1', action: 'course.file',
+      payload: { code: 'MTH301', name: 'Linear Algebra', instructor: 'Prof. Ray' },
+    });
+    const made = Object.values(useFolio.getState().courses) as any[];
+    expect(made).toHaveLength(1);
+    expect(made[0]).toMatchObject({ code: 'MTH301', name: 'Linear Algebra', termId: 't1', instructor: 'Prof. Ray' });
+    expect(res.url).toBe('#/c/MTH301');
+    expect(entities.get(`syllabus:course:${made[0].id}`)).toBeTruthy();
+  });
+
+  it('dedupes on code and explains a missing term', async () => {
+    const { useFolio } = await seedAndWire({
+      terms: { t1: mkTerm() },
+      courses: { c1: mkCourse('c1', 'MTH151') },
+    });
+    useFolio.setState({ activeTermId: 't1' } as any);
+    const dup = await adapterOpts.intakes['course.file']({
+      id: 'cu2', action: 'course.file', payload: { code: 'mth151', name: 'Whatever' },
+    });
+    expect(dup.toast).toContain('already filed');
+    expect(Object.keys(useFolio.getState().courses)).toHaveLength(1);
+
+    /* no active term and none named → honest decline, nothing filed */
+    useFolio.setState({ activeTermId: null } as any);
+    const noTerm = await adapterOpts.intakes['course.file']({
+      id: 'cu3', action: 'course.file', payload: { code: 'PHY101', name: 'Physics' },
+    });
+    expect(noTerm.url).toBeNull();
+    expect(noTerm.toast).toContain('term');
   });
 });

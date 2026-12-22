@@ -1,0 +1,197 @@
+// @vitest-environment jsdom
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  agentChat,
+  describeAction,
+  executeAgentAction,
+  needsConfirm,
+  sanitizeAgentActions,
+  sanitizeOpenUrl,
+} from './agent';
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  delete (window as any).iterra;
+});
+
+describe('sanitizeAgentActions', () => {
+  it('keeps valid send and open actions', () => {
+    const out = sanitizeAgentActions([
+      { kind: 'send', to: 'syllabus', action: 'block.plan', payload: { title: 'review', course: 'MTH' }, label: 'Book review' },
+      { kind: 'open', url: '#/p/timer', label: 'Open timer' },
+    ]);
+    expect(out).toHaveLength(2);
+    expect(out[0]).toMatchObject({ kind: 'send', to: 'syllabus', action: 'block.plan' });
+    expect(out[1]).toMatchObject({ kind: 'open', url: '#/p/timer' });
+  });
+
+  it('drops sends to unknown places or unknown intakes', () => {
+    const out = sanitizeAgentActions([
+      { kind: 'send', to: 'nowhere', action: 'block.plan' },
+      { kind: 'send', to: 'syllabus', action: 'delete.everything' },
+      { kind: 'send', to: 'timer', action: 'block.plan' }, // real intake, wrong place
+      { kind: 'send', to: 'timer', action: 'timer.start' }, // valid
+    ]);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ to: 'timer', action: 'timer.start' });
+  });
+
+  it('strips forged entity keys and oversized payloads', () => {
+    const [a] = sanitizeAgentActions([
+      {
+        kind: 'send', to: 'boxed', action: 'task.add',
+        entity: { app: 'boxed', type: 'task', id: 't1', key: 'boxed:task:evil', title: 'Essay' },
+        payload: { title: 'x'.repeat(20000) },
+      },
+    ]);
+    expect(a.kind === 'send' && a.entity).toMatchObject({ id: 't1', title: 'Essay' });
+    expect(a.kind === 'send' && a.entity && 'key' in a.entity).toBe(false);
+    expect(a.kind === 'send' && a.payload).toBeUndefined();
+  });
+
+  it('drops entities missing the hub-required app/type/id but keeps the action', () => {
+    const [a] = sanitizeAgentActions([
+      {
+        kind: 'send', to: 'syllabus', action: 'commitment.file',
+        entity: { app: 'syllabus', type: 'commitment', title: 'Quiz 1' }, // no id — hub would reject the whole send
+        payload: { title: 'Quiz 1', course: 'MTH' },
+      },
+    ]);
+    expect(a.kind === 'send' && a.entity).toBeUndefined();
+    expect(a.kind === 'send' && a.payload).toMatchObject({ title: 'Quiz 1' });
+  });
+
+  it('rejects non-internal open urls', () => {
+    expect(sanitizeOpenUrl('https://evil.example')).toBeUndefined();
+    expect(sanitizeOpenUrl('javascript:alert(1)')).toBeUndefined();
+    expect(sanitizeOpenUrl('/apps/syllabus/?block=b1')).toBe('/apps/syllabus/?block=b1');
+    expect(sanitizeOpenUrl('#/c/MTH')).toBe('#/c/MTH');
+  });
+
+  it('caps the action count', () => {
+    const many = Array.from({ length: 30 }, () => ({ kind: 'open', url: '#/today' }));
+    expect(sanitizeAgentActions(many)).toHaveLength(16);
+  });
+});
+
+describe('needsConfirm', () => {
+  const send = (to: string, action: string, extra: object = {}) =>
+    ({ kind: 'send' as const, to, action, ...extra });
+
+  it('honours the model confirm flag', () => {
+    expect(needsConfirm(send('boxed', 'task.add', { confirm: true }))).toBe(true);
+    expect(needsConfirm(send('boxed', 'task.add'))).toBe(false);
+  });
+
+  it('forces confirm on irreversible syllabus intakes', () => {
+    expect(needsConfirm(send('syllabus', 'commitment.drop'))).toBe(true);
+    expect(needsConfirm(send('syllabus', 'commitment.done'))).toBe(true);
+    expect(needsConfirm(send('syllabus', 'block.done'))).toBe(true);
+    expect(needsConfirm(send('syllabus', 'block.defer'))).toBe(false);
+    expect(needsConfirm(send('syllabus', 'commitment.file'))).toBe(false);
+  });
+
+  it('gates timer finish but not pause/resume/extend', () => {
+    expect(needsConfirm(send('timer', 'timer.control', { payload: { op: 'finish' } }))).toBe(true);
+    expect(needsConfirm(send('timer', 'timer.control', { payload: { op: 'pause' } }))).toBe(false);
+    expect(needsConfirm(send('timer', 'timer.control', { payload: { op: 'extend', minutes: 10 } }))).toBe(false);
+    expect(needsConfirm(send('timer', 'timer.control'))).toBe(true); // unknown op — don't guess
+  });
+
+  it('never gates open actions', () => {
+    expect(needsConfirm({ kind: 'open', url: '#/today' })).toBe(false);
+  });
+});
+
+describe('describeAction', () => {
+  it('prefers the model label, falls back to verb + place', () => {
+    expect(describeAction({ kind: 'send', to: 'boxed', action: 'task.add', label: 'Add essay' })).toBe('Add essay');
+    expect(describeAction({ kind: 'send', to: 'boxed', action: 'task.add' })).toBe('add → Daily Board');
+    expect(describeAction({ kind: 'open', url: '#/p/timer' })).toBe('Open Timer');
+  });
+});
+
+describe('executeAgentAction', () => {
+  it('routes open actions through onGo', async () => {
+    const onGo = vi.fn();
+    const out = await executeAgentAction({ kind: 'open', url: '#/p/proof' }, { onGo });
+    expect(onGo).toHaveBeenCalledWith('#/p/proof');
+    expect(out.status).toBe('done');
+  });
+
+  it('refuses external open urls without navigating', async () => {
+    const onGo = vi.fn();
+    const out = await executeAgentAction({ kind: 'open', url: 'https://evil.example' }, { onGo });
+    expect(onGo).not.toHaveBeenCalled();
+    expect(out.status).toBe('failed');
+  });
+
+  it('sends through the hub and reports the handler toast', async () => {
+    const send = vi.fn().mockResolvedValue({
+      ok: true, delivered: 'direct', url: '/apps/syllabus/?block=b1', toast: 'Booked — review set',
+    });
+    (window as any).iterra = { send };
+    const out = await executeAgentAction({
+      kind: 'send', to: 'syllabus', action: 'block.plan',
+      payload: { title: 'review set', course: 'MTH' },
+    });
+    expect(send).toHaveBeenCalledWith({
+      to: 'syllabus', action: 'block.plan', entity: undefined, payload: { title: 'review set', course: 'MTH' },
+    });
+    expect(out).toMatchObject({ status: 'done', detail: 'Booked — review set', url: '/apps/syllabus/?block=b1' });
+  });
+
+  it('marks queued sends and hub failures honestly', async () => {
+    (window as any).iterra = { send: vi.fn().mockResolvedValue({ ok: true, delivered: 'queued', url: '/apps/boxed/?intake=i1' }) };
+    const queued = await executeAgentAction({ kind: 'send', to: 'boxed', action: 'task.add', payload: { title: 'x' } });
+    expect(queued.status).toBe('queued');
+    expect(queued.detail).toMatch(/Queued for Daily Board/);
+
+    (window as any).iterra = { send: vi.fn().mockResolvedValue({ ok: false, error: 'unknown place' }) };
+    const failed = await executeAgentAction({ kind: 'send', to: 'boxed', action: 'task.add' });
+    expect(failed.status).toBe('failed');
+    expect(failed.detail).toBe('unknown place');
+  });
+
+  it('fails cleanly with no hub', async () => {
+    const out = await executeAgentAction({ kind: 'send', to: 'boxed', action: 'task.add' });
+    expect(out.status).toBe('failed');
+  });
+});
+
+describe('agentChat', () => {
+  it('returns message + sanitized actions', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        message: 'On it.',
+        provider: 'gemini',
+        actions: [
+          { kind: 'send', to: 'boxed', action: 'task.add', payload: { title: 'Essay' } },
+          { kind: 'send', to: 'boxed', action: 'rm.rf' }, // dropped
+        ],
+      }),
+    }));
+    const res = await agentChat('add my essay to the board');
+    expect(res.message).toBe('On it.');
+    expect(res.provider).toBe('gemini');
+    expect(res.actions).toHaveLength(1);
+    expect(res.actions[0]).toMatchObject({ to: 'boxed', action: 'task.add' });
+  });
+
+  it('returns the service error on failure', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
+      ok: false, status: 503, json: async () => ({ error: 'All AI providers are currently unavailable.' }),
+    }));
+    const res = await agentChat('hi');
+    expect(res.error).toMatch(/unavailable/);
+    expect(res.actions).toEqual([]);
+  });
+
+  it('surfaces unreachable-service errors', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Network failed')));
+    const res = await agentChat('hi');
+    expect(res.error).toMatch(/isn’t reachable/);
+  });
+});

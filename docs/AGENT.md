@@ -1,0 +1,49 @@
+# The agent — Ask iterra acts on the terrain
+
+`/api/chat` answers questions. `/api/agent` (`api/agent.ts`, mirrored to
+`apps/margin/api/` for the dev server — keep them identical) answers AND
+proposes actions. The model replies with one JSON object:
+
+```json
+{ "message": "…markdown reply…", "actions": [ { "kind": "send" | "open", … } ] }
+```
+
+The shell (`shell/src/agent.ts` + `Ask.tsx`) re-validates every action
+against the intake catalogue before anything runs — a hallucinated verb
+dies at the server gate or the client gate, never inside an app.
+
+## Action kinds
+
+- `send` — `{to, action, entity?, payload?, label?, confirm?}` goes through
+  `iterra.send` → the target app's `iterra.adapter({intakes})` handler
+  (the catalogue in ADAPTER.md, plus syllabus's `commitment.file` and
+  `course.file`). The
+  shell's `send.delivered` listener navigates to the handler's `url`
+  unless the handler declined (`navigate:false` / `url:null`) or the send
+  queued for a cold app.
+- `open` — `{url}` must be an internal route: `/apps/<place>/…` or a `#/…`
+  hash route. The shell router (`onGo`) navigates.
+
+## Confirm gate
+
+Actions flagged `confirm: true` by the model — plus a client-side denylist
+(`commitment.drop`, `commitment.done`, `block.done`, `timer.control` with
+`op: 'finish'` or an unknown op) — render as approve/skip cards and do not
+run until the student clicks Run. Everything else executes immediately:
+filing, booking, drafting, starting, checking in are additive work the
+student asked for, and every intake is idempotent or honest about misses.
+
+## Grounding
+
+The chat context is a digest (`terrainDigest` in Ask.tsx): today's date,
+live commons, courses/terms with canonical keys, then filed work rows that
+carry the local `id` lifecycle payloads want (`blockId`, `commitmentId`,
+`routineId`) alongside `key`/`url`. The prompt forbids inventing ids,
+courses, dates, or records — ambiguity gets a question, not a guess.
+
+## Additive by construction
+
+Nothing here is required to use the app: every action is a normal intake
+send or a navigation, the same paths the palette's "send to" already uses.
+With no provider configured the chat simply errors; the terrain is
+unchanged.
