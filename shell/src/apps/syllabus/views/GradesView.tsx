@@ -46,7 +46,6 @@ export function GradesView({ onOpenCourse, onInspect }: {
         </p>
       </header>
 
-      <HacImport />
       <div className="grade-clear-tools">
         {!confirmClear && importedGradeCount > 0 && (
           <button type="button" className="btn btn--ghost grade-clear-open" onClick={() => { setClearMessage(''); setConfirmClear(true); }}>
@@ -84,6 +83,7 @@ export function GradesView({ onOpenCourse, onInspect }: {
         )}
         {clearMessage && <p className="grade-clear-message" role="status">{clearMessage}</p>}
       </div>
+      <HacImport />
       <label className="hac-period-filter">Grading period <select value={period} onChange={e => setPeriod(e.target.value)}><option value="all">All periods</option><option value="1">Period 1 · Semester 1</option><option value="2">Period 2 · Semester 1</option><option value="3">Period 3 · Semester 2</option><option value="4">Period 4 · Semester 2</option><option value="unassigned">Earlier imports · unassigned</option></select></label>
       <GradeInsights courses={courses.filter(course => !course.archived)} commitments={Object.values(commitments)} period={period} />
       {books.length === 0 ? (
