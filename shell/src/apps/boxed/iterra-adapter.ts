@@ -370,6 +370,33 @@ export function registerAdapter() {
           toast: res.adjusted ? `“${hit.task.title}” — ${res.label?.toLowerCase() ?? 'scheduled'}` : `“${hit.task.title}” — boxed ${timeAt(res.start ?? startMin)}`,
         };
       },
+      /* {taskId?|title?, date?} → stamp a boxed task done where it sits —
+         the agent's "mark the essay done". Done-ness lives on the day's
+         block, so a task with no time box can't be marked done — it can
+         only be removed or promoted. Confirm-gated like commitment.done:
+         marking work done is a ledger event. */
+      'task.done': async (rec: any) => {
+        const p = (rec?.payload ?? {}) as Record<string, any>;
+        const ref = taskRef(rec);
+        const date = ref.date ?? todayKey();
+        const e = rec?.entity ?? {};
+        const hit = findTask(
+          date,
+          ref.taskId,
+          typeof p.title === 'string' ? p.title : e.type === 'task' ? e.title : undefined,
+        );
+        if (!hit) return { url: null, toast: 'that task isn’t on the board' };
+        const b = board.getState().days[date] || EMPTY_BOARD;
+        const blk = Object.values(b.blocks).find((x) => x.taskId === hit.id);
+        if (!blk) {
+          return { url: placeUrl(date), navigate: false, toast: `“${hit.task.title}” — not boxed today; schedule it or remove it` };
+        }
+        if (blk.status === 'done') {
+          return { url: placeUrl(date, blk.id), navigate: false, toast: `“${hit.task.title}” — already done` };
+        }
+        board.updateBlock(blk.id, { status: 'done', actualEnd: Date.now() }, date);
+        return { url: placeUrl(date, blk.id), navigate: false, toast: `“${hit.task.title}” — done` };
+      },
     },
     /* keep-alive wake: re-diff the mirror — an external store.remove or a
        missed tick while hidden leaves `published` claiming writes that

@@ -145,4 +145,44 @@ describe('boxed task.* intakes', () => {
     expect(b.dumpOrder).toHaveLength(1); /* no duplicate task was filed */
     expect(res.toast).toContain('essay draft');
   });
+
+  it('task.done stamps the day’s block and is idempotent', async () => {
+    const { board, todayKey } = store;
+    const { ids } = board.addTasks([{ title: 'finish essay' }], todayKey());
+    board.scheduleTask(ids[0], 16 * 60, 45, { date: todayKey() });
+    const res = await adapterOpts.intakes['task.done']({
+      id: 'td1', action: 'task.done', payload: { taskId: ids[0] },
+    });
+    const b = board.getState().days[todayKey()];
+    const blk = Object.values(b.blocks).find((x: any) => x.taskId === ids[0]) as any;
+    expect(blk.status).toBe('done');
+    expect(blk.actualEnd).toBeGreaterThan(0);
+    expect(res.toast).toContain('finish essay');
+    const again = await adapterOpts.intakes['task.done']({
+      id: 'td2', action: 'task.done', payload: { title: 'Finish Essay' },
+    });
+    expect(again.toast).toContain('already done');
+  });
+
+  it('task.done refuses an unboxed task honestly and writes other dates', async () => {
+    const { board, todayKey } = store;
+    const { ids } = board.addTasks([{ title: 'loose end' }], todayKey());
+    const miss = await adapterOpts.intakes['task.done']({
+      id: 'td3', action: 'task.done', payload: { taskId: ids[0] },
+    });
+    expect(miss.toast).toContain('not boxed');
+    /* a future-dated block resolves through the date param, not the active board */
+    const fut = '2026-11-20';
+    const { ids: fids } = board.addTasks([{ title: 'friday box' }], fut);
+    board.scheduleTask(fids[0], 10 * 60, 30, { date: fut });
+    const res = await adapterOpts.intakes['task.done']({
+      id: 'td4', action: 'task.done',
+      entity: { app: 'boxed', type: 'task', id: `${fut}:${fids[0]}`, title: 'friday box' },
+      payload: {},
+    });
+    const fb = board.getState().days[fut];
+    const fblk = Object.values(fb.blocks).find((x: any) => x.taskId === fids[0]) as any;
+    expect(fblk.status).toBe('done');
+    expect(res.url).toContain(`date=${fut}`);
+  });
 });

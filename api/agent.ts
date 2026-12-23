@@ -24,13 +24,13 @@ export const config = {
 const SEND_ACTIONS: Record<string, readonly string[]> = {
     syllabus: ['course.file', 'commitment.file', 'commitment.update', 'block.plan', 'block.move', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
     timer: ['timer.start', 'timer.control'],
-    boxed: ['task.add', 'task.remove', 'task.promote', 'task.schedule'],
+    boxed: ['task.add', 'task.remove', 'task.promote', 'task.schedule', 'task.done'],
     rhythm: ['routine.plan', 'routine.check', 'routine.uncheck', 'routine.archive', 'routine.resume', 'log.activity'],
     flashcards: ['cards.create', 'problem.retest', 'deck.delete'],
     margin: ['note.create', 'note.append'],
     ink: ['note.create', 'note.append'],
     proof: ['step.append', 'problem.create'],
-    gradestack: ['weights.import'],
+    gradestack: ['weights.import', 'test.create', 'grade.enter'],
 };
 
 const MAX_ACTIONS = 16;
@@ -192,6 +192,7 @@ Reply with ONE JSON object and nothing else — no prose before or after:
      · task.remove {taskId?|title?, date?} — delete a task (confirm-gated)
      · task.promote {taskId?|title?, zone?: top|dump, date?} — move between dump and top items
      · task.schedule {taskId?|title?, date?, start?: 'HH:MM', minutes?} — put a time box on the day (files the task first if the title is new)
+     · task.done {taskId?|title?, date?} — mark a boxed task done (only works when the task has a time box that day; confirm-gated)
    - rhythm (Attendance):
      · routine.plan {name, course|courseId?, dueAt?, perWeek?, minutes?, unit?} — put a routine on the register
      · routine.check {routineId, date?, value?} — check in a routine
@@ -206,6 +207,8 @@ Reply with ONE JSON object and nothing else — no prose before or after:
      · margin and ink also have note.append {noteId?|title?, text} — add text onto an existing note/page
    - proof (Calculations): problem.create {prompt|title, topic?, course|courseId?, difficulty?: 1-5, tags?} · step.append {entity}
    - gradestack (Assessments): weights.import {courseId|course} — pull grade categories/weights from Planning
+     · test.create {name, courseName?|course?, numQuestions?, format?, instructorName?} — file a new assessment
+     · grade.enter {testId|testName|testTitle?, studentName?, rawScore|score, maxScore?|outOf?} — record a score (computes % + letter grade; confirm-gated)
 
    "entity" (optional): describes the existing thing the action targets — copy fields VERBATIM from the workspace digest ({app, type, id, title, course, courseId, key…}). It MUST always carry app+type+id — an entity without them is dropped. For lifecycle actions prefer payload ids (blockId/commitmentId/routineId = the entity's "id" field). For brand-new content (a note, a deck, a course being filed) mint a short slug id yourself: {app:"ask", type:"note"|"deck"|"course", id:"<slug>", title:"...", course?...}.
    "label": a ≤10-word human description for the receipt ("Book MTH review block").

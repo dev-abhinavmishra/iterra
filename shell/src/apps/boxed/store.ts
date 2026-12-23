@@ -573,16 +573,16 @@ class BoardStore {
     });
   }
 
-  updateBlock(blockId: string, patch: Partial<Block>): void {
+  updateBlock(blockId: string, patch: Partial<Block>, date = this.state.date): void {
     this.commit(null, (old) => {
-      const board = old.days[old.date];
+      const board = old.days[date];
       const block = board?.blocks[blockId];
       if (!board || !block) return old;
       return {
         ...old,
         days: {
           ...old.days,
-          [old.date]: {
+          [date]: {
             ...board,
             blocks: { ...board.blocks, [blockId]: { ...block, ...patch } },
           },

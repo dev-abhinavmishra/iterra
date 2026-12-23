@@ -45,7 +45,7 @@ nothing ran yet, so there is nothing new to report.
 
 Actions flagged `confirm: true` by the model — plus a client-side denylist
 (`commitment.drop`, `commitment.done`, `block.done`, `task.remove`,
-`deck.delete`, `timer.control` with `op: 'finish'` or an unknown op) — render as
+`task.done`, `grade.enter`, `deck.delete`, `timer.control` with `op: 'finish'` or an unknown op) — render as
 approve/skip cards and do not
 run until the student clicks Run. Everything else executes immediately:
 filing, booking, drafting, starting, checking in are additive work the

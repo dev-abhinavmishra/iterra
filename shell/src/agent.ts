@@ -48,13 +48,13 @@ export interface AgentChatResult {
 const SEND_ACTIONS: Record<string, readonly string[]> = {
   syllabus: ['course.file', 'commitment.file', 'commitment.update', 'block.plan', 'block.move', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
   timer: ['timer.start', 'timer.control'],
-  boxed: ['task.add', 'task.remove', 'task.promote', 'task.schedule'],
+  boxed: ['task.add', 'task.remove', 'task.promote', 'task.schedule', 'task.done'],
   rhythm: ['routine.plan', 'routine.check', 'routine.uncheck', 'routine.archive', 'routine.resume', 'log.activity'],
   flashcards: ['cards.create', 'problem.retest', 'deck.delete'],
   margin: ['note.create', 'note.append'],
   ink: ['note.create', 'note.append'],
   proof: ['step.append', 'problem.create'],
-  gradestack: ['weights.import'],
+  gradestack: ['weights.import', 'test.create', 'grade.enter'],
 };
 
 const MAX_ACTIONS = 16;
@@ -173,6 +173,8 @@ const FORCED_CONFIRM = new Set([
   'syllabus:commitment.done',
   'syllabus:block.done',
   'boxed:task.remove',
+  'boxed:task.done',
+  'gradestack:grade.enter',
   'flashcards:deck.delete',
 ]);
 

@@ -120,11 +120,14 @@ Emit only types in the catalogue — others are rejected.
 | `block.move` | syllabus | `{entity|payload:{blockId, date?, start?: 'HH:MM', minutes?}}` → re-slots a planned slip (date/start/minutes, any subset); stamped slips refuse; `{url:'…?block=<id>',navigate:false}` |
 | `problem.create` | proof | `{payload:{topic?, prompt?, course?, courseId?, difficulty?, tags?, source?}}` → a problem on the bench |
 | `weights.import` | gradestack | `{payload:{courseId}}` → pull categories/weights from syllabus |
+| `test.create` | gradestack | `{entity|payload:{name|title, courseName?|course?, numQuestions?, format?, instructorName?}}` → files a new assessment; `{url:'…?assessment=<id>',toast}` |
+| `grade.enter` | gradestack | `{entity|payload:{testId|testName|testTitle?, studentName?, studentId?, rawScore|score, maxScore?|outOf?}}` → records a score (computes % + letter against the store's grading scale, files an unflagged scan); confirm-gated |
 | `study-plan.request` | syllabus | `{payload:{courseId, examId?}}` → open generated plan |
 | `task.add` | boxed | `{entity|payload:{title, estimateMin?, zone?, date?, course?, courseId?, topic?, commitmentId?}}` → a row in the brain dump (`zone:'top'` files into priorities); redelivery dedupes on the intake id; `{url:'…?date=<d>',toast}` |
 | `task.remove` | boxed | `{entity|payload:{taskId?, title?, date?}}` → deletes the task (entity id `<date>:<taskId>` splits into both); `{url:'…?date=<d>',navigate:false}` |
 | `task.promote` | boxed | `{entity|payload:{taskId?, title?, zone?: 'top'|'dump', date?}}` → moves between brain dump and top items; `{url:'…?date=<d>',navigate:false}` |
 | `task.schedule` | boxed | `{entity|payload:{taskId?, title?, date?, start?: 'HH:MM', minutes?}}` → books a time box (files the task first when only a title is given); falls forward to the next free slot on collision; `{url:'…?date=<d>&focusBlock=<id>'}` |
+| `task.done` | boxed | `{entity|payload:{taskId?, title?, date?}}` → stamps the day's block `done` (task must have a time box that day; unboxed tasks are refused honestly); confirm-gated |
 | `event.intake` | rhythm | legacy `?event` query intake — keep working |
 
 Anything else: the intake stays `pending` until an app registers a handler.
