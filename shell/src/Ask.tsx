@@ -46,8 +46,9 @@ interface AskMessage extends AiChatTurn {
 
 const SUGGESTIONS = [
   'Brief my day — what’s due and what should I focus on?',
-  'What should I review first today?',
-  'Plan a study block for MTH tomorrow afternoon',
+  'How am I doing in my courses — any grades to worry about?',
+  'How much have I actually studied this week?',
+  'Plan a study block for tomorrow afternoon',
   'File my essay as an assignment due Friday',
 ];
 

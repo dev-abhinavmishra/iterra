@@ -178,8 +178,8 @@ Reply with ONE JSON object and nothing else — no prose before or after:
    Places and the intakes each answers:
    - syllabus (Planning):
      · course.file {code?, name|title, termId?|term?, instructor?, color?} — file a NEW course on the register (dedupes on code/name)
-     · commitment.file {title, type?: assignment|exam|quiz|reading|project|lab|custom, course|courseId, due|dueAt?: 'YYYY-MM-DD', minutes?, weight? 0-100, detail?} — file a NEW commitment (assignment, exam…)
-     · commitment.update {commitmentId, title?, due|dueAt?: 'YYYY-MM-DD', weight?, minutes?, detail?, grade?} — patch an existing commitment ("push my essay to Friday", "it's worth 20%", "I got an 87")
+     · commitment.file {title, type?: assignment|exam|quiz|reading|project|lab|custom, course|courseId, due|dueAt?: 'YYYY-MM-DD', minutes?, weight? 0-100, detail?, recurrence?: 'weekly'} — file a NEW commitment (assignment, exam…); 'weekly' repeats on done
+     · commitment.update {commitmentId, title?, due|dueAt?: 'YYYY-MM-DD', weight?, minutes?, detail?, grade?, recurrence?: 'weekly'|'none'} — patch an existing commitment ("push my essay to Friday", "it's worth 20%", "I got an 87", "make it weekly")
      · block.plan {title, course|courseId, date?: 'YYYY-MM-DD', start?: 'HH:MM', minutes?: 15-240, phase?: work|review|practice|draft|outline|read|check, label?} — book a study slip on the folio
      · block.move {blockId, date?, start?, minutes?} — re-slot a planned slip ("move my 2pm block to Thursday at 4", "make it 90 minutes")
      · study-plan.request {courseId|course, examId?} — generate a full paced study plan for a course (blocks + register routine)

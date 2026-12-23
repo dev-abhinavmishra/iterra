@@ -726,6 +726,24 @@ describe('commitment.file intake', () => {
     expect(res.url).toContain(`commitment=${c.id}`);
   });
 
+  it('files a weekly commitment when asked and stays one-off by default', async () => {
+    const { useFolio } = await seedAndWire({
+      terms: { t1: mkTerm() },
+      courses: { c1: mkCourse('c1', 'MTH151') },
+    });
+    await adapterOpts.intakes['commitment.file']({
+      id: 'cf5', action: 'commitment.file',
+      payload: { title: 'Weekly reading', type: 'reading', course: 'MTH151', recurrence: 'weekly' },
+    });
+    await adapterOpts.intakes['commitment.file']({
+      id: 'cf6', action: 'commitment.file',
+      payload: { title: 'One-off quiz', type: 'quiz', course: 'MTH151' },
+    });
+    const all = Object.values(useFolio.getState().commitments) as any[];
+    expect(all.find((c) => c.title === 'Weekly reading')?.recurrence).toBe('weekly');
+    expect(all.find((c) => c.title === 'One-off quiz')?.recurrence).toBeUndefined();
+  });
+
   it('explains a missing course or title instead of filing nothing', async () => {
     await seedAndWire({ terms: { t1: mkTerm() }, courses: { c1: mkCourse('c1', 'MTH151') } });
     const noCourse = await adapterOpts.intakes['commitment.file']({
@@ -800,6 +818,18 @@ describe('commitment.update intake', () => {
     });
     expect(bad.toast).toContain('0–100');
     expect((useFolio.getState().commitments.k1 as any).grade).toBe(87);
+  });
+
+  it('sets and clears recurrence through the update verb', async () => {
+    const useFolio = await seedCommitment();
+    await adapterOpts.intakes['commitment.update']({
+      id: 'cu8', action: 'commitment.update', payload: { commitmentId: 'k1', recurrence: 'weekly' },
+    });
+    expect((useFolio.getState().commitments.k1 as any).recurrence).toBe('weekly');
+    await adapterOpts.intakes['commitment.update']({
+      id: 'cu9', action: 'commitment.update', payload: { commitmentId: 'k1', recurrence: 'none' },
+    });
+    expect((useFolio.getState().commitments.k1 as any).recurrence).toBeUndefined();
   });
 
   it('explains when the commitment is gone', async () => {

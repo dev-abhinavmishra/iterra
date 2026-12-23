@@ -651,6 +651,9 @@ export function registerAdapter() {
           weight: clamp(Math.round(Number(p.weight) || 0), 0, 100),
           estimatedMinutes: clamp(Math.round(Number(p.minutes) || 0), 0, 6000),
           pinned: false,
+          /* 'weekly' → done spawns the next instance a week out — the
+             agent's "reading every week" path */
+          recurrence: p.recurrence === 'weekly' ? 'weekly' : undefined,
         });
         return { url: `/apps/syllabus/?commitment=${encodeURIComponent(c.id)}` };
       }),
@@ -906,6 +909,9 @@ export function registerAdapter() {
           }
           patch.grade = Math.round(g);
         }
+        /* recurrence: 'weekly' sets the repeating flag; 'none'/'' clears it */
+        if (p.recurrence === 'weekly') patch.recurrence = 'weekly';
+        else if (p.recurrence === 'none' || p.recurrence === '' || p.recurrence === null) patch.recurrence = undefined;
         if (!Object.keys(patch).length) {
           return { url: deep, navigate: false, toast: `${c.title} — nothing to change` };
         }
