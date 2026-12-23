@@ -39,6 +39,22 @@ describe('terrainDigest computed sections', () => {
     expect(out).not.toContain('40%');
   });
 
+  it('rolls timer sessions into a 7-day focus total with a per-course split', () => {
+    const recent = Date.now() - 2 * 86400000;
+    const old = Date.now() - 30 * 86400000;
+    const out = terrainDigest([
+      ent({ app: 'timer', type: 'session', id: 's1', title: 'math drill', course: 'MTH', createdAt: recent, data: { minutes: 45, endedAt: recent } }),
+      ent({ app: 'timer', type: 'session', id: 's2', title: 'reading', course: 'ENG', createdAt: recent, data: { minutes: 30, endedAt: recent } }),
+      ent({ app: 'timer', type: 'session', id: 's3', title: 'old session', course: 'MTH', createdAt: old, data: { minutes: 500, endedAt: old } }),
+      ent({ app: 'timer', type: 'session', id: 's4', title: 'no minutes', data: {} }),
+    ], {}, {});
+    expect(out).toContain('## Focus');
+    /* 45+30 = 75m this week; the 500m month-old session and the empty one stay out */
+    expect(out).toContain('last 7 days: 1h 15m across 2 sessions');
+    expect(out).toContain('by course: MTH 45m · ENG 30m');
+    expect(out).not.toContain('500m');
+  });
+
   it('omits both sections when there is nothing to compute', () => {
     const out = terrainDigest([ent({ title: 'Loose note' })], {}, {});
     expect(out).not.toContain('## Attention');

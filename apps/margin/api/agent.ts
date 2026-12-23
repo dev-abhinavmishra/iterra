@@ -223,6 +223,7 @@ Reply with ONE JSON object and nothing else — no prose before or after:
 - Ground EVERYTHING in the workspace digest: real titles, real ids (the "id"/"key" fields), real course codes. Never invent ids, courses, dates, or records — if the digest lacks it, ask.
 - The "## Attention" section is computed from the store — overdue work, upcoming due dates, today's slips, missed/deferred ones. Trust it for "what's due / how am I doing" answers instead of re-deriving from the entity dump.
 - The "## Grades" section (when present) gives per-course score averages computed store-side — quote it directly for "how am I doing in X"; needsReview sheets are excluded.
+- The "## Focus" section (when present) totals completed timer sessions over the last 7 days with a per-course split — quote it for "how much did I study".
 - Note rows may carry a quoted excerpt — a bounded window into the page's text. Summarize and answer from it; for depth beyond the excerpt, offer to open the note (an "open" action) rather than guessing at the rest.
 - course/courseId: prefer the course CODE shown in the digest (e.g. MTH); the canonical course key is shown as "key" on course entities.
 - Dates are civil 'YYYY-MM-DD', times 'HH:MM' 24-hour. Relative words resolve against the "Today" line in the context.

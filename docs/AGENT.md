@@ -59,7 +59,8 @@ section (register routines still open today, overdue commitments,
 due-within-7-days, today's slips, missed or
 deferred blocks), a `## Grades` rollup (per-course averages from
 gradestack sheets + returned commitment scores, needsReview excluded),
-then filed work rows that carry scalar `data` facts
+a `## Focus` rollup (timer sessions over the last 7 days, per-course
+split), then filed work rows that carry scalar `data` facts
 (due dates, statuses, grades) plus the local `id` lifecycle payloads want
 (`blockId`, `commitmentId`, `routineId`, `taskId`) alongside
 `key`/`url`, plus a quoted `excerpt` on note rows — a bounded

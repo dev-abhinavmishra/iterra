@@ -226,6 +226,37 @@ export function terrainDigest(
     }
   }
 
+  /* ── focus: completed timer sessions rolled up — "how much did I study"
+     is a sum, not a row scan. Sessions carry data.minutes + endedAt (epoch
+     ms); window is the last 7 days plus today separately. */
+  const sessions = (entities || []).filter(e =>
+    e?.app === 'timer' && e?.type === 'session' &&
+    typeof (e.data as any)?.minutes === 'number' && (e.data as any).minutes > 0,
+  );
+  if (sessions.length) {
+    const endedOf = (e: StoreEntity) => {
+      const v = (e.data as any)?.endedAt;
+      return typeof v === 'number' && Number.isFinite(v) ? v : (e.createdAt || 0);
+    };
+    const weekAgo = now.getTime() - 7 * dayMs;
+    const recent = sessions.filter(e => endedOf(e) >= weekAgo);
+    if (recent.length) {
+      const fmt = (mins: number) => mins >= 60 ? `${Math.floor(mins / 60)}h ${String(Math.round(mins % 60)).padStart(2, '0')}m` : `${Math.round(mins)}m`;
+      const total = recent.reduce((a, e) => a + (e.data as any).minutes, 0);
+      const todayMin = recent.filter(e => { const d = new Date(endedOf(e)); return localISO(d) === todayKey; })
+        .reduce((a, e) => a + (e.data as any).minutes, 0);
+      push('## Focus — computed from the store');
+      push(`- last 7 days: ${fmt(total)} across ${recent.length} session${recent.length === 1 ? '' : 's'}${todayMin ? ` · today ${fmt(todayMin)}` : ''}`);
+      const byCourse = new Map<string, number>();
+      for (const e of recent) {
+        const k = (e.course || 'unfiled').trim() || 'unfiled';
+        byCourse.set(k, (byCourse.get(k) ?? 0) + (e.data as any).minutes);
+      }
+      const top = [...byCourse.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+      if (top.length) push(`- by course: ${top.map(([c, m]) => `${c} ${fmt(m)}`).join(' · ')}`);
+    }
+  }
+
   push('## Filed work (newest first, capped)');
   const ents = [...(entities || [])]
     .filter(e => e?.title && e.type !== 'course' && e.type !== 'term')
