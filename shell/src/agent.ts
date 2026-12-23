@@ -46,13 +46,13 @@ export interface AgentChatResult {
    keep the two catalogues identical (the server drops unknowns first; this
    is the second gate before anything reaches a live adapter). */
 const SEND_ACTIONS: Record<string, readonly string[]> = {
-  syllabus: ['course.file', 'commitment.file', 'block.plan', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
+  syllabus: ['course.file', 'commitment.file', 'commitment.update', 'block.plan', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
   timer: ['timer.start', 'timer.control'],
-  boxed: ['task.add'],
-  rhythm: ['routine.plan', 'routine.check', 'log.activity'],
-  flashcards: ['cards.create', 'problem.retest'],
+  boxed: ['task.add', 'task.remove', 'task.promote', 'task.schedule'],
+  rhythm: ['routine.plan', 'routine.check', 'routine.archive', 'log.activity'],
+  flashcards: ['cards.create', 'problem.retest', 'deck.delete'],
   margin: ['note.create'],
-  ink: ['note.create'],
+  ink: ['note.create', 'note.append'],
   proof: ['step.append', 'problem.create'],
   gradestack: ['weights.import'],
 };
@@ -172,6 +172,8 @@ const FORCED_CONFIRM = new Set([
   'syllabus:commitment.drop',
   'syllabus:commitment.done',
   'syllabus:block.done',
+  'boxed:task.remove',
+  'flashcards:deck.delete',
 ]);
 
 export function needsConfirm(a: AgentAction): boolean {
@@ -287,6 +289,9 @@ export const agentChat = async (
     const res = await fetch('/api/agent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      /* the server fails over between providers, each capped at 75s — a
+         client-side ceiling keeps a total outage from spinning forever */
+      signal: AbortSignal.timeout(110_000),
       body: JSON.stringify({
         userMessage: msg.slice(0, 20000),
         context: (opts.context || '').slice(0, 50000),
@@ -307,7 +312,13 @@ export const agentChat = async (
       suggestions: sanitizeSuggestions(data.suggestions),
       provider: typeof data.provider === 'string' ? data.provider : undefined,
     };
-  } catch {
-    return { message: '', actions: [], error: UNREACHABLE };
+  } catch (e) {
+    return {
+      message: '',
+      actions: [],
+      error: e instanceof DOMException && e.name === 'TimeoutError'
+        ? 'Iterra took too long to answer — the AI providers are slow right now. Try again in a moment.'
+        : UNREACHABLE,
+    };
   }
 };

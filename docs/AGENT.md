@@ -33,8 +33,9 @@ dies at the server gate or the client gate, never inside an app.
 ## Confirm gate
 
 Actions flagged `confirm: true` by the model — plus a client-side denylist
-(`commitment.drop`, `commitment.done`, `block.done`, `timer.control` with
-`op: 'finish'` or an unknown op) — render as approve/skip cards and do not
+(`commitment.drop`, `commitment.done`, `block.done`, `task.remove`,
+`deck.delete`, `timer.control` with `op: 'finish'` or an unknown op) — render as
+approve/skip cards and do not
 run until the student clicks Run. Everything else executes immediately:
 filing, booking, drafting, starting, checking in are additive work the
 student asked for, and every intake is idempotent or honest about misses.
@@ -42,9 +43,12 @@ student asked for, and every intake is idempotent or honest about misses.
 ## Grounding
 
 The chat context is a digest (`terrainDigest` in Ask.tsx): today's date,
-live commons, courses/terms with canonical keys, then filed work rows that
-carry the local `id` lifecycle payloads want (`blockId`, `commitmentId`,
-`routineId`) alongside `key`/`url`. The prompt forbids inventing ids,
+live commons, courses/terms with canonical keys, a computed `## Attention`
+section (overdue commitments, due-within-7-days, today's slips, missed or
+deferred blocks), then filed work rows that carry scalar `data` facts
+(due dates, statuses, grades) plus the local `id` lifecycle payloads want
+(`blockId`, `commitmentId`, `routineId`, `taskId`) alongside
+`key`/`url`. The prompt forbids inventing ids,
 courses, dates, or records — ambiguity gets a question, not a guess.
 
 ## Additive by construction

@@ -188,3 +188,29 @@ describe('card.reviewed + rhythm tail', () => {
     expect(calls.sends.find(s => s.to === 'rhythm')).toBeUndefined();
   });
 });
+
+describe('deck.delete intake', () => {
+  it('deletes by entity id and by title, reselection included', async () => {
+    const { w, calls, api, state } = boot();
+    const id = seedDeck(w, 'Trig identities');
+    seedDeck(w, 'Bio terms');
+    state.currentId = id;
+    const res = await api.handleDeckDelete({
+      action: 'deck.delete',
+      entity: { app: 'flashcards', type: 'deck', id, title: 'Trig identities' },
+      payload: {},
+    });
+    expect(state.decks[id]).toBeUndefined();
+    expect(Object.keys(state.decks)).toHaveLength(1);
+    /* the deleted deck was open — the remaining one took its place */
+    expect(state.currentId).not.toBe(id);
+    expect(state.currentId).toBeTruthy();
+    expect(res).toMatchObject({ url: '/apps/flashcards/', navigate: false });
+    expect(res.toast).toContain('Trig identities');
+    /* a second delete by title finds nothing left to confuse */
+    const gone = await api.handleDeckDelete({
+      action: 'deck.delete', payload: { deckTitle: 'no such deck' },
+    });
+    expect(gone).toEqual({ url: null, toast: 'that deck no longer exists' });
+  });
+});

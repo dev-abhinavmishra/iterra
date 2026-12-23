@@ -71,6 +71,18 @@ describe('sanitizeActions', () => {
     expect(a.payload).toMatchObject({ title: 'Quiz 1' });
   });
 
+  it('accepts the newer lifecycle and board verbs', () => {
+    const out = sanitizeActions([
+      { kind: 'send', to: 'syllabus', action: 'commitment.update', payload: { commitmentId: 'k1', due: '2026-10-30' } },
+      { kind: 'send', to: 'boxed', action: 'task.schedule', payload: { title: 'essay', start: '16:00', minutes: 45 } },
+      { kind: 'send', to: 'boxed', action: 'task.remove', payload: { taskId: 't1' } },
+      { kind: 'send', to: 'boxed', action: 'task.promote', payload: { title: 'x', zone: 'top' } },
+    ]);
+    expect(out.map(a => `${a.to}:${a.action}`)).toEqual([
+      'syllabus:commitment.update', 'boxed:task.schedule', 'boxed:task.remove', 'boxed:task.promote',
+    ]);
+  });
+
   it('caps the batch at 16 actions', () => {
     const many = Array.from({ length: 40 }, () => ({ kind: 'open', url: '#/today' }));
     expect(sanitizeActions(many)).toHaveLength(16);

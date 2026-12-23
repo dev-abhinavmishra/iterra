@@ -674,6 +674,64 @@ describe('commitment.file intake', () => {
   });
 });
 
+describe('commitment.update intake', () => {
+  const seedCommitment = async (over: Record<string, any> = {}) => {
+    const { useFolio } = await seedAndWire({
+      terms: { t1: mkTerm() },
+      courses: { c1: mkCourse('c1', 'MTH151') },
+      commitments: { k1: mkCommitment('k1', 'c1', { title: 'Problem set 4', ...over }) },
+    });
+    return useFolio;
+  };
+
+  it('moves the due date and keeps the commitment’s own time-of-day', async () => {
+    const useFolio = await seedCommitment({ dueAt: '2026-10-20T14:30:00' });
+    const res = await adapterOpts.intakes['commitment.update']({
+      id: 'cu1', action: 'commitment.update', payload: { commitmentId: 'k1', due: '2026-10-27' },
+    });
+    const c = useFolio.getState().commitments.k1 as any;
+    expect(dueDateISO(c.dueAt)).toBe('2026-10-27');
+    /* the 14:30 wall-clock survives a date-only patch */
+    expect(new Date(c.dueAt).getHours()).toBe(14);
+    expect(res).toMatchObject({ url: '/apps/syllabus/?commitment=k1', navigate: false });
+    expect(res.toast).toContain('due 2026-10-27');
+  });
+
+  it('patches title, weight and minutes together', async () => {
+    const useFolio = await seedCommitment();
+    const res = await adapterOpts.intakes['commitment.update']({
+      id: 'cu2', action: 'commitment.update',
+      entity: { key: 'syllabus:commitment:k1', app: 'syllabus', type: 'commitment', id: 'k1' },
+      payload: { title: 'Problem set 4 (revised)', weight: '25', minutes: 60 },
+    });
+    const c = useFolio.getState().commitments.k1 as any;
+    expect(c).toMatchObject({ title: 'Problem set 4 (revised)', weight: 25, estimatedMinutes: 60 });
+    expect(res.toast).toContain('renamed');
+  });
+
+  it('clamps weight, ignores junk fields, and says so on an empty patch', async () => {
+    const useFolio = await seedCommitment({ weight: 10 });
+    await adapterOpts.intakes['commitment.update']({
+      id: 'cu3', action: 'commitment.update', payload: { commitmentId: 'k1', weight: 140, status: 'done', bogus: 1 },
+    });
+    const c = useFolio.getState().commitments.k1 as any;
+    expect(c.weight).toBe(100);
+    expect(c.status).toBe('open'); /* status isn't patchable through this verb */
+    const res = await adapterOpts.intakes['commitment.update']({
+      id: 'cu4', action: 'commitment.update', payload: { commitmentId: 'k1', weight: 'abc', due: 'not-a-date' },
+    });
+    expect(res.toast).toContain('nothing to change');
+  });
+
+  it('explains when the commitment is gone', async () => {
+    await seedCommitment();
+    const res = await adapterOpts.intakes['commitment.update']({
+      id: 'cu5', action: 'commitment.update', payload: { commitmentId: 'ghost', due: '2026-10-27' },
+    });
+    expect(res).toEqual({ url: null, toast: 'that commitment no longer exists' });
+  });
+});
+
 describe('course.file intake', () => {
   it('files a new course on the active term and lands on its dossier', async () => {
     const { useFolio } = await seedAndWire({

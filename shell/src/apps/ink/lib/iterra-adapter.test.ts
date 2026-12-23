@@ -1,7 +1,7 @@
 // Contract pin — ink's canonical-store adapter shapes.
 // Pure helpers only: entity builder, intake doc seeding, first-line extraction.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { firstLine, intakeDoc, noteEntity } from './iterra-adapter';
+import { docWithAppended, firstLine, intakeDoc, noteEntity } from './iterra-adapter';
 import type { Note } from '../store';
 
 const doc = (texts: string[]) =>
@@ -86,5 +86,23 @@ describe('note.create intake', () => {
     const d = JSON.parse(intakeDoc({ entity: { title: 'T' } }));
     expect(d.content[0].type).toBe('heading');
     expect(d.content.some((n: { type: string }) => n.type === 'paragraph')).toBe(true);
+  });
+});
+
+describe('docWithAppended (note.append)', () => {
+  it('appends one paragraph per line and counts words', () => {
+    const { content, words } = docWithAppended(doc(['first']), 'second line\nthird line');
+    const d = JSON.parse(content);
+    expect(d.content).toHaveLength(3);
+    expect(d.content[1].content[0].text).toBe('second line');
+    expect(d.content[2].content[0].text).toBe('third line');
+    expect(words).toBe(4);
+  });
+
+  it('a missing or corrupt doc restarts fresh', () => {
+    const a = docWithAppended(undefined, 'hello there');
+    expect(JSON.parse(a.content).content).toHaveLength(1);
+    const b = docWithAppended('{not json', 'hello there');
+    expect(JSON.parse(b.content).content).toHaveLength(1);
   });
 });

@@ -96,15 +96,19 @@ Emit only types in the catalogue — others are rejected.
 | `cards.create` | flashcards | `{entity|payload:{cards:[{q,a,ex?}], deckTitle?, course?, courseId?}}` → creates a deck, returns `{url}` |
 | `note.create` | margin | `{entity}` → new note seeded from the entity |
 | `note.create` | ink | `{entity}` → new page |
+| `note.append` | ink | `{noteId?\|title?, text}` → append paragraphs to an existing page |
 | `step.append` | proof | `{entity}` → attach as a step/reference |
 | `log.activity` | rhythm | `{payload:{kind,minutes?,course?,courseId?,label?,at?}}` |
 | `timer.start` | timer | `{payload:{label?, minutes?, thenBreak?, commitmentId?, course?, courseId?}}` → focused session bound to it; `thenBreak` (1-60) chains a recess (the deep-link `break` param) |
 | `timer.control` | timer | `{payload:{op:'pause'|'resume'|'finish'}}` → steers the live session (finish logs elapsed only) |
 | `problem.retest` | flashcards | alias of `cards.create` for a diverged attempt |
+| `deck.delete` | flashcards | `{entity|payload:{deckId?, deckTitle?}}` → deletes the deck + its cards (mirror sweeps orphaned entities); reselects/rerenders like the UI delete; `{url:'…',navigate:false}` |
 | `routine.plan` | rhythm | `{payload:{name, course?, courseId?, dueAt?, perWeek?, minutes?, unit?}}` → real routine on the register |
 | `routine.check` | rhythm | `{entity|payload:{routineId}}` → idempotent today's check-in; `{url:null,navigate:false}` |
+| `routine.archive` | rhythm | `{entity|payload:{routineId}}` → parks the routine (`status:'archived'`, reversible from its page); `{url:'…?routine=<name>',navigate:false}` |
 | `course.file` | syllabus | `{payload:{code?, name|title, termId?|term?, instructor?, color?}}` → files a NEW course (dedupes on code/name, lands on `#/c/<code>`); `{url:null,toast}` when no term exists |
 | `commitment.file` | syllabus | `{payload:{title, type?, course?, courseId?, due?|dueAt?: 'YYYY-MM-DD', minutes?, weight?, detail?}}` → files a NEW commitment (assignment/exam/quiz/reading/project/lab/custom) on the course; `{url:'…?commitment=<id>'}` |
+| `commitment.update` | syllabus | `{entity|payload:{commitmentId, title?, due?|dueAt?: 'YYYY-MM-DD', weight?, minutes?, detail?}}` → patches an existing commitment in place (date-only `due` keeps the commitment's own time-of-day); idempotent-ish — an empty patch toasts "nothing to change"; `{url:'…?commitment=<id>',navigate:false}` |
 | `block.plan` | syllabus | `{payload:{title, courseId?, course?, date?, start?, minutes?, phase?, label?}}` → a slip on the folio |
 | `block.done` | syllabus | `{entity|payload:{blockId}}` → stamps the slip done off-clock; idempotent; `{url:'…?block=<id>',navigate:false}` |
 | `commitment.done` | syllabus | `{entity|payload:{commitmentId}}` → files the commitment done (weekly ones spawn their next instance); idempotent; `{url:'…?commitment=<id>',navigate:false}` |
@@ -114,6 +118,9 @@ Emit only types in the catalogue — others are rejected.
 | `weights.import` | gradestack | `{payload:{courseId}}` → pull categories/weights from syllabus |
 | `study-plan.request` | syllabus | `{payload:{courseId, examId?}}` → open generated plan |
 | `task.add` | boxed | `{entity|payload:{title, estimateMin?, zone?, date?, course?, courseId?, topic?, commitmentId?}}` → a row in the brain dump (`zone:'top'` files into priorities); redelivery dedupes on the intake id; `{url:'…?date=<d>',toast}` |
+| `task.remove` | boxed | `{entity|payload:{taskId?, title?, date?}}` → deletes the task (entity id `<date>:<taskId>` splits into both); `{url:'…?date=<d>',navigate:false}` |
+| `task.promote` | boxed | `{entity|payload:{taskId?, title?, zone?: 'top'|'dump', date?}}` → moves between brain dump and top items; `{url:'…?date=<d>',navigate:false}` |
+| `task.schedule` | boxed | `{entity|payload:{taskId?, title?, date?, start?: 'HH:MM', minutes?}}` → books a time box (files the task first when only a title is given); falls forward to the next free slot on collision; `{url:'…?date=<d>&focusBlock=<id>'}` |
 | `event.intake` | rhythm | legacy `?event` query intake — keep working |
 
 Anything else: the intake stays `pending` until an app registers a handler.

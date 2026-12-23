@@ -140,3 +140,24 @@ describe('persistence', () => {
   board.undo();
   expect(board.getState().days[todayKey()].tasks[ids[0]].courseId).toBeUndefined();
 });
+
+describe('removeTask', () => {
+  it('removes a task from an explicit date, not just the current board', () => {
+    board.addTasks([{ title: 'future task' }], '2026-11-20');
+    board.addTasks([{ title: 'today task' }], todayKey());
+    const fut = board.getState().days['2026-11-20'];
+    const today = board.getState().days[todayKey()];
+    const futId = fut.dumpOrder[0];
+    const todayId = today.dumpOrder[0];
+    /* default date = current board: the future task survives */
+    board.removeTask(todayId);
+    expect(board.getState().days[todayKey()].tasks[todayId]).toBeUndefined();
+    expect(board.getState().days['2026-11-20'].tasks[futId]).toBeTruthy();
+    /* explicit date reaches back boards */
+    board.removeTask(futId, '2026-11-20');
+    expect(board.getState().days['2026-11-20'].tasks[futId]).toBeUndefined();
+    /* undo restores it */
+    board.undo();
+    expect(board.getState().days['2026-11-20'].tasks[futId]).toBeTruthy();
+  });
+});

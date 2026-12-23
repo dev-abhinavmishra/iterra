@@ -9,7 +9,7 @@
 
 import { useFolio } from '../store';
 import { execCommand } from '../../../integration/commands';
-import { addDaysISO, clamp, diffDaysISO, dueDateISO, isoAtTime, todayISO } from './utils';
+import { addDaysISO, clamp, diffDaysISO, dueDateISO, isoAtTime, localTimeHHMM, todayISO } from './utils';
 import type { Commitment, CommitmentType, Course, Term, WorkBlock } from './types';
 import type { ProposedBlock } from './schedule';
 import { flushNativeStore } from '../../../integration/nativePersistence';
@@ -865,6 +865,44 @@ export function registerAdapter() {
         if (c.status === 'done') return { url: deep, navigate: false, toast: `${c.title} — already filed done` };
         s.setCommitmentStatus(c.id, 'dropped');
         return { url: deep, navigate: false, toast: `${c.title} — dropped` };
+      }),
+      /* {commitmentId, title?, due?|dueAt?, weight?, minutes?, detail?} →
+         patch an existing commitment in place — the agent's "push my essay
+         to Friday" / "it's worth 20%" path. dueAt keeps the commitment's
+         own time-of-day when the patch is date-only. */
+      'commitment.update': durableIntake(async (rec: any) => {
+        await whenBooted();
+        const s = useFolio.getState();
+        const p = (rec?.payload ?? {}) as Record<string, any>;
+        const cid = (typeof p.commitmentId === 'string' ? p.commitmentId
+          : (rec?.entity?.type === 'commitment' && typeof rec.entity.id === 'string' ? rec.entity.id : '')
+        ).replace(/^syllabus:commitment:/, '');
+        const c = cid ? s.commitments[cid] : undefined;
+        if (!c) return { url: null, toast: 'that commitment no longer exists' };
+        const deep = `/apps/syllabus/?commitment=${encodeURIComponent(c.id)}`;
+        const patch: Partial<Commitment> = {};
+        if (typeof p.title === 'string' && p.title.trim()) patch.title = p.title.trim().slice(0, 140);
+        const dueRaw = typeof p.due === 'string' ? p.due : typeof p.dueAt === 'string' ? p.dueAt : '';
+        const dueDay = dueRaw.slice(0, 10);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(dueDay)) {
+          const keep = localTimeHHMM(c.dueAt);
+          patch.dueAt = isoAtTime(dueDay, /^\d{2}:\d{2}$/.test(keep) ? keep : '23:59');
+        }
+        if (p.weight !== undefined) {
+          const w = Math.round(Number(p.weight));
+          if (Number.isFinite(w)) patch.weight = clamp(w, 0, 100);
+        }
+        if (p.minutes !== undefined) {
+          const m = Math.round(Number(p.minutes));
+          if (Number.isFinite(m)) patch.estimatedMinutes = clamp(m, 0, 6000);
+        }
+        if (typeof p.detail === 'string') patch.detail = p.detail.trim().slice(0, 500) || undefined;
+        if (!Object.keys(patch).length) {
+          return { url: deep, navigate: false, toast: `${c.title} — nothing to change` };
+        }
+        s.updateCommitment(c.id, patch);
+        const what = patch.dueAt ? `due ${dueDay}` : patch.title ? `renamed “${patch.title.slice(0, 40)}”` : 'updated';
+        return { url: deep, navigate: false, toast: `${c.title} — ${what}` };
       }),
       'block.defer': durableIntake(async (rec: any) => {
         await whenBooted();

@@ -102,23 +102,91 @@ function terrainDigest(
   }
 
   const seen = new Set<string>();
+  /* scalar facts from an entity's data blob — due dates, statuses, grades,
+     planned slots. Without these the model sees titles but not WHEN anything
+     is due, which is most of what a study companion is asked. Capped hard:
+     the digest is context, not a database dump. */
+  const DATA_SKIP = new Set(['id', 'key', 'app', 'type', 'materialRef', 'commitmentId', 'courseId', 'taskId', 'blockId', 'routineId', 'origin', 'createdAt', 'updatedAt', 'completedAt', 'lastWorkedAt', 'url']);
+  const facts = (data: unknown): string => {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return '';
+    const parts: string[] = [];
+    for (const [k, v] of Object.entries(data as Record<string, unknown>)) {
+      if (parts.length >= 6 || DATA_SKIP.has(k)) continue;
+      if (typeof v === 'string') {
+        const s = v.trim();
+        if (s && s.length <= 48 && !/^[a-z]+:[a-z]+:/.test(s)) parts.push(`${k}=${s}`);
+      } else if (typeof v === 'number' && Number.isFinite(v)) {
+        parts.push(`${k}=${v}`);
+      } else if (typeof v === 'boolean' && v) {
+        parts.push(k);
+      }
+    }
+    return parts.length ? ` · ${parts.join(' ')}` : '';
+  };
   const row = (
     app: string, type: string, title: string,
-    extra: { sub?: string; course?: string; topic?: string; url?: string; id?: string; key?: string } = {},
+    extra: { sub?: string; course?: string; topic?: string; url?: string; id?: string; key?: string; facts?: string } = {},
   ) => {
     const sig = `${app}|${title}|${type}`;
     if (seen.has(sig)) return;
     seen.add(sig);
     const place = PLACE_MAP[app]?.label || app;
-    push(`- [${place}] ${type}: ${title}${extra.sub ? ` — ${extra.sub}` : ''}${extra.course ? ` · course ${extra.course}` : ''}${extra.topic ? ` · topic ${extra.topic}` : ''}${extra.id ? ` · id=${extra.id}` : ''}${extra.key ? ` · key=${extra.key}` : ''}${extra.url ? ` · ${extra.url}` : ''}`);
+    push(`- [${place}] ${type}: ${title}${extra.sub ? ` — ${extra.sub}` : ''}${extra.course ? ` · course ${extra.course}` : ''}${extra.topic ? ` · topic ${extra.topic}` : ''}${extra.id ? ` · id=${extra.id}` : ''}${extra.key ? ` · key=${extra.key}` : ''}${extra.facts ? extra.facts : ''}${extra.url ? ` · ${extra.url}` : ''}`);
   };
+
+  /* ── attention: the computed shortlist a "brief my day" actually needs.
+     Raw entity rows are newest-first and capped — a deadline three weeks
+     out can age out of the dump entirely, so the things that matter get
+     their own section derived from the same data. */
+  const todayKey = localISO(now);
+  const dayMs = 86400000;
+  /* 'YYYY-MM-DD' strings are already civil dates; anything else (an ISO
+     instant like commitment dueAt) must convert to local time first —
+     slicing the UTC prefix lands a day late for timezones behind UTC */
+  const dateOf = (v: unknown): string => {
+    if (typeof v !== 'string' || !v.trim()) return '';
+    const s = v.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const d = new Date(s);
+    return Number.isNaN(d.getTime()) ? '' : localISO(d);
+  };
+  const commitments = (entities || []).filter(e => e?.type === 'commitment' && e.title);
+  const blocks = (entities || []).filter(e => e?.type === 'block' && e.app === 'syllabus' && e.title);
+  const open = commitments.filter(c => {
+    const st = (c.data as any)?.status;
+    return st !== 'done' && st !== 'dropped';
+  });
+  const isOverdue = (c: StoreEntity) => { const d = dateOf((c.data as any)?.dueAt); return !!d && d < todayKey; };
+  const dueDate = (c: StoreEntity) => dateOf((c.data as any)?.dueAt);
+  const overdue = open.filter(isOverdue).sort((a, b) => dueDate(a).localeCompare(dueDate(b)));
+  const soon = open.filter(c => { const d = dueDate(c); return d && d >= todayKey && d <= localISO(new Date(now.getTime() + 7 * dayMs)); })
+    .sort((a, b) => dueDate(a).localeCompare(dueDate(b)));
+  const todaysBlocks = blocks.filter(b => dateOf((b.data as any)?.plannedDate) === todayKey);
+  const missed = blocks.filter(b => (b.data as any)?.state === 'missed' || (b.data as any)?.state === 'deferred');
+  if (overdue.length || soon.length || todaysBlocks.length || missed.length) {
+    push('## Attention — computed from the store (trust these over guessing)');
+    for (const c of overdue.slice(0, 10)) {
+      push(`- OVERDUE ${dueDate(c)} · ${c.course || 'course?'}: ${c.title} · id=${c.id}`);
+    }
+    for (const c of soon.slice(0, 12)) {
+      push(`- due ${dueDate(c)} · ${c.course || 'course?'}: ${c.title} · id=${c.id}`);
+    }
+    for (const b of todaysBlocks.slice(0, 12)) {
+      const d = b.data as any;
+      push(`- today ${d?.plannedStart || '?'} · ${b.course || 'course?'}: ${b.title} · ${d?.state || 'planned'} · id=${b.id}`);
+    }
+    for (const b of missed.slice(0, 8)) {
+      const d = b.data as any;
+      push(`- ${d?.state === 'deferred' ? 'deferred' : 'MISSED'} ${dateOf(d?.plannedDate) || '?'} · ${b.course || 'course?'}: ${b.title} · id=${b.id}`);
+    }
+  }
 
   push('## Filed work (newest first, capped)');
   const ents = [...(entities || [])]
     .filter(e => e?.title && e.type !== 'course' && e.type !== 'term')
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
     .slice(0, 120);
-  for (const e of ents) row(e.app, e.type, e.title!, { sub: e.sub, course: e.course, topic: e.topic, url: e.url, id: e.id, key: e.key });
+  for (const e of ents) row(e.app, e.type, e.title!, { sub: e.sub, course: e.course, topic: e.topic, url: e.url, id: e.id, key: e.key, facts: facts(e.data) });
 
   for (const [app, list] of Object.entries(indexes || {})) {
     for (const e of (list || []).slice(0, 60)) {

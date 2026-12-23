@@ -732,6 +732,27 @@ export function registerAdapter() {
         }
         return { url: null, navigate: false, toast: `${r.name} — logged ✓` };
       },
+      /* {routineId} → park a routine off the register. Reversible from the
+         routine's own page, so it doesn't join the confirm denylist — but
+         the receipt says plainly what changed. */
+      'routine.archive': async (rec: any) => {
+        await whenHydrated();
+        const p = (rec?.payload ?? {}) as Record<string, any>;
+        const rid = typeof p.routineId === 'string' ? p.routineId
+          : (rec?.entity?.type === 'routine' && typeof rec.entity.id === 'string' ? rec.entity.id : '');
+        const s = useRegister.getState();
+        const r = rid ? s.routines[rid] : undefined;
+        if (!r) return { url: null, toast: 'that routine no longer exists' };
+        if (r.status === 'archived') {
+          return { url: null, navigate: false, toast: `${r.name} — already archived` };
+        }
+        s.archiveRoutine(rid);
+        return {
+          url: `/apps/rhythm/?routine=${encodeURIComponent(r.name)}`,
+          navigate: false,
+          toast: `${r.name} — archived`,
+        };
+      },
     },
     /* a keep-alive frame waking up: re-run the diff in case it missed
        ticks AND reconcile the published snapshot against the store — an

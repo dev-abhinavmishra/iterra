@@ -161,7 +161,7 @@ const activeProviders = (vision: boolean) =>
  */
 export async function chatCompletion(
     messages: ChatMessage[],
-    opts: { maxTokens?: number; temperature?: number; vision?: boolean; byok?: ByokConfig } = {}
+    opts: { maxTokens?: number; temperature?: number; vision?: boolean; byok?: ByokConfig; timeoutMs?: number } = {}
 ): Promise<CompletionResult> {
     const personal = byokProvider(opts.byok, !!opts.vision);
     const providers = [
@@ -177,6 +177,11 @@ export async function chatCompletion(
     }
 
     const failures: string[] = [];
+    /* A provider that accepts the connection but never answers would
+       otherwise hang the whole chain — the observed failure mode is a
+       multi-minute stall on an otherwise healthy key. Abort each attempt
+       so the next provider/model gets the request. */
+    const timeoutMs = opts.timeoutMs ?? 75_000;
 
     for (const p of providers) {
         const primary = (opts.vision ? p.visionModel : p.model) as string;
@@ -186,6 +191,7 @@ export async function chatCompletion(
         for (const model of models) {
             try {
                 const res = await fetch(`${p.baseURL}/chat/completions`, {
+                    signal: AbortSignal.timeout(timeoutMs),
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',

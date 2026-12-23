@@ -10,7 +10,7 @@
    • resolves a planning-filed task's syllabus commitment for course linkage
    • republishes on wake (keep-alive frames miss ticks while hidden) */
 
-import { board, currentBoard, isDateKey, minutesOf, todayKey, type Board, type Task } from './store';
+import { EMPTY_BOARD, board, currentBoard, isDateKey, minutesOf, timeAt, todayKey, type Board, type Task } from './store';
 import type { StoreEntity } from '../../hub';
 
 declare const window: any;
@@ -200,6 +200,31 @@ export function registerAdapter() {
 
   /* ── intakes ── */
 
+  /* task entity ids are '<date>:<taskId>' — a send may carry the composite
+     on entity.id, a bare taskId in payload.taskId, or just a title to find */
+  const taskRef = (rec: any): { date?: string; taskId?: string } => {
+    const p = rec?.payload ?? {};
+    const e = rec?.entity ?? {};
+    let date = isDateKey(p.date) ? p.date : isDateKey(e.data?.date) ? e.data.date : undefined;
+    const raw = typeof p.taskId === 'string' ? p.taskId : e.type === 'task' ? e.id : undefined;
+    const m = typeof raw === 'string' ? /^(\d{4}-\d{2}-\d{2}):(.+)$/.exec(raw) : null;
+    const taskId = m ? m[2] : typeof raw === 'string' && raw ? raw : undefined;
+    if (m) date = date ?? m[1];
+    return { date, taskId };
+  };
+  const findTask = (date: string, taskId?: string, title?: string) => {
+    const b = board.getState().days[date] || EMPTY_BOARD;
+    if (taskId && b.tasks[taskId]) return { board: b, task: b.tasks[taskId], id: taskId };
+    const t = typeof title === 'string' ? title.trim().toLowerCase() : '';
+    if (t) {
+      for (const id of [...b.topOrder, ...b.dumpOrder]) {
+        const task = b.tasks[id];
+        if (task && task.title.toLowerCase() === t) return { board: b, task, id };
+      }
+    }
+    return null;
+  };
+
   it.adapter({
     name: 'boxed',
     title: 'Boxed',
@@ -270,6 +295,79 @@ export function registerAdapter() {
         return {
           url: placeUrl(date),
           toast: `“${title}” — in the ${zone === 'top' ? 'top items' : 'brain dump'}`,
+        };
+      },
+      /* {taskId?, title?, date?} → strike a task off the board. Entity ids
+         arrive as '<date>:<taskId>'; payload.taskId may be bare or carry
+         the same composite. Destructive — the agent's confirm gate holds
+         it for approval. */
+      'task.remove': async (rec: any) => {
+        const ref = taskRef(rec);
+        const date = ref.date ?? todayKey();
+        const hit = findTask(date, ref.taskId);
+        if (!hit) return { url: null, toast: 'that task isn’t on the board' };
+        board.removeTask(hit.id, date);
+        return { url: placeUrl(date), navigate: false, toast: `“${hit.task.title}” — deleted` };
+      },
+      /* {taskId?, title?, zone?: 'top'|'dump', date?} → move between the
+         brain dump and top items — "make that a priority". */
+      'task.promote': async (rec: any) => {
+        const p = (rec?.payload ?? {}) as Record<string, any>;
+        const ref = taskRef(rec);
+        const date = ref.date ?? todayKey();
+        const hit = findTask(date, ref.taskId, typeof p.title === 'string' ? p.title : undefined);
+        if (!hit) return { url: null, toast: 'that task isn’t on the board' };
+        const zone = p.zone === 'dump' ? 'dump' : 'top';
+        if (hit.task.zone === zone) {
+          return { url: placeUrl(date), navigate: false, toast: `“${hit.task.title}” — already there` };
+        }
+        board.moveTask(hit.id, zone, undefined, date);
+        return {
+          url: placeUrl(date),
+          navigate: false,
+          toast: `“${hit.task.title}” — ${zone === 'top' ? 'moved to top items' : 'moved to the dump'}`,
+        };
+      },
+      /* {taskId?|title?, date?, start?: 'HH:MM', minutes?} → put a time box
+         on the day — "block 45m for my essay at 4". An unknown title files
+         the task first, then schedules it. scheduleTask falls forward to
+         the next free slot when the asked time collides. */
+      'task.schedule': async (rec: any) => {
+        const p = (rec?.payload ?? {}) as Record<string, any>;
+        const ref = taskRef(rec);
+        const date = ref.date ?? todayKey();
+        const title = typeof p.title === 'string' ? p.title.trim() : '';
+        let hit = findTask(date, ref.taskId, title || undefined);
+        if (!hit && title) {
+          const estimate = Number(p.estimateMin ?? p.minutes);
+          const { ids } = board.addTasks(
+            [{
+              title,
+              zone: p.zone === 'top' ? 'top' : 'dump',
+              estimateMin: Number.isFinite(estimate) && estimate > 0 ? Math.round(estimate) : undefined,
+              course: typeof p.course === 'string' ? p.course : undefined,
+              courseId: typeof p.courseId === 'string' ? p.courseId : undefined,
+              topic: typeof p.topic === 'string' ? p.topic : undefined,
+            }],
+            date,
+          );
+          if (ids[0]) hit = findTask(date, ids[0]);
+        }
+        if (!hit) return { url: null, toast: 'task.schedule needs a taskId or a title' };
+        const st = board.getState();
+        const startMin = /^\d{2}:\d{2}$/.test(String(p.start || ''))
+          ? minutesOf(String(p.start))
+          : Math.max(st.dayStart * 60, 9 * 60);
+        const duration = Math.min(240, Math.max(15, Math.round(Number(p.minutes ?? hit.task.estimateMin ?? 30) || 30)));
+        const res = board.scheduleTask(hit.id, startMin, duration, { date });
+        if (!res.ok) {
+          return { url: placeUrl(date), navigate: false, toast: `No free ${duration}m slot on ${date} — day is full` };
+        }
+        const blk = Object.values((board.getState().days[date] || EMPTY_BOARD).blocks)
+          .find((b) => b.taskId === hit!.id);
+        return {
+          url: placeUrl(date, blk?.id),
+          toast: res.adjusted ? `“${hit.task.title}” — ${res.label?.toLowerCase() ?? 'scheduled'}` : `“${hit.task.title}” — boxed ${timeAt(res.start ?? startMin)}`,
         };
       },
     },

@@ -90,6 +90,11 @@ describe('needsConfirm', () => {
     expect(needsConfirm(send('syllabus', 'block.done'))).toBe(true);
     expect(needsConfirm(send('syllabus', 'block.defer'))).toBe(false);
     expect(needsConfirm(send('syllabus', 'commitment.file'))).toBe(false);
+    expect(needsConfirm(send('syllabus', 'commitment.update'))).toBe(false);
+    /* deleting a captured task is as irreversible as dropping a commitment */
+    expect(needsConfirm(send('boxed', 'task.remove'))).toBe(true);
+    expect(needsConfirm(send('boxed', 'task.schedule'))).toBe(false);
+    expect(needsConfirm(send('boxed', 'task.promote'))).toBe(false);
   });
 
   it('gates timer finish but not pause/resume/extend', () => {

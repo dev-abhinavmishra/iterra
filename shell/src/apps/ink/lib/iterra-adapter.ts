@@ -36,7 +36,7 @@ interface IterraAdapterSpec {
   name: string;
   title: string;
   summary: () => { open: string | null; notes: number; todayWords?: number };
-  intakes: Record<string, (rec: IntakeRecord) => Promise<{ url: string }>>;
+  intakes: Record<string, (rec: IntakeRecord) => Promise<{ url: string | null; navigate?: boolean; toast?: string }>>;
   wake?: () => void;
 }
 interface IterraSurface {
@@ -52,12 +52,35 @@ interface IntakeRecord {
   id?: string;
   from?: string;
   entity?: { app?: string; type?: string; id?: string; title?: string; key?: string; courseId?: string; course?: string };
-  payload?: { text?: string };
+  payload?: { text?: string; noteId?: string; title?: string };
 }
 
 declare const window: { iterra?: IterraSurface };
 
 /* ── pure helpers (contract-tested) ─────────────────────────────────────── */
+
+/** Append `text` (one TipTap paragraph per line) onto a page's doc JSON.
+    Returns the new doc JSON plus the added word count; a missing or
+    corrupt doc restarts as a fresh one so intake never throws. */
+export function docWithAppended(
+  content: string | undefined,
+  text: string,
+): { content: string; words: number } {
+  let doc: { type?: string; content?: unknown[] } = { type: 'doc', content: [] };
+  try {
+    const parsed = JSON.parse(content || '');
+    if (parsed && typeof parsed === 'object') doc = parsed;
+  } catch { /* corrupt doc restarts fresh */ }
+  if (!Array.isArray(doc.content)) doc.content = [];
+  const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  for (const line of lines) {
+    doc.content.push({
+      type: 'paragraph',
+      content: [{ type: 'text', text: line.slice(0, 2000) }],
+    });
+  }
+  return { content: JSON.stringify(doc), words: text.split(/\s+/).filter(Boolean).length };
+}
 
 /** First readable line of a page's TipTap JSON — the entity's `sub`. */
 export function firstLine(content: string | undefined): string | undefined {
@@ -306,6 +329,33 @@ export function registerAdapter() {
           try { await (window as any).iterra?.links?.add(`ink:note:${id}`, srcKey, 'derivedFrom'); } catch { /* best effort */ }
         }
         return { url: `/apps/ink/?note=${id}` };
+      },
+      /* {noteId?|title?, text} → append paragraphs onto an existing page —
+         the agent's "add this to my Biology notes" path. One paragraph per
+         line keeps the TipTap doc clean; wordCount moves with the write. */
+      'note.append': async (rec: IntakeRecord) => {
+        await whenHydrated();
+        const p = rec?.payload ?? {};
+        const text = typeof p.text === 'string' ? p.text.trim() : '';
+        if (!text) return { url: null, toast: 'note.append needs text' };
+        const s = useStore.getState();
+        const live = s.notes.filter((n) => !n.trashedAt);
+        const rid = typeof p.noteId === 'string' ? p.noteId
+          : rec?.entity?.type === 'note' && typeof rec.entity.id === 'string' ? rec.entity.id : '';
+        let n = rid ? live.find((x) => x.id === rid) : undefined;
+        if (!n) {
+          const want = String(p.title ?? rec?.entity?.title ?? '').trim().toLowerCase();
+          if (want) n = live.find((x) => (x.title || '').toLowerCase() === want);
+        }
+        if (!n) return { url: null, toast: 'that page no longer exists' };
+        const { content, words } = docWithAppended(n.content, text);
+        s.updateNote(n.id, { content, wordCount: (n.wordCount || 0) + words });
+        await flushNativeStore('ink-notes-storage');
+        return {
+          url: `/apps/ink/?note=${n.id}`,
+          navigate: false,
+          toast: `Added to “${n.title || 'the page'}”`,
+        };
       },
     },
     wake: () => { diff(); drain(); },

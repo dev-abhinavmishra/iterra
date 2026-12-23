@@ -412,9 +412,9 @@ class BoardStore {
     });
   }
 
-  removeTask(taskId: string): string | null {
+  removeTask(taskId: string, date = this.state.date): string | null {
     return this.commit('Task deleted · undo to restore', (old) => {
-      const board = old.days[old.date];
+      const board = old.days[date];
       if (!board?.tasks[taskId]) return old;
       const tasks = { ...board.tasks };
       delete tasks[taskId];
@@ -422,7 +422,7 @@ class BoardStore {
         ...old,
         days: {
           ...old.days,
-          [old.date]: {
+          [date]: {
             ...board,
             tasks,
             dumpOrder: board.dumpOrder.filter((id) => id !== taskId),

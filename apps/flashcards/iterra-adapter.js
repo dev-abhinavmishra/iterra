@@ -267,6 +267,40 @@
     return { url: deckUrl(d) };
   }
 
+  /* {deckId?|deckTitle?|entity} → strike a deck off the shelf. Mirrors the
+     library's own delete path: drop the record, reselect or re-render, and
+     let the mirror sweep the orphaned deck/card entities on its next pass. */
+  async function handleDeckDelete(rec) {
+    const s = await whenApp();
+    if (!s) throw new Error('flashcards app not ready');
+    const p = (rec && rec.payload) || {};
+    const e = (rec && rec.entity) || {};
+    let d = null;
+    const byId = typeof p.deckId === 'string' ? p.deckId
+      : e.type === 'deck' && e.id != null ? String(e.id) : '';
+    if (byId && s.decks[byId]) d = s.decks[byId];
+    if (!d) {
+      const want = normLite(typeof p.deckTitle === 'string' ? p.deckTitle : e.title || '');
+      if (want) d = Object.values(s.decks).find((x) => normLite(x && x.title) === want) || null;
+    }
+    if (!d) return { url: null, toast: 'that deck no longer exists' };
+    const title = d.title;
+    delete s.decks[d.id];
+    const saveStore = fn('saveStore');
+    saveStore && saveStore();
+    /* keep the open view honest — same reselect/render the UI delete does */
+    try {
+      if (s.currentId === d.id) {
+        const remaining = Object.keys(s.decks)[0];
+        if (remaining) { const sel = fn('selectDeck'); if (sel) sel(remaining); else s.currentId = remaining; }
+        else { s.currentId = null; const ra = fn('renderAll'); ra && ra(); }
+      } else {
+        const rl = fn('renderLibrary'); rl && rl();
+      }
+    } catch {}
+    return { url: '/apps/flashcards/', navigate: false, toast: `“${title}” — deck deleted` };
+  }
+
   /* ── boot: seed shadow from the store, wrap saveStore, first mirror ─ */
 
   let hooked = false;
@@ -318,6 +352,7 @@
       intakes: {
         'cards.create': handleCards,
         'problem.retest': handleCards,
+        'deck.delete': handleDeckDelete,
       },
       wake: () => { hookStore(); void mirror(); },
     });
@@ -328,7 +363,7 @@
   if (typeof window !== 'undefined') {
     window.__fcAdapter = {
       hub, model, whenApp, deckEntity, cardEntity, sig, intakeCards,
-      boundCourse, mirror, handleCards, hookStore, shadow, lastStatus,
+      boundCourse, mirror, handleCards, handleDeckDelete, hookStore, shadow, lastStatus,
     };
   }
 
