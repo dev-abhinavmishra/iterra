@@ -753,6 +753,56 @@ export function registerAdapter() {
           toast: `${r.name} — archived`,
         };
       },
+      /* {routineId} → bring a parked or paused routine back. Archived goes
+         straight to active (resumeRoutine only covers paused); paused
+         closes its open pause span first so the register's math stays
+         honest. */
+      'routine.resume': async (rec: any) => {
+        await whenHydrated();
+        const p = (rec?.payload ?? {}) as Record<string, any>;
+        const rid = typeof p.routineId === 'string' ? p.routineId
+          : (rec?.entity?.type === 'routine' && typeof rec.entity.id === 'string' ? rec.entity.id : '');
+        const s = useRegister.getState();
+        const r = rid ? s.routines[rid] : undefined;
+        if (!r) return { url: null, toast: 'that routine no longer exists' };
+        if (r.status === 'active') {
+          return { url: null, navigate: false, toast: `${r.name} — already active` };
+        }
+        if (r.status === 'paused') s.resumeRoutine(rid);
+        else s.updateRoutine(rid, { status: 'active' });
+        return {
+          url: `/apps/rhythm/?routine=${encodeURIComponent(r.name)}`,
+          navigate: false,
+          toast: `${r.name} — back on the register`,
+        };
+      },
+      /* {routineId, date?} → strike a day's check-in(s) — the agent's "I
+         didn't actually do that" undo. Removes every entry the routine
+         logged that day (check routines hold at most one; count routines
+         may hold several) and says how many went. Re-marking is one
+         routine.check away, so this stays ungated. */
+      'routine.uncheck': async (rec: any) => {
+        await whenHydrated();
+        const p = (rec?.payload ?? {}) as Record<string, any>;
+        const rid = typeof p.routineId === 'string' ? p.routineId
+          : (rec?.entity?.type === 'routine' && typeof rec.entity.id === 'string' ? rec.entity.id : '');
+        const s = useRegister.getState();
+        const r = rid ? s.routines[rid] : undefined;
+        if (!r) return { url: null, toast: 'that routine no longer exists' };
+        const today = todayISO();
+        const date = typeof p.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : today;
+        if (date > today) return { url: null, navigate: false, toast: 'cannot uncheck a future day' };
+        const hits = Object.values(s.entries).filter((e) => e.routineId === rid && e.date === date);
+        if (!hits.length) {
+          return { url: null, navigate: false, toast: `${r.name} — nothing logged for ${date === today ? 'today' : date}` };
+        }
+        for (const e of hits) s.removeEntry(e.id);
+        return {
+          url: null,
+          navigate: false,
+          toast: `${r.name} — ${hits.length} check-in${hits.length > 1 ? 's' : ''} removed for ${date === today ? 'today' : date}`,
+        };
+      },
     },
     /* a keep-alive frame waking up: re-run the diff in case it missed
        ticks AND reconcile the published snapshot against the store — an

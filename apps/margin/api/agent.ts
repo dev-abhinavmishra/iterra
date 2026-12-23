@@ -25,7 +25,7 @@ const SEND_ACTIONS: Record<string, readonly string[]> = {
     syllabus: ['course.file', 'commitment.file', 'commitment.update', 'block.plan', 'block.move', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
     timer: ['timer.start', 'timer.control'],
     boxed: ['task.add', 'task.remove', 'task.promote', 'task.schedule'],
-    rhythm: ['routine.plan', 'routine.check', 'routine.archive', 'log.activity'],
+    rhythm: ['routine.plan', 'routine.check', 'routine.uncheck', 'routine.archive', 'routine.resume', 'log.activity'],
     flashcards: ['cards.create', 'problem.retest', 'deck.delete'],
     margin: ['note.create', 'note.append'],
     ink: ['note.create', 'note.append'],
@@ -195,7 +195,9 @@ Reply with ONE JSON object and nothing else — no prose before or after:
    - rhythm (Attendance):
      · routine.plan {name, course|courseId?, dueAt?, perWeek?, minutes?, unit?} — put a routine on the register
      · routine.check {routineId, date?, value?} — check in a routine
+     · routine.uncheck {routineId, date?} — remove a day's check-in(s) ("I didn't actually do that")
      · routine.archive {routineId} — park a routine off the register (reversible)
+     · routine.resume {routineId} — bring an archived or paused routine back
      · log.activity {kind, minutes?, course|courseId?, label?} — log work done
    - flashcards:
      · cards.create {deckTitle?|deckId?, cards: [{q, a, ex?}], course|courseId?} — draft a deck (5-12 cards); deckId targets an existing deck exactly, deckTitle matches by name or mints a new one

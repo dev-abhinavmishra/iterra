@@ -107,6 +107,8 @@ Emit only types in the catalogue — others are rejected.
 | `routine.plan` | rhythm | `{payload:{name, course?, courseId?, dueAt?, perWeek?, minutes?, unit?}}` → real routine on the register |
 | `routine.check` | rhythm | `{entity|payload:{routineId}}` → idempotent today's check-in; `{url:null,navigate:false}` |
 | `routine.archive` | rhythm | `{entity|payload:{routineId}}` → parks the routine (`status:'archived'`, reversible from its page); `{url:'…?routine=<name>',navigate:false}` |
+| `routine.resume` | rhythm | `{entity|payload:{routineId}}` → archived → active, paused → active (closes the pause span); `{url:'…?routine=<name>',navigate:false}` |
+| `routine.uncheck` | rhythm | `{entity|payload:{routineId, date?}}` → removes the day's check-in entry/entries; `{url:null,navigate:false}` |
 | `course.file` | syllabus | `{payload:{code?, name|title, termId?|term?, instructor?, color?}}` → files a NEW course (dedupes on code/name, lands on `#/c/<code>`); `{url:null,toast}` when no term exists |
 | `commitment.file` | syllabus | `{payload:{title, type?, course?, courseId?, due?|dueAt?: 'YYYY-MM-DD', minutes?, weight?, detail?}}` → files a NEW commitment (assignment/exam/quiz/reading/project/lab/custom) on the course; `{url:'…?commitment=<id>'}` |
 | `commitment.update` | syllabus | `{entity|payload:{commitmentId, title?, due?|dueAt?: 'YYYY-MM-DD', weight?, minutes?, detail?}}` → patches an existing commitment in place (date-only `due` keeps the commitment's own time-of-day); idempotent-ish — an empty patch toasts "nothing to change"; `{url:'…?commitment=<id>',navigate:false}` |
