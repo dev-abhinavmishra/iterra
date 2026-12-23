@@ -9,6 +9,7 @@ import {
   describeAction,
   placeLabel,
   type AgentAction,
+  type ActionOutcome,
   type ActionStatus,
 } from './agent';
 import type { Entity, StoreEntity, SharedField } from './hub';
@@ -586,11 +587,71 @@ export function AskIterra({
     /* run the ungated actions in order; the last landing url wins the
        navigation (queued sends need it — a cold app only drains on open) */
     let lastUrl: string | undefined;
+    const outcomes = new Map<string, ActionOutcome>();
     for (const run of runs) {
       if (run.status !== 'running') continue;
       const out = await executeAgentAction(run.action, { onGo });
       if (out.url) lastUrl = out.url;
+      outcomes.set(run.id, out);
       patchRun(run.id, { status: out.status, detail: out.detail, url: out.url });
+    }
+
+    /* report-back — the receipts go back to the model so it can say what
+       actually landed (and why something failed) instead of only having
+       promised it. One level deep: a corrective send it proposes runs,
+       but no third model call chains off that. Only fires when at least
+       one action actually executed — an all-awaiting batch already said
+       everything there is to say. */
+    if (runs.length && outcomes.size) {
+      const acted = runs.map(r => {
+        const o = outcomes.get(r.id);
+        const st = r.status === 'awaiting' ? 'awaiting approval' : (o?.status ?? 'skipped');
+        const detail = o?.detail ? ` — ${o.detail}` : '';
+        return `- ${describeAction(r.action)} → ${st}${detail}`;
+      }).join('\n');
+      const reportText =
+        `[report-back] The actions you just proposed have run on the student's terrain. Receipts:\n${acted}\n` +
+        `Reply with a short outcome report — what landed, what failed and why, what still awaits the student's approval (1-3 sentences, no preamble). ` +
+        `Propose further actions ONLY to correct a failure; nothing else.`;
+      const reportHistory: AiChatTurn[] = [
+        ...history,
+        { role: 'user', text: q },
+        {
+          role: 'assistant',
+          text: (res.message || '') + `\n[iterra actions: ${runs.map(r => `${describeAction(r.action)} → ${r.status === 'awaiting' ? 'awaiting' : (outcomes.get(r.id)?.status ?? r.status)}`).join('; ')}]`,
+        },
+      ];
+      const reportId = `m${sessionRef.current}-${++idRef.current}`;
+      setMessages(prev => [...prev, { id: reportId, role: 'assistant', text: '', pending: true }]);
+      const rep = await agentChat(reportText, { context, history: reportHistory });
+      if (rep.error || !rep.message?.trim()) {
+        setMessages(prev => prev.filter(m => m.id !== reportId));
+      } else {
+        const repRuns: ActionRun[] = (rep.actions || []).map(a => ({
+          id: `r${sessionRef.current}-${++runRef.current}`,
+          action: a,
+          status: needsConfirm(a) ? 'awaiting' : 'running',
+        }));
+        if (repRuns.length) { setDocked(true); setShowRuns(true); }
+        setMessages(prev => {
+          const next = [...prev];
+          next[next.length - 1] = {
+            id: reportId,
+            role: 'assistant',
+            text: rep.message || '',
+            provider: rep.provider,
+            actions: repRuns.length ? repRuns : undefined,
+            suggestions: rep.suggestions?.length ? rep.suggestions : undefined,
+          };
+          return next;
+        });
+        for (const run of repRuns) {
+          if (run.status !== 'running') continue;
+          const out = await executeAgentAction(run.action, { onGo });
+          if (out.url) lastUrl = out.url;
+          patchRun(run.id, { status: out.status, detail: out.detail, url: out.url });
+        }
+      }
     }
     setBusy(false);
     /* same beat as runAction — let the last receipt land before the

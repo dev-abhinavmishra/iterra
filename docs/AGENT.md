@@ -30,6 +30,17 @@ dies at the server gate or the client gate, never inside an app.
 - `open` — `{url}` must be an internal route: `/apps/<place>/…` or a `#/…`
   hash route. The shell router (`onGo`) navigates.
 
+## Report-back
+
+When a turn's actions actually execute, the client makes one follow-up
+`/api/agent` call (`[report-back]` user turn) carrying the receipts —
+status + handler detail per action — so the model writes an outcome
+report ("landed / failed and why / still awaiting approval") instead of
+only having promised the work. Depth-1 by construction: corrective
+sends the report proposes run through the same gates, but no third
+model call chains off them. An all-awaiting batch skips the call —
+nothing ran yet, so there is nothing new to report.
+
 ## Confirm gate
 
 Actions flagged `confirm: true` by the model — plus a client-side denylist
