@@ -66,7 +66,7 @@ const localISO = (d: Date) =>
    and the local ids an action needs to aim at a real row (blockId,
    commitmentId, routineId…). Bounded hard: the endpoint caps context at
    ~50k chars and a huge library shouldn't crowd out the question. */
-function terrainDigest(
+export function terrainDigest(
   entities: StoreEntity[],
   indexes: Record<string, Entity[]>,
   shared: Record<string, SharedField>,
@@ -157,6 +157,11 @@ function terrainDigest(
   };
   const commitments = (entities || []).filter(e => e?.type === 'commitment' && e.title);
   const blocks = (entities || []).filter(e => e?.type === 'block' && e.app === 'syllabus' && e.title);
+  /* routines still owed today — rhythm publishes checkInPending on the
+     day's entity, so this is the register's own answer, not a guess */
+  const pendingRoutines = (entities || []).filter(e =>
+    e?.app === 'rhythm' && e?.type === 'routine' && (e.data as any)?.checkInPending === true,
+  );
   const open = commitments.filter(c => {
     const st = (c.data as any)?.status;
     return st !== 'done' && st !== 'dropped';
@@ -168,8 +173,12 @@ function terrainDigest(
     .sort((a, b) => dueDate(a).localeCompare(dueDate(b)));
   const todaysBlocks = blocks.filter(b => dateOf((b.data as any)?.plannedDate) === todayKey);
   const missed = blocks.filter(b => (b.data as any)?.state === 'missed' || (b.data as any)?.state === 'deferred');
-  if (overdue.length || soon.length || todaysBlocks.length || missed.length) {
+  if (overdue.length || soon.length || todaysBlocks.length || missed.length || pendingRoutines.length) {
     push('## Attention — computed from the store (trust these over guessing)');
+    if (pendingRoutines.length) {
+      const names = pendingRoutines.slice(0, 5).map(r => r.title).filter(Boolean).join(', ');
+      push(`- register: ${pendingRoutines.length} routine${pendingRoutines.length > 1 ? 's' : ''} still open today — ${names}${pendingRoutines.length > 5 ? ', …' : ''}`);
+    }
     for (const c of overdue.slice(0, 10)) {
       push(`- OVERDUE ${dueDate(c)} · ${c.course || 'course?'}: ${c.title} · id=${c.id}`);
     }
@@ -183,6 +192,37 @@ function terrainDigest(
     for (const b of missed.slice(0, 8)) {
       const d = b.data as any;
       push(`- ${d?.state === 'deferred' ? 'deferred' : 'MISSED'} ${dateOf(d?.plannedDate) || '?'} · ${b.course || 'course?'}: ${b.title} · id=${b.id}`);
+    }
+  }
+
+  /* ── grades: per-course rollups so "how am I doing in X?" is answerable
+     without the model averaging rows itself. Two sources feed it:
+     gradestack's scanned sheets (data.pct, needsReview excluded — a
+     flagged sheet isn't a grade yet) and syllabus commitments carrying a
+     returned score (data.grade, only once status is done). Both are
+     0–100, so a course fed by both pools honestly into one average. */
+  const gradRows = (entities || []).filter(e => e?.app === 'gradestack' && e?.type === 'grade');
+  const returned = commitments.filter(c => c.data && typeof (c.data as any).grade === 'number' && (c.data as any).status === 'done');
+  if (gradRows.length || returned.length) {
+    const byCourse = new Map<string, { sum: number; n: number }>();
+    const add = (course: string | undefined, pct: number) => {
+      const k = (course || '').trim() || 'course?';
+      const cur = byCourse.get(k) ?? { sum: 0, n: 0 };
+      cur.sum += pct;
+      cur.n += 1;
+      byCourse.set(k, cur);
+    };
+    for (const g of gradRows) {
+      const d = g.data as any;
+      if (d?.needsReview === true || typeof d?.pct !== 'number' || !Number.isFinite(d.pct)) continue;
+      add(g.course, d.pct);
+    }
+    for (const c of returned) add(c.course, (c.data as any).grade);
+    if (byCourse.size) {
+      push('## Grades — computed averages (trust these over averaging rows yourself)');
+      for (const [course, agg] of [...byCourse.entries()].sort((a, b) => b[1].n - a[1].n).slice(0, 10)) {
+        push(`- ${course}: ${Math.round(agg.sum / agg.n)}% avg across ${agg.n} graded item${agg.n === 1 ? '' : 's'}`);
+      }
     }
   }
 
