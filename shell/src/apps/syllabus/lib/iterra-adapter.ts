@@ -897,6 +897,15 @@ export function registerAdapter() {
           if (Number.isFinite(m)) patch.estimatedMinutes = clamp(m, 0, 6000);
         }
         if (typeof p.detail === 'string') patch.detail = p.detail.trim().slice(0, 500) || undefined;
+        /* {grade} → the score that came back — "I got an 87 on the essay".
+           0–100 number; letter grades are the model's job to convert. */
+        const g = Number(p.grade);
+        if (p.grade !== undefined && p.grade !== null && p.grade !== '') {
+          if (!Number.isFinite(g) || g < 0 || g > 100) {
+            return { url: deep, navigate: false, toast: `${c.title} — grade must be 0–100` };
+          }
+          patch.grade = Math.round(g);
+        }
         if (!Object.keys(patch).length) {
           return { url: deep, navigate: false, toast: `${c.title} — nothing to change` };
         }

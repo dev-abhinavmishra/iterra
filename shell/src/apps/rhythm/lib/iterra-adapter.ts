@@ -803,6 +803,52 @@ export function registerAdapter() {
           toast: `${r.name} — ${hits.length} check-in${hits.length > 1 ? 's' : ''} removed for ${date === today ? 'today' : date}`,
         };
       },
+      /* {routineId, name?, perWeek?, perDay?, weekdays?, unit?,
+         windowStart?, windowEnd?} → retune a routine in place — "make
+         yoga 3x a week", "mornings only". weekdays are 0=Sun…6=Sat, an
+         empty array clears the schedule back to any-day. Reversible, so
+         ungated. */
+      'routine.update': async (rec: any) => {
+        await whenHydrated();
+        const p = (rec?.payload ?? {}) as Record<string, any>;
+        const rid = typeof p.routineId === 'string' ? p.routineId
+          : (rec?.entity?.type === 'routine' && typeof rec.entity.id === 'string' ? rec.entity.id : '');
+        const s = useRegister.getState();
+        const r = rid ? s.routines[rid] : undefined;
+        if (!r) return { url: null, toast: 'that routine no longer exists' };
+        const patch: Partial<Routine> = {};
+        if (typeof p.name === 'string' && p.name.trim()) patch.name = p.name.trim().slice(0, 80);
+        const pw = Math.round(Number(p.perWeek));
+        if (Number.isFinite(pw) && pw >= 1 && pw <= 7) {
+          patch.target = { ...r.target, perWeek: pw };
+        }
+        const pd = Math.round(Number(p.perDay));
+        if (Number.isFinite(pd) && pd >= 1 && pd <= 1000) {
+          patch.target = { ...(patch.target ?? r.target), perDay: pd };
+        }
+        if (Array.isArray(p.weekdays)) {
+          const days = [...new Set(p.weekdays.map((d: any) => Math.round(Number(d))).filter((d: number) => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
+          patch.weekdays = days;
+        }
+        if (typeof p.unit === 'string') patch.unit = p.unit.trim().slice(0, 24) || undefined;
+        for (const k of ['windowStart', 'windowEnd'] as const) {
+          const v = p[k];
+          if (typeof v === 'string') {
+            if (/^\d{2}:\d{2}$/.test(v)) patch[k] = v;
+            else if (v === '') patch[k] = undefined;
+          }
+        }
+        if (!Object.keys(patch).length) {
+          return { url: null, navigate: false, toast: `${r.name} — nothing to change` };
+        }
+        s.updateRoutine(rid, patch);
+        const label = patch.name ?? r.name;
+        return {
+          url: `/apps/rhythm/?routine=${encodeURIComponent(label)}`,
+          navigate: false,
+          toast: `${label} — retuned`,
+        };
+      },
     },
     /* a keep-alive frame waking up: re-run the diff in case it missed
        ticks AND reconcile the published snapshot against the store — an

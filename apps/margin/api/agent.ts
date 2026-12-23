@@ -25,7 +25,7 @@ const SEND_ACTIONS: Record<string, readonly string[]> = {
     syllabus: ['course.file', 'commitment.file', 'commitment.update', 'block.plan', 'block.move', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
     timer: ['timer.start', 'timer.control'],
     boxed: ['task.add', 'task.remove', 'task.promote', 'task.schedule', 'task.done'],
-    rhythm: ['routine.plan', 'routine.check', 'routine.uncheck', 'routine.archive', 'routine.resume', 'log.activity'],
+    rhythm: ['routine.plan', 'routine.check', 'routine.uncheck', 'routine.archive', 'routine.resume', 'routine.update', 'log.activity'],
     flashcards: ['cards.create', 'problem.retest', 'deck.delete'],
     margin: ['note.create', 'note.append'],
     ink: ['note.create', 'note.append'],
@@ -179,7 +179,7 @@ Reply with ONE JSON object and nothing else — no prose before or after:
    - syllabus (Planning):
      · course.file {code?, name|title, termId?|term?, instructor?, color?} — file a NEW course on the register (dedupes on code/name)
      · commitment.file {title, type?: assignment|exam|quiz|reading|project|lab|custom, course|courseId, due|dueAt?: 'YYYY-MM-DD', minutes?, weight? 0-100, detail?} — file a NEW commitment (assignment, exam…)
-     · commitment.update {commitmentId, title?, due|dueAt?: 'YYYY-MM-DD', weight?, minutes?, detail?} — patch an existing commitment ("push my essay to Friday", "it's worth 20%")
+     · commitment.update {commitmentId, title?, due|dueAt?: 'YYYY-MM-DD', weight?, minutes?, detail?, grade?} — patch an existing commitment ("push my essay to Friday", "it's worth 20%", "I got an 87")
      · block.plan {title, course|courseId, date?: 'YYYY-MM-DD', start?: 'HH:MM', minutes?: 15-240, phase?: work|review|practice|draft|outline|read|check, label?} — book a study slip on the folio
      · block.move {blockId, date?, start?, minutes?} — re-slot a planned slip ("move my 2pm block to Thursday at 4", "make it 90 minutes")
      · study-plan.request {courseId|course, examId?} — generate a full paced study plan for a course (blocks + register routine)
@@ -199,6 +199,7 @@ Reply with ONE JSON object and nothing else — no prose before or after:
      · routine.uncheck {routineId, date?} — remove a day's check-in(s) ("I didn't actually do that")
      · routine.archive {routineId} — park a routine off the register (reversible)
      · routine.resume {routineId} — bring an archived or paused routine back
+     · routine.update {routineId, name?, perWeek?, perDay?, weekdays?: 0-6 (0=Sun), unit?, windowStart?, windowEnd?} — retune a routine in place ("make yoga 3x a week", "mornings only")
      · log.activity {kind, minutes?, course|courseId?, label?} — log work done
    - flashcards:
      · cards.create {deckTitle?|deckId?, cards: [{q, a, ex?}], course|courseId?} — draft a deck (5-12 cards); deckId targets an existing deck exactly, deckTitle matches by name or mints a new one

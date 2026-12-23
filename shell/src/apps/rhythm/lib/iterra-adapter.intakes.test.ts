@@ -158,3 +158,39 @@ describe('routine.uncheck intake', () => {
     expect(today).toBeTruthy();
   });
 });
+
+describe('routine.update intake', () => {
+  it('retunes name, weekly target and weekdays in place', async () => {
+    seed({
+      routines: {
+        r1: mkRoutine('r1', {
+          name: 'Yoga', measure: 'duration', unit: 'minutes',
+          target: { perWeek: 5, perDay: 30 }, weekdays: [0, 1, 2, 3, 4, 5, 6],
+        }),
+      },
+    });
+    const res = await adapterOpts.intakes['routine.update']({
+      id: 'ru1', action: 'routine.update',
+      payload: { routineId: 'r1', name: 'Morning yoga', perWeek: 3, weekdays: [5, 1, 3, 1] },
+    });
+    const r = store.useRegister.getState().routines.r1;
+    expect(r.name).toBe('Morning yoga');
+    /* target merges — perDay survives a perWeek-only patch */
+    expect(r.target).toEqual({ perWeek: 3, perDay: 30 });
+    expect(r.weekdays).toEqual([1, 3, 5]);
+    expect(res.toast).toContain('retuned');
+    expect(res.url).toContain('routine=Morning%20yoga');
+  });
+
+  it('clears the schedule with an empty weekdays array and says nothing-to-change', async () => {
+    seed({ routines: { r1: mkRoutine('r1', { weekdays: [1, 3] }) } });
+    await adapterOpts.intakes['routine.update']({
+      id: 'ru2', action: 'routine.update', payload: { routineId: 'r1', weekdays: [] },
+    });
+    expect(store.useRegister.getState().routines.r1.weekdays).toEqual([]);
+    const empty = await adapterOpts.intakes['routine.update']({ id: 'ru3', action: 'routine.update', payload: { routineId: 'r1' } });
+    expect(empty.toast).toContain('nothing to change');
+    const gone = await adapterOpts.intakes['routine.update']({ id: 'ru4', action: 'routine.update', payload: { routineId: 'ghost', perWeek: 2 } });
+    expect(gone).toEqual({ url: null, toast: 'that routine no longer exists' });
+  });
+});

@@ -49,7 +49,7 @@ const SEND_ACTIONS: Record<string, readonly string[]> = {
   syllabus: ['course.file', 'commitment.file', 'commitment.update', 'block.plan', 'block.move', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
   timer: ['timer.start', 'timer.control'],
   boxed: ['task.add', 'task.remove', 'task.promote', 'task.schedule', 'task.done'],
-  rhythm: ['routine.plan', 'routine.check', 'routine.uncheck', 'routine.archive', 'routine.resume', 'log.activity'],
+  rhythm: ['routine.plan', 'routine.check', 'routine.uncheck', 'routine.archive', 'routine.resume', 'routine.update', 'log.activity'],
   flashcards: ['cards.create', 'problem.retest', 'deck.delete'],
   margin: ['note.create', 'note.append'],
   ink: ['note.create', 'note.append'],

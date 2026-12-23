@@ -789,6 +789,19 @@ describe('commitment.update intake', () => {
     expect(res.toast).toContain('nothing to change');
   });
 
+  it('records a returned grade as a 0–100 number and refuses letters', async () => {
+    const useFolio = await seedCommitment();
+    await adapterOpts.intakes['commitment.update']({
+      id: 'cu6', action: 'commitment.update', payload: { commitmentId: 'k1', grade: 87 },
+    });
+    expect((useFolio.getState().commitments.k1 as any).grade).toBe(87);
+    const bad = await adapterOpts.intakes['commitment.update']({
+      id: 'cu7', action: 'commitment.update', payload: { commitmentId: 'k1', grade: 'B+' },
+    });
+    expect(bad.toast).toContain('0–100');
+    expect((useFolio.getState().commitments.k1 as any).grade).toBe(87);
+  });
+
   it('explains when the commitment is gone', async () => {
     await seedCommitment();
     const res = await adapterOpts.intakes['commitment.update']({
