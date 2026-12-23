@@ -46,6 +46,15 @@ describe('entity builders', () => {
     const d = e.data as Record<string, unknown>;
     expect(d.updated).toBe('2026-10-11T09:00:00Z');
     expect(d.tags).toEqual(['BIO']);
+    expect(typeof d.excerpt).toBe('string');
+    expect(d.excerpt as string).toContain('Glucose splits into pyruvate');
+  });
+
+  it('excerptOf strips markup, caps the window, and skips empty notes', () => {
+    expect(adapter.excerptOf('<p>Hello <b>world</b></p>')).toBe('Hello world');
+    expect(adapter.excerptOf('# Title\n\n' + 'x'.repeat(500))!.length).toBeLessThanOrEqual(400);
+    expect(adapter.excerptOf('')).toBeUndefined();
+    expect(adapter.excerptOf(undefined)).toBeUndefined();
   });
 
   it('untitled note falls back to a title', () => {

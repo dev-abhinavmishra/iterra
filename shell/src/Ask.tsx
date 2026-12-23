@@ -106,7 +106,7 @@ function terrainDigest(
      planned slots. Without these the model sees titles but not WHEN anything
      is due, which is most of what a study companion is asked. Capped hard:
      the digest is context, not a database dump. */
-  const DATA_SKIP = new Set(['id', 'key', 'app', 'type', 'materialRef', 'commitmentId', 'courseId', 'taskId', 'blockId', 'routineId', 'origin', 'createdAt', 'updatedAt', 'completedAt', 'lastWorkedAt', 'url']);
+  const DATA_SKIP = new Set(['id', 'key', 'app', 'type', 'materialRef', 'commitmentId', 'courseId', 'taskId', 'blockId', 'routineId', 'origin', 'createdAt', 'updatedAt', 'completedAt', 'lastWorkedAt', 'url', 'excerpt']);
   const facts = (data: unknown): string => {
     if (!data || typeof data !== 'object' || Array.isArray(data)) return '';
     const parts: string[] = [];
@@ -125,13 +125,17 @@ function terrainDigest(
   };
   const row = (
     app: string, type: string, title: string,
-    extra: { sub?: string; course?: string; topic?: string; url?: string; id?: string; key?: string; facts?: string } = {},
+    extra: { sub?: string; course?: string; topic?: string; url?: string; id?: string; key?: string; facts?: string; excerpt?: string } = {},
   ) => {
     const sig = `${app}|${title}|${type}`;
     if (seen.has(sig)) return;
     seen.add(sig);
     const place = PLACE_MAP[app]?.label || app;
-    push(`- [${place}] ${type}: ${title}${extra.sub ? ` — ${extra.sub}` : ''}${extra.course ? ` · course ${extra.course}` : ''}${extra.topic ? ` · topic ${extra.topic}` : ''}${extra.id ? ` · id=${extra.id}` : ''}${extra.key ? ` · key=${extra.key}` : ''}${extra.facts ? extra.facts : ''}${extra.url ? ` · ${extra.url}` : ''}`);
+    /* excerpt = a bounded window into a note's body (published as
+       data.excerpt) — the agent's only look inside a page, capped so a
+       library of long notes can't crowd out the rest of the digest */
+    const ex = extra.excerpt ? ` — “${extra.excerpt.slice(0, 200)}${extra.excerpt.length > 200 ? '…' : ''}”` : '';
+    push(`- [${place}] ${type}: ${title}${extra.sub ? ` — ${extra.sub}` : ''}${extra.course ? ` · course ${extra.course}` : ''}${extra.topic ? ` · topic ${extra.topic}` : ''}${extra.id ? ` · id=${extra.id}` : ''}${extra.key ? ` · key=${extra.key}` : ''}${extra.facts ? extra.facts : ''}${ex}${extra.url ? ` · ${extra.url}` : ''}`);
   };
 
   /* ── attention: the computed shortlist a "brief my day" actually needs.
@@ -186,7 +190,14 @@ function terrainDigest(
     .filter(e => e?.title && e.type !== 'course' && e.type !== 'term')
     .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
     .slice(0, 120);
-  for (const e of ents) row(e.app, e.type, e.title!, { sub: e.sub, course: e.course, topic: e.topic, url: e.url, id: e.id, key: e.key, facts: facts(e.data) });
+  for (const e of ents) {
+    const ex = (e.data as any)?.excerpt;
+    row(e.app, e.type, e.title!, {
+      sub: e.sub, course: e.course, topic: e.topic, url: e.url, id: e.id, key: e.key,
+      facts: facts(e.data),
+      excerpt: typeof ex === 'string' && ex.trim() ? ex.trim() : undefined,
+    });
+  }
 
   for (const [app, list] of Object.entries(indexes || {})) {
     for (const e of (list || []).slice(0, 60)) {

@@ -168,6 +168,22 @@ export function firstLine(content: string | undefined): string | undefined {
   return text.length > 80 ? text.slice(0, 79) + '…' : text;
 }
 
+/** A bounded plain-text window into the note body — the agent's only look
+    inside a page. 400 chars is a taste, not a dump: enough to summarize,
+    answer "what was this about", or draft cards from; the full text stays
+    in the app. */
+export function excerptOf(content: string | undefined, max = 400): string | undefined {
+  /* the excerpt is a prefix — slice the source first so a long transcript
+     doesn't pay full-strip cost on every publish tick */
+  const text = (content ?? '').slice(0, 6000)
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/[#>*_`~\-[\]()!]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!text) return undefined;
+  return text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text;
+}
+
 export function noteEntity(n: Note, opts: { course?: string; courseId?: string } = {}): Record<string, unknown> {
   return {
     app: 'margin',
@@ -178,7 +194,7 @@ export function noteEntity(n: Note, opts: { course?: string; courseId?: string }
     ...(opts.course ? { course: opts.course } : {}),
     ...(opts.courseId ? { courseId: opts.courseId } : {}),
     url: `/apps/margin/?note=${n.id}`,
-    data: { updated: n.lastAccessed ?? n.date, noteType: n.type, tags: n.tags },
+    data: { updated: n.lastAccessed ?? n.date, noteType: n.type, tags: n.tags, excerpt: excerptOf(n.content) },
   };
 }
 

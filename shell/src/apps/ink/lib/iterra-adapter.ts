@@ -100,7 +100,12 @@ export function noteEntity(n: Note, opts: { course?: string; courseId?: string }
     ...(opts.course ? { course: opts.course } : {}),
     ...(opts.courseId ? { courseId: opts.courseId } : {}),
     url: `/apps/ink/?note=${n.id}`,
-    data: { updated: n.lastModified, folder: n.folder, tags: n.tags, words: n.wordCount },
+    data: {
+      updated: n.lastModified, folder: n.folder, tags: n.tags, words: n.wordCount,
+      /* a bounded plain-text window into the page — the agent's only look
+         inside a note (the digest surfaces it); the full doc stays local */
+      excerpt: extractText(n.content, 400) || undefined,
+    },
   };
 }
 

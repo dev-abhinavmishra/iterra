@@ -48,7 +48,9 @@ section (overdue commitments, due-within-7-days, today's slips, missed or
 deferred blocks), then filed work rows that carry scalar `data` facts
 (due dates, statuses, grades) plus the local `id` lifecycle payloads want
 (`blockId`, `commitmentId`, `routineId`, `taskId`) alongside
-`key`/`url`. The prompt forbids inventing ids,
+`key`/`url`, plus a quoted `excerpt` on note rows — a bounded
+plain-text window into the page the model may summarize from (the
+prompt tells it to offer an `open` action for anything deeper). The prompt forbids inventing ids,
 courses, dates, or records — ambiguity gets a question, not a guess.
 
 ## Additive by construction

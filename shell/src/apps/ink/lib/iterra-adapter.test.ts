@@ -66,6 +66,7 @@ describe('note entity', () => {
     expect(d.updated).toBe(1760000000000);
     expect(d.folder).toBe('Unfiled');
     expect(d.tags).toEqual(['HST']);
+    expect(d.excerpt).toContain('Wet ink dries');
   });
 });
 
