@@ -46,12 +46,12 @@ export interface AgentChatResult {
    keep the two catalogues identical (the server drops unknowns first; this
    is the second gate before anything reaches a live adapter). */
 const SEND_ACTIONS: Record<string, readonly string[]> = {
-  syllabus: ['course.file', 'commitment.file', 'commitment.update', 'block.plan', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
+  syllabus: ['course.file', 'commitment.file', 'commitment.update', 'block.plan', 'block.move', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
   timer: ['timer.start', 'timer.control'],
   boxed: ['task.add', 'task.remove', 'task.promote', 'task.schedule'],
   rhythm: ['routine.plan', 'routine.check', 'routine.archive', 'log.activity'],
   flashcards: ['cards.create', 'problem.retest', 'deck.delete'],
-  margin: ['note.create'],
+  margin: ['note.create', 'note.append'],
   ink: ['note.create', 'note.append'],
   proof: ['step.append', 'problem.create'],
   gradestack: ['weights.import'],

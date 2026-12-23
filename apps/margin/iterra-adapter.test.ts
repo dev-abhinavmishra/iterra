@@ -80,3 +80,24 @@ describe('note.create intake', () => {
     expect(n.type).toBe('TEXT');
   });
 });
+
+describe('note.append intake', () => {
+  it('appends markdown onto the note content and re-stamps access', () => {
+    const out = adapter.appendToNote(note(), '## Added later\n\nmore detail');
+    expect(out.content).toContain('# Glycolysis');
+    expect(out.content).toContain('## Added later');
+    expect(out.content).toContain('more detail');
+    expect(out.lastAccessed).not.toBe('2026-10-11T09:00:00Z');
+    expect(out.id).toBe('n1');
+  });
+
+  it('findNoteForAppend resolves by payload id, entity id, then title', () => {
+    const notes = [note(), note({ id: 'n2', title: 'Lecture 4' })];
+    expect(adapter.findNoteForAppend(notes, { payload: { noteId: 'n2' } })?.id).toBe('n2');
+    expect(adapter.findNoteForAppend(notes, {
+      entity: { app: 'margin', type: 'note', id: 'n1' }, payload: {},
+    })?.id).toBe('n1');
+    expect(adapter.findNoteForAppend(notes, { payload: { title: 'lecture 4' } })?.id).toBe('n2');
+    expect(adapter.findNoteForAppend(notes, { payload: { noteId: 'ghost', title: 'nope' } })).toBeUndefined();
+  });
+});

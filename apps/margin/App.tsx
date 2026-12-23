@@ -150,6 +150,20 @@ const App: React.FC = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    // canonical store intake: 'note.append' writes through the adapter, then
+    // arrives here so open state, the card index, and the version blotter
+    // all see the new content
+    useEffect(() => {
+        const onNoteUpdated = (ev: Event) => {
+            const note = (ev as CustomEvent<Note>).detail;
+            if (!note?.id) return;
+            handleSaveNote(note, true);
+        };
+        window.addEventListener('margin:note-updated', onNoteUpdated);
+        return () => window.removeEventListener('margin:note-updated', onNoteUpdated);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
     const setSettings = (newSettings: AppSettings | ((prev: AppSettings) => AppSettings)) => {
         setSettingsState(prev => {
             const updated = typeof newSettings === 'function' ? newSettings(prev) : newSettings;

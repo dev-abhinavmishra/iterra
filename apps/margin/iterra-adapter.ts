@@ -11,7 +11,7 @@
      the feed row stays with the legacy feed() call in iterra.ts) */
 
 import type { Deck, Note, Quiz } from './types';
-import { getAllDecks, getAllQuizzes, saveNote } from './services/storageService';
+import { getAllDecks, getAllNotes, getAllQuizzes, saveNote } from './services/storageService';
 import { marginNotes, onMarginSnapshot } from './iterra';
 import { supabase } from './services/supabaseClient';
 
@@ -227,6 +227,34 @@ export function intakeNote(rec: { id?: string; from?: string; entity?: any; payl
   };
 }
 
+/** note.append's write — markdown text lands on the note's content, the
+    access stamp moves so the card index re-sorts it as just-touched. */
+export function appendToNote(n: Note, text: string): Note {
+  return {
+    ...n,
+    content: `${n.content || ''}\n\n${text}`.trim(),
+    lastAccessed: new Date().toISOString(),
+  };
+}
+
+/** Pick the note a note.append aims at: exact id first, then a
+    case-insensitive title match. Returns undefined on a miss. */
+export function findNoteForAppend(
+  notes: Note[],
+  rec: { entity?: any; payload?: any },
+): Note | undefined {
+  const p = rec?.payload ?? {};
+  const rid = typeof p.noteId === 'string' ? p.noteId
+    : rec?.entity?.type === 'note' && typeof rec.entity.id === 'string' ? rec.entity.id : '';
+  if (rid) {
+    const hit = notes.find((x) => x.id === rid);
+    if (hit) return hit;
+  }
+  const want = String(p.title ?? rec?.entity?.title ?? '').trim().toLowerCase();
+  if (want) return notes.find((x) => (x.title || '').toLowerCase() === want);
+  return undefined;
+}
+
 /* ── registered adapter ─────────────────────────────────────────────────── */
 
 let registered = false;
@@ -362,6 +390,28 @@ export function registerAdapter() {
           window.dispatchEvent(new CustomEvent('margin:intake-note', { detail: note }));
         } catch { /* the note is persisted; the view refresh is best-effort */ }
         return { url: `/apps/margin/?note=${note.id}` };
+      },
+      /* {noteId?|title?, text} → append markdown onto an existing note —
+         the agent's "add this to my lecture notes" path. The adapter write
+         is the durable one; the 'margin:note-updated' event lets the open
+         App fold it into state (and snapshot a version) when it's mounted. */
+      'note.append': async (rec: any) => {
+        const p = rec?.payload ?? {};
+        const text = typeof p.text === 'string' ? p.text.trim() : '';
+        if (!text) return { url: null, toast: 'note.append needs text' };
+        const notes = await getAllNotes().catch(() => [] as Note[]);
+        const n = findNoteForAppend(notes, rec);
+        if (!n) return { url: null, toast: 'that note no longer exists' };
+        const updated = appendToNote(n, text);
+        await saveNote(updated);
+        try {
+          window.dispatchEvent(new CustomEvent('margin:note-updated', { detail: updated }));
+        } catch { /* persisted either way — the view refresh is best-effort */ }
+        return {
+          url: `/apps/margin/?note=${updated.id}`,
+          navigate: false,
+          toast: `Added to “${updated.title || 'the note'}”`,
+        };
       },
     },
     wake: () => { drain(); },

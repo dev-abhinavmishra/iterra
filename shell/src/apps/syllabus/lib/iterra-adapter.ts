@@ -923,6 +923,39 @@ export function registerAdapter() {
         const title = b.label || s.commitments[b.commitmentId]?.title || 'Slip';
         return { url: deep, navigate: false, toast: `${title} — pushed to ${to === tomorrow ? 'tomorrow' : to}` };
       }),
+      /* {blockId, date?, start?, minutes?} → re-slot a planned slip — the
+         agent's "move my 2pm block to Thursday at 4" path. rescheduleBlock
+         keeps it 'planned', refuses stamped slips, and carries the slip's
+         provenance; minutes rides the same patch. navigate:false like the
+         other slip verbs — the folio shows the move itself. */
+      'block.move': durableIntake(async (rec: any) => {
+        await whenBooted();
+        const s = useFolio.getState();
+        const p = (rec?.payload ?? {}) as Record<string, any>;
+        const bid = (typeof p.blockId === 'string' ? p.blockId
+          : (rec?.entity?.type === 'block' && typeof rec.entity.id === 'string' ? rec.entity.id : '')
+        ).replace(/^syllabus:block:/, '');
+        const b = bid ? s.blocks[bid] : undefined;
+        if (!b) return { url: null, toast: 'that slip no longer exists' };
+        const deep = `/apps/syllabus/?block=${encodeURIComponent(b.id)}`;
+        const title = b.label || s.commitments[b.commitmentId]?.title || 'Slip';
+        if (b.state === 'done') {
+          return { url: deep, navigate: false, toast: `${title} is stamped — un-stamp it before moving` };
+        }
+        const date = typeof p.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : '';
+        const start = typeof p.start === 'string' && /^\d{2}:\d{2}$/.test(p.start) ? p.start : '';
+        let minutes: number | undefined;
+        if (p.minutes !== undefined) {
+          const m = Math.round(Number(p.minutes));
+          if (Number.isFinite(m)) minutes = clamp(m, 5, 600);
+        }
+        if (!date && !start && minutes === undefined) {
+          return { url: deep, navigate: false, toast: `${title} — nothing to move` };
+        }
+        s.rescheduleBlock(b.id, (date || b.plannedDate) as any, start || undefined, minutes);
+        const when = [date || b.plannedDate, start || b.plannedStart].filter(Boolean).join(' ');
+        return { url: deep, navigate: false, toast: `${title} — moved to ${when}` };
+      }),
     },
     wake: () => mirrorFolio(),
   });

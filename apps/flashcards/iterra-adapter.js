@@ -216,7 +216,11 @@
     const title = String(p.deckTitle || p.course || 'Sent cards').slice(0, 200) || 'Sent cards';
     const bound = await boundCourse(p.courseId, p.course);
     const want = normLite(title);
-    let d = Object.values(s.decks).find((x) => normLite(x && x.title) === want) || null;
+    /* deckId aims at a specific shelf (entity ids are exact); deckTitle is
+       the fuzzy path — a title that matches nothing still mints a new deck,
+       which is also how "start a deck called X" works */
+    let d = typeof p.deckId === 'string' && s.decks[p.deckId] ? s.decks[p.deckId] : null;
+    if (!d) d = Object.values(s.decks).find((x) => normLite(x && x.title) === want) || null;
 
     const createDeck = fn('createDeck'), newCard = fn('newCard'),
       diacritics = fn('diacritics') || ((x) => x),

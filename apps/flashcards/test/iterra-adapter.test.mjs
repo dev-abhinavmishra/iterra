@@ -127,6 +127,20 @@ describe('cards.create intake', () => {
     expect(res.url).toBe(`/apps/flashcards/?deck=${encodeURIComponent(deckId)}`);
   });
 
+  it('deckId targets a specific shelf even when the title would miss', async () => {
+    const { w, api, state } = boot();
+    const id = seedDeck(w, 'Shared set');
+    seedDeck(w, 'Other deck');
+    const res = await api.handleCards({
+      action: 'cards.create', from: 'ask',
+      payload: { deckId: id, deckTitle: 'does not match anything', cards: [{ q: 'Q9', a: 'A9' }] },
+    });
+    const decks = Object.values(state.decks);
+    expect(decks).toHaveLength(2);                    // no third deck minted
+    expect(state.decks[id].cards.map(c => c.q)).toContain('Q9');
+    expect(res.url).toBe(`/apps/flashcards/?deck=${encodeURIComponent(id)}`);
+  });
+
   it('falls back to course then "Sent cards" for the deck title', async () => {
     const { api, state } = boot();
     await api.handleCards({ action: 'cards.create', from: 'ink', payload: { course: 'HST', cards: [{ q: 'q', a: 'a' }] } });

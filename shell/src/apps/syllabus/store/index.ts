@@ -80,7 +80,7 @@ interface FolioState extends FolioData {
   // ── work blocks ──
   acceptProposals: (proposals: ProposedBlock[]) => WorkBlock[];
   addBlock: (b: Omit<WorkBlock, 'id' | 'createdAt' | 'deferCount'>) => WorkBlock;
-  rescheduleBlock: (id: string, date: ISODate, startHHMM?: string) => void;
+  rescheduleBlock: (id: string, date: ISODate, startHHMM?: string, minutes?: number) => void;
   completeBlock: (id: string, actualMinutes?: number) => void;
   unstampBlock: (id: string) => void;
   deferBlock: (id: string, note: string, toDate?: ISODate) => void;
@@ -449,7 +449,7 @@ export const useFolio = create<FolioState>()(
         return block;
       },
 
-      rescheduleBlock: (id, date, startHHMM) => {
+      rescheduleBlock: (id, date, startHHMM, minutes) => {
         const before = get().blocks[id];
         set((s) => {
           const b = s.blocks[id];
@@ -460,6 +460,7 @@ export const useFolio = create<FolioState>()(
             ...b,
             plannedDate: date,
             plannedStart: startHHMM ?? b.plannedStart,
+            plannedMinutes: minutes ?? b.plannedMinutes,
             state: 'planned',
             carriedFrom: b.carriedFrom ?? (b.plannedDate !== date ? b.plannedDate : b.carriedFrom),
           };

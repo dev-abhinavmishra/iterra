@@ -22,12 +22,12 @@ export const config = {
    'commitment.file' is syllabus's newer filing verb. Anything not listed
    is dropped — an intake with no handler would sit pending forever. */
 const SEND_ACTIONS: Record<string, readonly string[]> = {
-    syllabus: ['course.file', 'commitment.file', 'commitment.update', 'block.plan', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
+    syllabus: ['course.file', 'commitment.file', 'commitment.update', 'block.plan', 'block.move', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
     timer: ['timer.start', 'timer.control'],
     boxed: ['task.add', 'task.remove', 'task.promote', 'task.schedule'],
     rhythm: ['routine.plan', 'routine.check', 'routine.archive', 'log.activity'],
     flashcards: ['cards.create', 'problem.retest', 'deck.delete'],
-    margin: ['note.create'],
+    margin: ['note.create', 'note.append'],
     ink: ['note.create', 'note.append'],
     proof: ['step.append', 'problem.create'],
     gradestack: ['weights.import'],
@@ -142,7 +142,7 @@ export function sanitizeSuggestions(raw: unknown): string[] {
 }
 
 /* Models wrap JSON in prose or fences — pull the outermost object. */
-export function extractAgentJson(text: string): { message?: string; actions?: unknown } | null {
+export function extractAgentJson(text: string): { message?: string; actions?: unknown; suggestions?: unknown } | null {
     const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
     const candidates = [fenced?.[1], text];
     for (const c of candidates) {
@@ -181,6 +181,7 @@ Reply with ONE JSON object and nothing else — no prose before or after:
      · commitment.file {title, type?: assignment|exam|quiz|reading|project|lab|custom, course|courseId, due|dueAt?: 'YYYY-MM-DD', minutes?, weight? 0-100, detail?} — file a NEW commitment (assignment, exam…)
      · commitment.update {commitmentId, title?, due|dueAt?: 'YYYY-MM-DD', weight?, minutes?, detail?} — patch an existing commitment ("push my essay to Friday", "it's worth 20%")
      · block.plan {title, course|courseId, date?: 'YYYY-MM-DD', start?: 'HH:MM', minutes?: 15-240, phase?: work|review|practice|draft|outline|read|check, label?} — book a study slip on the folio
+     · block.move {blockId, date?, start?, minutes?} — re-slot a planned slip ("move my 2pm block to Thursday at 4", "make it 90 minutes")
      · study-plan.request {courseId|course, examId?} — generate a full paced study plan for a course (blocks + register routine)
      · block.done {blockId} · block.defer {blockId, date?} · commitment.done {commitmentId} · commitment.drop {commitmentId}
    - timer (Timer):
@@ -197,10 +198,10 @@ Reply with ONE JSON object and nothing else — no prose before or after:
      · routine.archive {routineId} — park a routine off the register (reversible)
      · log.activity {kind, minutes?, course|courseId?, label?} — log work done
    - flashcards:
-     · cards.create {deckTitle?, cards: [{q, a, ex?}], course|courseId?} — draft a deck (5-12 cards)
+     · cards.create {deckTitle?|deckId?, cards: [{q, a, ex?}], course|courseId?} — draft a deck (5-12 cards); deckId targets an existing deck exactly, deckTitle matches by name or mints a new one
      · deck.delete {deckId?|deckTitle?} — delete a deck (confirm-gated)
    - margin (Study Materials) or ink (Notes): note.create {text?} — a new document/page; pair with entity {app:"ask", type:"note", id:"<short-slug>", title:"<title>", course?, courseId?}
-     · ink also has note.append {noteId?|title?, text} — add text onto an existing page
+     · margin and ink also have note.append {noteId?|title?, text} — add text onto an existing note/page
    - proof (Calculations): problem.create {prompt|title, topic?, course|courseId?, difficulty?: 1-5, tags?} · step.append {entity}
    - gradestack (Assessments): weights.import {courseId|course} — pull grade categories/weights from Planning
 

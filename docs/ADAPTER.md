@@ -93,9 +93,10 @@ Emit only types in the catalogue — others are rejected.
 
 | action | to | payload |
 |--------|----|---------|
-| `cards.create` | flashcards | `{entity|payload:{cards:[{q,a,ex?}], deckTitle?, course?, courseId?}}` → creates a deck, returns `{url}` |
+| `cards.create` | flashcards | `{entity|payload:{cards:[{q,a,ex?}], deckTitle?, deckId?, course?, courseId?}}` → creates/appends a deck (`deckId` targets exactly, `deckTitle` matches or mints), returns `{url}` |
 | `note.create` | margin | `{entity}` → new note seeded from the entity |
 | `note.create` | ink | `{entity}` → new page |
+| `note.append` | margin | `{noteId?\|title?, text}` → append markdown to an existing note (snapshots a version) |
 | `note.append` | ink | `{noteId?\|title?, text}` → append paragraphs to an existing page |
 | `step.append` | proof | `{entity}` → attach as a step/reference |
 | `log.activity` | rhythm | `{payload:{kind,minutes?,course?,courseId?,label?,at?}}` |
@@ -114,6 +115,7 @@ Emit only types in the catalogue — others are rejected.
 | `commitment.done` | syllabus | `{entity|payload:{commitmentId}}` → files the commitment done (weekly ones spawn their next instance); idempotent; `{url:'…?commitment=<id>',navigate:false}` |
 | `commitment.drop` | syllabus | `{entity|payload:{commitmentId}}` → retires an open commitment without a grade (recurrence does not spawn); idempotent |
 | `block.defer` | syllabus | `{entity|payload:{blockId, date?}}` → pushes the slip (default tomorrow), stays planned; rescues missed slips |
+| `block.move` | syllabus | `{entity|payload:{blockId, date?, start?: 'HH:MM', minutes?}}` → re-slots a planned slip (date/start/minutes, any subset); stamped slips refuse; `{url:'…?block=<id>',navigate:false}` |
 | `problem.create` | proof | `{payload:{topic?, prompt?, course?, courseId?, difficulty?, tags?, source?}}` → a problem on the bench |
 | `weights.import` | gradestack | `{payload:{courseId}}` → pull categories/weights from syllabus |
 | `study-plan.request` | syllabus | `{payload:{courseId, examId?}}` → open generated plan |

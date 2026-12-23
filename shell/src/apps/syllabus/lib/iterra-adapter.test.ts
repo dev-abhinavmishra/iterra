@@ -515,6 +515,72 @@ describe('block.defer intake', () => {
   });
 });
 
+describe('block.move intake', () => {
+  const seedBlock = async (over: Record<string, any> = {}) => {
+    const { useFolio } = await seedAndWire({
+      terms: { t1: mkTerm() },
+      courses: { c1: mkCourse('c1', 'MTH151') },
+      commitments: { k1: mkCommitment('k1', 'c1') },
+      blocks: { b1: mkBlock('b1', 'k1', { label: 'review slip', ...over }) },
+    });
+    return useFolio;
+  };
+
+  it('re-slots date, start and minutes in one move', async () => {
+    const useFolio = await seedBlock();
+    const res = await adapterOpts.intakes['block.move']({
+      id: 'mv1', action: 'block.move',
+      payload: { blockId: 'b1', date: '2026-10-20', start: '17:30', minutes: 90 },
+    });
+    const b = useFolio.getState().blocks.b1 as any;
+    expect(b.plannedDate).toBe('2026-10-20');
+    expect(b.plannedStart).toBe('17:30');
+    expect(b.plannedMinutes).toBe(90);
+    expect(b.state).toBe('planned');
+    expect(b.carriedFrom).toBe('2026-10-12');
+    expect(res).toMatchObject({ url: '/apps/syllabus/?block=b1', navigate: false });
+    expect(res.toast).toContain('2026-10-20');
+  });
+
+  it('moves only the start when date is absent — keeps the planned date', async () => {
+    const useFolio = await seedBlock();
+    await adapterOpts.intakes['block.move']({
+      id: 'mv2', action: 'block.move', payload: { blockId: 'b1', start: '09:15' },
+    });
+    const b = useFolio.getState().blocks.b1 as any;
+    expect(b.plannedDate).toBe('2026-10-12');
+    expect(b.plannedStart).toBe('09:15');
+    expect(b.plannedMinutes).toBe(45);
+  });
+
+  it('accepts the canonical entity key when payload.blockId is absent', async () => {
+    const useFolio = await seedBlock();
+    await adapterOpts.intakes['block.move']({
+      id: 'mv3', action: 'block.move',
+      entity: { app: 'syllabus', type: 'block', id: 'syllabus:block:b1' },
+      payload: { date: '2026-10-21' },
+    });
+    expect((useFolio.getState().blocks.b1 as any).plannedDate).toBe('2026-10-21');
+  });
+
+  it('refuses a stamped slip — it never silently un-stamps', async () => {
+    const useFolio = await seedBlock({ state: 'done' });
+    const res = await adapterOpts.intakes['block.move']({
+      id: 'mv3b', action: 'block.move', payload: { blockId: 'b1', date: '2026-10-21' },
+    });
+    expect(res.toast).toContain('stamped');
+    expect((useFolio.getState().blocks.b1 as any).plannedDate).toBe('2026-10-12');
+  });
+
+  it('says nothing-to-move on an empty patch and explains a missing slip', async () => {
+    await seedBlock();
+    const empty = await adapterOpts.intakes['block.move']({ id: 'mv4', action: 'block.move', payload: { blockId: 'b1' } });
+    expect(empty.toast).toContain('nothing to move');
+    const gone = await adapterOpts.intakes['block.move']({ id: 'mv5', action: 'block.move', payload: { blockId: 'ghost', date: '2026-10-20' } });
+    expect(gone).toEqual({ url: null, toast: 'that slip no longer exists' });
+  });
+});
+
 describe('commitment.done intake', () => {
   const seedCommitment = async (over: Record<string, any> = {}) => {
     const { useFolio } = await seedAndWire({
