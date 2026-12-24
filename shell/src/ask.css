@@ -1,0 +1,708 @@
+/* ── Ask iterra — the terrain's dispatch desk ───────────────────────────
+   One visual language for both shapes of the assistant: the floating
+   popover under the header and the docked right-hand sidebar. The head is
+   a painted atlas cartouche (deep moss sky, survey grid, contour lines,
+   gold registration) and the body is a quiet paper ledger, so the reply
+   stays the brightest thing in the room. This file owns every Ask look:
+   shell, parts, step trace, trigger and live cursor. */
+
+/* the painted banners' cream + gold, declared once */
+.ask-shell,
+.ask-cursor {
+  --ask-cream: #f6efda;
+  --ask-gold: #d9c690;
+  --ask-gold-bright: #e8bf7b;
+  --ask-gold-soft: #e8d9a8;
+  --ask-mist: #cfdccf;
+  --ask-ondark: #e6e1cd;
+  --ask-rule: #d7bf84;
+}
+
+/* ── header trigger (ported into the workspace chrome) ── */
+.ask-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: linear-gradient(180deg, var(--color-sheet), color-mix(in srgb, var(--color-sheet) 80%, var(--color-paper)));
+  color: var(--color-mute);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, box-shadow 160ms ease, background-color 140ms ease;
+}
+.ask-trigger:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-line));
+  color: var(--color-ink);
+  box-shadow: 0 8px 18px -14px var(--color-accent);
+}
+.ask-trigger--open {
+  border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-line));
+  color: var(--color-accent);
+  background: linear-gradient(180deg, var(--color-accent-soft), color-mix(in srgb, var(--color-accent-soft) 72%, var(--color-sheet)));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 30%, transparent), 0 8px 18px -14px var(--color-accent);
+}
+.ask-trigger--working {
+  border-color: color-mix(in srgb, var(--color-accent) 65%, var(--color-line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent), 0 8px 20px -12px var(--color-accent);
+}
+
+/* ── shell: popover + docked sidebar ── */
+.ask-shell {
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid var(--color-line-2);
+  background: var(--color-sheet);
+  box-shadow: 0 32px 70px -30px rgb(0 0 0 / 0.55), 0 10px 24px -14px rgb(0 0 0 / 0.3);
+}
+.ask-shell--pop {
+  border-radius: 18px;
+  transform-origin: 100% 0;
+  animation: ask-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* docked: hangs below the workspace header and flush to the right edge, so
+   the header trigger, its clock and the rest of the chrome stay reachable */
+.ask-shell--docked {
+  border-radius: 18px 0 0 0;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 0;
+  box-shadow: -26px 0 60px -32px rgb(0 0 0 / 0.55), -6px 0 18px -12px rgb(0 0 0 / 0.3);
+  animation: ask-slide-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes ask-pop {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ask-slide-in {
+  from { opacity: 0; transform: translateX(22px); }
+  to { opacity: 1; transform: none; }
+}
+.ask-shell.ask-live {
+  border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-line-2));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 26%, transparent),
+    0 0 42px -10px var(--color-accent),
+    0 28px 64px -28px rgb(0 0 0 / 0.55);
+}
+.ask-shell--working:not(.ask-live) {
+  border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-line-2));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 16%, transparent),
+    0 0 34px -14px var(--color-accent),
+    0 28px 64px -28px rgb(0 0 0 / 0.5);
+}
+
+/* ── painted atlas head ── */
+.ask-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 13px 14px 12px;
+  color: var(--ask-cream);
+  background: radial-gradient(
+    ellipse at 82% 10%,
+    var(--atlas-sky-light, #315c40) 0%,
+    var(--atlas-sky-mid, #183e2c) 40%,
+    var(--atlas-sky-deep, #102f24) 76%,
+    var(--atlas-sky-edge, #0b231a) 100%
+  );
+  border-bottom: 1px solid color-mix(in srgb, var(--ask-rule) 28%, transparent);
+}
+/* survey grid fading in from the right, like the Today hero */
+.ask-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0.32;
+  pointer-events: none;
+  background-image:
+    linear-gradient(#89b0a01f 1px, transparent 1px),
+    linear-gradient(90deg, #89b0a01f 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: linear-gradient(108deg, transparent 10%, #000 78%);
+  mask-image: linear-gradient(108deg, transparent 10%, #000 78%);
+}
+.ask-head-stars,
+.ask-head-contours {
+  position: absolute;
+  z-index: -3;
+  pointer-events: none;
+}
+/* gold registration frame on two corners */
+.ask-head::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--ask-rule) 14%, transparent);
+  opacity: 0.7;
+  background:
+    linear-gradient(#ddc690, #ddc690) left top / 14px 1px,
+    linear-gradient(#ddc690, #ddc690) left top / 1px 14px,
+    linear-gradient(#ddc690, #ddc690) right bottom / 14px 1px,
+    linear-gradient(#ddc690, #ddc690) right bottom / 1px 14px;
+  background-repeat: no-repeat;
+}
+.ask-head-stars {
+  inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 14% 28%, rgb(255 248 225 / 0.7), transparent 100%),
+    radial-gradient(1px 1px at 34% 72%, rgb(255 248 225 / 0.45), transparent 100%),
+    radial-gradient(1.2px 1.2px at 58% 22%, rgb(255 248 225 / 0.55), transparent 100%),
+    radial-gradient(1px 1px at 76% 64%, rgb(255 248 225 / 0.5), transparent 100%),
+    radial-gradient(1.4px 1.4px at 91% 36%, rgb(255 248 225 / 0.6), transparent 100%);
+  animation: ask-twinkle 5s ease-in-out infinite alternate;
+}
+@keyframes ask-twinkle {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+.ask-head-contours {
+  inset: -30% -10%;
+  background: center / cover url('/atlas/contours.webp');
+  opacity: 0.22;
+  -webkit-mask-image: linear-gradient(102deg, transparent 24%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(102deg, transparent 24%, #000 70%, transparent 100%);
+  animation: ask-survey 36s ease-in-out infinite alternate;
+}
+@keyframes ask-survey {
+  from { transform: translate3d(-2%, 0, 0) scale(1.02); }
+  to { transform: translate3d(2%, 1%, 0) scale(1.06); }
+}
+
+/* the orb — a small lacquered medallion; while work runs, a gold arc
+   orbits it */
+.ask-orb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 999px;
+  color: var(--ask-cream);
+  background: radial-gradient(
+    circle at 32% 28%,
+    color-mix(in srgb, var(--color-accent) 78%, #ffffff 12%) 0%,
+    var(--atlas-sky-mid, #183e2c) 58%,
+    var(--atlas-sky-edge, #0b231a) 100%
+  );
+  border: 1px solid color-mix(in srgb, var(--ask-rule) 40%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 6px 16px -8px rgb(0 0 0 / 0.6);
+}
+.ask-orb::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 1px dashed color-mix(in srgb, var(--ask-rule) 25%, transparent);
+  pointer-events: none;
+}
+.ask-orb--live {
+  animation: ask-orb-pulse 1.8s ease-in-out infinite;
+}
+.ask-orb--live::after {
+  border: 0;
+  background: conic-gradient(from 0deg, transparent 0 66%, var(--ask-gold-bright) 86%, transparent 100%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 1.5px), #000 calc(100% - 1.5px));
+  animation: ask-orbit 2.4s linear infinite;
+}
+@keyframes ask-orb-pulse {
+  0%, 100% {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 0 0 0 color-mix(in srgb, var(--ask-gold-bright) 50%, transparent),
+      0 6px 16px -8px rgb(0 0 0 / 0.6);
+  }
+  55% {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 0 0 7px color-mix(in srgb, var(--ask-gold-bright) 0%, transparent),
+      0 6px 16px -8px rgb(0 0 0 / 0.6);
+  }
+}
+@keyframes ask-orbit {
+  to { transform: rotate(360deg); }
+}
+
+.ask-eyebrow {
+  font: 600 9.5px/1.4 'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ask-gold);
+}
+.ask-eyebrow--ink { color: var(--color-accent); }
+.ask-title {
+  margin: 2px 0 0;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  color: var(--ask-cream);
+}
+.ask-head-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06);
+  color: var(--ask-ondark);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.ask-head-btn:hover {
+  background: rgb(255 255 255 / 0.14);
+  border-color: color-mix(in srgb, var(--ask-rule) 40%, transparent);
+  color: var(--ask-cream);
+}
+.ask-head-btn:active { transform: scale(0.94); }
+.ask-head-btn:focus-visible { outline: 2px solid var(--ask-gold-soft); outline-offset: 2px; }
+
+.ask-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ask-mist);
+  font-variant-numeric: tabular-nums;
+}
+.ask-status-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 999px;
+  background: var(--ask-gold-bright);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ask-gold-bright) 16%, transparent);
+}
+.ask-status--live { color: var(--ask-cream); font-weight: 600; }
+.ask-status--live .ask-status-dot { animation: iterra-pulse 1.4s ease-in-out infinite; }
+.ask-status--warn { color: #f3cf9a; font-weight: 600; }
+.ask-status--warn .ask-status-dot { background: #f0b56b; box-shadow: 0 0 0 3px rgb(240 181 107 / 0.2); }
+.ask-status--failed { color: #f2b1a8; font-weight: 600; }
+.ask-status--failed .ask-status-dot { background: #e58a7f; box-shadow: 0 0 0 3px rgb(229 138 127 / 0.2); }
+
+/* ── body: the quiet ledger under the cartouche ── */
+.ask-body {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 88% -8%, color-mix(in srgb, var(--color-accent-soft) 60%, transparent), transparent 58%),
+    linear-gradient(180deg, color-mix(in srgb, var(--color-paper) 62%, var(--color-sheet)) 0%, var(--color-paper) 100%);
+}
+.ask-scroll,
+.ask-welcome {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-2) transparent;
+  overscroll-behavior: contain;
+}
+.ask-scroll::-webkit-scrollbar,
+.ask-welcome::-webkit-scrollbar { width: 6px; }
+.ask-scroll::-webkit-scrollbar-thumb,
+.ask-welcome::-webkit-scrollbar-thumb { background: var(--color-line-2); border-radius: 999px; }
+.ask-scroll::-webkit-scrollbar-track,
+.ask-welcome::-webkit-scrollbar-track { background: transparent; }
+
+/* ── welcome: seal, serif question, prompt menu ── */
+.ask-seal { width: 52px; height: 52px; margin-top: 1px; filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.18)); }
+.ask-seal-ring { fill: color-mix(in srgb, var(--color-sheet) 60%, transparent); stroke: var(--color-line-2); stroke-width: 1; stroke-dasharray: 2 3; }
+.ask-seal-orbit { fill: none; stroke: color-mix(in srgb, var(--color-accent) 70%, var(--color-line-2)); stroke-width: 1; }
+.ask-seal-orbit--soft { stroke: var(--color-line-2); opacity: 0.8; }
+.ask-seal-node { fill: var(--color-warn); }
+.ask-seal-node--soft { fill: var(--color-accent); opacity: 0.7; }
+.ask-seal-core { fill: var(--color-accent); }
+.ask-welcome-title {
+  margin: 4px 0 0;
+  font-family: Newsreader, Georgia, serif;
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+.ask-welcome-title em { font-style: italic; font-weight: 400; color: var(--color-accent); }
+.ask-welcome-sub { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--color-mute); }
+.ask-prompts { display: flex; flex-direction: column; gap: 6px; }
+.ask-prompt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-sheet) 82%, transparent);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-sheet) 70%, transparent);
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 180ms ease, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ask-prompt:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 50%, var(--color-line));
+  background: var(--color-sheet);
+  box-shadow: 0 10px 22px -18px rgb(0 0 0 / 0.5), 0 0 0 1px color-mix(in srgb, var(--color-accent) 12%, transparent);
+  transform: translateX(2px);
+}
+.ask-prompt-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 18%, var(--color-line));
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ask-prompt:hover .ask-prompt-icon { transform: scale(1.06) rotate(-3deg); }
+.ask-prompt-kicker {
+  display: block;
+  font: 600 9px/1.4 'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.ask-prompt-label { display: block; font-size: 12px; font-weight: 500; line-height: 1.35; color: var(--color-ink); }
+.ask-prompt-arrow { color: var(--color-faint); opacity: 0.55; transition: transform 160ms ease, opacity 160ms ease, color 160ms ease; }
+.ask-prompt:hover .ask-prompt-arrow { opacity: 1; color: var(--color-accent); transform: translate(1px, -1px); }
+.ask-prompt--context {
+  border-color: color-mix(in srgb, var(--color-accent) 38%, var(--color-line));
+  background: linear-gradient(120deg, var(--color-accent-soft) 0%, color-mix(in srgb, var(--color-accent-soft) 55%, var(--color-sheet)) 100%);
+}
+.ask-prompt--context .ask-prompt-label { font-weight: 600; }
+
+/* ── messages: user notes on the right, iterra replies as sheet cards ── */
+.ask-ai-row { display: flex; align-items: flex-start; gap: 7px; }
+.ask-ai-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, var(--color-line));
+  background: linear-gradient(150deg, var(--color-accent-soft), color-mix(in srgb, var(--color-accent) 18%, var(--color-sheet)));
+  color: var(--color-accent);
+  box-shadow: 0 4px 10px -8px rgb(0 0 0 / 0.5);
+}
+.ask-bubble {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+.ask-bubble--user {
+  max-width: 86%;
+  padding: 7px 11px;
+  border-radius: 13px 13px 4px 13px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 32%, var(--color-line));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent-soft) 92%, var(--color-sheet)), var(--color-accent-soft));
+  box-shadow: 0 8px 18px -16px rgb(0 0 0 / 0.5);
+  white-space: pre-wrap;
+}
+.ask-bubble--ai,
+.ask-bubble--error {
+  padding: 9px 11px 10px;
+  border-radius: 4px 14px 14px 14px;
+}
+.ask-bubble--ai {
+  border: 1px solid var(--color-line);
+  background: var(--color-sheet);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 35%, transparent), 0 10px 26px -22px rgb(0 0 0 / 0.55);
+}
+.ask-bubble--error {
+  border: 1px solid color-mix(in srgb, var(--color-bad) 40%, var(--color-line));
+  background: color-mix(in srgb, var(--color-bad-soft) 70%, var(--color-sheet));
+  color: var(--color-bad);
+  white-space: pre-wrap;
+}
+.ask-bubble .iterra-markdown > :first-child { margin-top: 0; }
+.ask-bubble .iterra-markdown > :last-child { margin-bottom: 0; }
+
+/* approval slip — a warm card the student must sign */
+.ask-approve {
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--color-warn) 38%, var(--color-line));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--color-warn-soft) 75%, var(--color-sheet)), var(--color-sheet));
+  padding: 10px;
+  box-shadow: 0 10px 22px -20px rgb(0 0 0 / 0.5);
+}
+.ask-approve-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--color-warn) 35%, transparent);
+  background: color-mix(in srgb, var(--color-warn-soft) 90%, var(--color-sheet));
+  color: var(--color-warn);
+}
+.ask-approve-eyebrow {
+  font: 600 9px/1.4 'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-warn);
+}
+.ask-approve-title { margin-top: 1px; font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--color-ink); }
+.ask-approve-sub { margin-top: 1px; font-size: 11px; line-height: 1.4; color: var(--color-mute); overflow-wrap: anywhere; }
+
+/* buttons — accent actions share one base */
+.ask-run,
+.ask-retry-btn,
+.ask-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--color-accent-2);
+  background: linear-gradient(140deg, var(--color-accent), var(--color-accent-2));
+  color: var(--color-accent-fg);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 16px -10px color-mix(in srgb, var(--color-accent) 70%, transparent);
+  transition: filter 140ms ease, transform 120ms ease, opacity 140ms ease, box-shadow 140ms ease;
+}
+.ask-run:hover,
+.ask-retry-btn:hover,
+.ask-send:hover:not(:disabled) { filter: brightness(1.1); }
+.ask-run:active,
+.ask-retry-btn:active { transform: translateY(1px); }
+.ask-run { padding: 6px 13px; border-radius: 8px; font-size: 12px; }
+.ask-retry-btn { padding: 6px 13px; border-radius: 9px; font-size: 12px; }
+.ask-send { width: 34px; height: 34px; flex: none; border-radius: 999px; }
+.ask-send:hover:not(:disabled) { transform: translateY(-1px); }
+.ask-send:active:not(:disabled) { transform: scale(0.93); }
+.ask-send:disabled { opacity: 0.38; cursor: default; box-shadow: none; }
+
+.ask-skip,
+.ask-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-sheet) 85%, transparent);
+  font-size: 11.5px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+.ask-skip { padding: 6px 12px; border-radius: 8px; color: var(--color-mute); font-weight: 500; }
+.ask-skip:hover { color: var(--color-ink); border-color: var(--color-line-2); background: var(--color-sheet-hover); }
+.ask-chip { padding: 5px 10px; border-radius: 999px; color: var(--color-mute); font-size: 11px; }
+.ask-chip:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-line));
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  transform: translateY(-1px);
+}
+
+/* ── working bar, composer, foot ── */
+.ask-work {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  padding: 8px 11px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-line));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--color-accent-soft) 85%, var(--color-sheet)), color-mix(in srgb, var(--color-accent-soft) 35%, var(--color-sheet)));
+  box-shadow: 0 10px 24px -20px color-mix(in srgb, var(--color-accent) 80%, transparent);
+}
+.ask-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 5px 4px 12px;
+  border-radius: 15px;
+  border: 1px solid color-mix(in srgb, var(--color-line-2) 72%, var(--color-line));
+  background: var(--color-sheet);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 35%, transparent), 0 12px 26px -22px rgb(0 0 0 / 0.55);
+  transition: border-color 160ms ease, box-shadow 180ms ease;
+}
+.ask-composer:focus-within {
+  border-color: color-mix(in srgb, var(--color-accent) 70%, var(--color-line-2));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 16%, transparent), 0 12px 26px -20px color-mix(in srgb, var(--color-accent) 70%, transparent);
+}
+.ask-composer-glyph { color: var(--color-accent); opacity: 0.85; }
+.ask-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--color-ink);
+  outline: none;
+}
+.ask-input::placeholder { color: var(--color-faint); }
+.ask-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ask-foot-hint {
+  font: 500 10px/1.4 'IBM Plex Mono', ui-monospace, monospace;
+  letter-spacing: 0.05em;
+  color: var(--color-faint);
+}
+.ask-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-faint);
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+.ask-clear:hover { color: var(--color-ink); background: color-mix(in srgb, var(--color-line) 40%, transparent); }
+
+/* ── top-center live cursor chip ── */
+.ask-cursor {
+  position: fixed;
+  top: 3.5rem;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: calc(100vw - 1.5rem);
+  margin-inline: auto;
+  padding: 6px 12px 6px 10px;
+  border-radius: 999px;
+  color: var(--ask-cream);
+  background: linear-gradient(120deg, var(--atlas-sky-mid, #183e2c), var(--atlas-sky-deep, #102f24));
+  border: 1px solid color-mix(in srgb, var(--ask-rule) 42%, transparent);
+  box-shadow: 0 16px 36px -16px rgb(0 0 0 / 0.6), inset 0 1px 0 rgb(255 255 255 / 0.1);
+  pointer-events: none;
+  animation: ask-cursor-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ask-cursor-dot,
+.ask-cursor-ping { background: var(--ask-gold-bright); }
+.ask-cursor-glyph { color: var(--ask-gold-soft); }
+@keyframes ask-cursor-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── the step trace above each reply: the thinking line, sheen, progress
+   hairline, and the timeline rail of condensed steps ── */
+@keyframes iterra-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.ask-think {
+  background: linear-gradient(90deg, var(--color-mute) 20%, var(--color-ink) 50%, var(--color-mute) 80%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: iterra-shimmer 1.6s linear infinite;
+}
+@keyframes iterra-sheen {
+  from { background-position: 160% 0; }
+  to { background-position: -160% 0; }
+}
+.ask-sheen {
+  background: linear-gradient(100deg, transparent 36%, color-mix(in srgb, var(--color-accent) 14%, transparent) 50%, transparent 64%);
+  background-size: 250% 100%;
+  animation: iterra-sheen 2.2s linear infinite;
+}
+@keyframes iterra-progress-pulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+.ask-progress-fill { transition: width 500ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ask-progress-fill--live {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 35%, transparent), var(--color-accent));
+  box-shadow: 0 0 10px -1px var(--color-accent);
+  animation: iterra-progress-pulse 1.5s ease-in-out infinite;
+}
+.ask-progress-fill--done {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-accent) 65%, transparent) 30%, var(--color-accent));
+}
+.ask-progress-fill--failed {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-bad) 70%, transparent) 30%, var(--color-bad));
+}
+@keyframes iterra-step-in {
+  from { opacity: 0; transform: translateX(-4px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.ask-step { animation: iterra-step-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ask-trace-head {
+  background: color-mix(in srgb, var(--color-paper) 70%, transparent);
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+}
+.ask-trace-head:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
+  background: color-mix(in srgb, var(--color-sheet) 85%, transparent);
+}
+.ask-trace-head--live,
+.ask-trace-head--live:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-line));
+  background: linear-gradient(100deg, color-mix(in srgb, var(--color-accent-soft) 70%, transparent), color-mix(in srgb, var(--color-accent-soft) 25%, transparent));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 16%, transparent), 0 6px 18px -10px var(--color-accent);
+}
+.ask-trace-head--failed,
+.ask-trace-head--failed:hover {
+  border-color: color-mix(in srgb, var(--color-bad) 35%, var(--color-line));
+  background: color-mix(in srgb, var(--color-bad-soft) 45%, transparent);
+}
+.ask-step-badge { transition: box-shadow 200ms ease, border-color 200ms ease; }
+.ask-step-badge--live {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 16%, transparent), 0 0 12px -2px var(--color-accent);
+}
+.ask-step-row--live { background: color-mix(in srgb, var(--color-accent-soft) 50%, transparent); }
+.ask-trace-list {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-sheet) 92%, transparent), color-mix(in srgb, var(--color-paper) 60%, transparent));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-sheet) 80%, transparent), 0 10px 22px -18px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-shell,
+  .ask-shell *,
+  .ask-shell *::before,
+  .ask-shell *::after,
+  .ask-cursor,
+  .ask-cursor *,
+  .ask-trigger {
+    animation: none !important;
+    transition: none !important;
+  }
+  .ask-trigger,
+  .ask-step,
+  .ask-sheen,
+  .ask-progress-fill { transform: none !important; }
+}

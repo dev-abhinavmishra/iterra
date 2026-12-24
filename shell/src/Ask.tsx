@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Sparkles, SendHorizonal, X, Check, Clock, Play, SkipForward, ChevronDown, Loader2, PanelRight, PanelRightClose } from 'lucide-react';
+import { Sparkles, ArrowUpRight, RotateCw, Loader2 } from 'lucide-react';
 import type { AiChatTurn } from './ai';
 import {
   agentChat,
+  entityFacts,
   executeAgentAction,
   needsConfirm,
   describeAction,
-  placeLabel,
   type AgentAction,
   type ActionOutcome,
   type ActionStatus,
@@ -16,40 +16,112 @@ import type { Entity, StoreEntity, SharedField } from './hub';
 import { PLACE_MAP } from './places';
 import { Markdown } from './ui/Markdown';
 import { ASK_OPEN_KEY, ASK_PROMPT_KEY } from './ask-bridge';
+import { StepTrace, buildTrace, summarizeTrace, formatStepDuration, type AskStep, type TraceAction } from './ask-trace';
+import { AskHeader, AskWelcome, AskComposer, ActionCard, clip } from './ask-parts';
+import './ask.css';
 
 /* ── Ask iterra ──────────────────────────────────────────────────────────
    The terrain's own assistant: one chat grounded in everything the mesh
    publishes — every entity index, canonical store row, and commons field.
    It answers questions AND proposes actions (file, plan, schedule, mark,
-   open) that run through the hub's intake bus — each one shows up as a
-   receipt underneath the reply, and anything hard to undo waits for an
-   explicit approve. The app works fully without it: actions are help,
-   never a requirement. */
+   open) that run through the hub's intake bus. Every assistant turn keeps
+   a condensed step trace (workspace read → AI call → each action → the
+   follow-up call) in a collapsible dropdown above its reply: open while
+   the turn runs, folded to a one-line summary when it ends. Anything hard
+   to undo waits for an explicit approve. The app works fully without it:
+   actions are help, never a requirement. */
 
-interface ActionRun {
-  id: string;
-  action: AgentAction;
-  status: ActionStatus;
-  detail?: string;
-  url?: string;
-}
+/* An action receipt — the trace types own its shape (ask-trace.tsx) */
+type ActionRun = TraceAction;
 
 /** What the student is looking at right now — the shell passes the active
-    place, course context and resolved open object so "this" in a question
+    place, course context and the object in view so "this" in a question
     has a real referent. */
 export interface AskView {
   place?: { id: string; label: string };
   course?: string;
-  object?: {
-    app: string;
-    type: string;
-    id: string;
-    title: string;
-    course?: string;
-    courseId?: string;
-    url?: string;
-    key?: string;
+  object?: AskViewObject;
+}
+
+export interface AskViewObject {
+  app: string;
+  type: string;
+  id: string;
+  title: string;
+  course?: string;
+  courseId?: string;
+  url?: string;
+  key?: string;
+}
+
+export interface AskViewInput {
+  /** the active embedded place, or null while on a shell section */
+  place?: { id: string; label: string } | null;
+  section?: string;
+  /** the route's course workspace code */
+  course?: string;
+  /** the header course picker selection */
+  courseFilter?: string;
+  /** the details panel is open and showing `resolved` */
+  detailsOpen?: boolean;
+  /** the shell's resolved workspace object (may be a selection from elsewhere) */
+  resolved?: AskViewObject | null;
+}
+
+/** Decide Ask's Current view from where the student is. The details panel
+    wins when it is open (it is on screen); otherwise the object counts
+    only when it belongs to the place (same app), to the course workspace
+    (a course or a record filed under that course), or to the course
+    picker on Today/Courses. A selection made in another place, or the
+    newest store row when nothing is selected, stays out — so its course
+    cannot leak into the course context either. */
+export function resolveAskView({
+  place,
+  section,
+  course = '',
+  courseFilter = '',
+  detailsOpen = false,
+  resolved,
+}: AskViewInput): AskView {
+  const view: AskView = {};
+  const labels: Record<string, string> = {
+    today: 'Today',
+    courses: course ? `Course ${course}` : 'Courses',
+    library: 'Library',
+    settings: 'Settings',
   };
+  if (place) view.place = place;
+  else if (section && labels[section]) view.place = { id: section, label: labels[section] };
+
+  const sameCourse = (o: { course?: string }, code: string) =>
+    !!code && !!o.course && o.course.toLowerCase() === code.toLowerCase();
+  let object: AskViewObject | null = null;
+  if (resolved) {
+    if (detailsOpen) object = resolved;
+    else if (place) {
+      if (resolved.app === place.id) object = resolved;
+    } else if (course) {
+      if (resolved.type === 'course' || sameCourse(resolved, course)) object = resolved;
+    } else if ((section === 'today' || section === 'courses') && courseFilter) {
+      if (resolved.type === 'course' || sameCourse(resolved, courseFilter)) object = resolved;
+    }
+  }
+
+  const viewCourse = course || courseFilter || object?.course || '';
+  if (viewCourse) view.course = viewCourse;
+  if (object) {
+    view.object = {
+      app: object.app,
+      type: object.type,
+      id: object.id,
+      title: object.title,
+      course: object.course,
+      courseId: object.courseId,
+      url: object.url,
+      key: object.key,
+    };
+  }
+  return view;
 }
 
 interface AskMessage extends AiChatTurn {
@@ -59,20 +131,14 @@ interface AskMessage extends AiChatTurn {
   pending?: boolean;
   provider?: string;
   actions?: ActionRun[];
+  /** condensed trace of this assistant message (workspace read, AI calls) */
+  steps?: AskStep[];
   /** tappable next-step prompts — only the newest reply's are shown */
   suggestions?: string[];
   /** the question that failed — renders a Try again button and keeps the
       failure notice out of model history */
   retry?: string;
 }
-
-const SUGGESTIONS = [
-  'Brief my day — what’s due and what should I focus on?',
-  'How am I doing in my courses — any grades to worry about?',
-  'How much have I actually studied this week?',
-  'Plan a study block for tomorrow afternoon',
-  'File my essay as an assignment due Friday',
-];
 
 /* rotating status lines while the model reads the terrain — the wait
    feels like work, not a frozen spinner */
@@ -110,7 +176,7 @@ export function terrainDigest(
     if (view.object) {
       const o = view.object;
       const place = PLACE_MAP[o.app]?.label || o.app;
-      push(`- open ${o.type}: ${o.title} · [${place}]${o.id ? ` · id=${o.id}` : ''}${o.course ? ` · course ${o.course}` : ''}${o.key ? ` · key=${o.key}` : ''}${o.url ? ` · ${o.url}` : ''}`);
+      push(`- selected ${o.type}: ${o.title} · [${place}]${o.id ? ` · id=${o.id}` : ''}${o.course ? ` · course ${o.course}` : ''}${o.key ? ` · key=${o.key}` : ''}${o.url ? ` · ${o.url}` : ''}`);
     }
   }
 
@@ -140,27 +206,6 @@ export function terrainDigest(
   }
 
   const seen = new Set<string>();
-  /* scalar facts from an entity's data blob — due dates, statuses, grades,
-     planned slots. Without these the model sees titles but not WHEN anything
-     is due, which is most of what a study companion is asked. Capped hard:
-     the digest is context, not a database dump. */
-  const DATA_SKIP = new Set(['id', 'key', 'app', 'type', 'materialRef', 'commitmentId', 'courseId', 'taskId', 'blockId', 'routineId', 'origin', 'createdAt', 'updatedAt', 'completedAt', 'lastWorkedAt', 'url', 'excerpt']);
-  const facts = (data: unknown): string => {
-    if (!data || typeof data !== 'object' || Array.isArray(data)) return '';
-    const parts: string[] = [];
-    for (const [k, v] of Object.entries(data as Record<string, unknown>)) {
-      if (parts.length >= 6 || DATA_SKIP.has(k)) continue;
-      if (typeof v === 'string') {
-        const s = v.trim();
-        if (s && s.length <= 48 && !/^[a-z]+:[a-z]+:/.test(s)) parts.push(`${k}=${s}`);
-      } else if (typeof v === 'number' && Number.isFinite(v)) {
-        parts.push(`${k}=${v}`);
-      } else if (typeof v === 'boolean' && v) {
-        parts.push(k);
-      }
-    }
-    return parts.length ? ` · ${parts.join(' ')}` : '';
-  };
   const row = (
     app: string, type: string, title: string,
     extra: { sub?: string; course?: string; topic?: string; url?: string; id?: string; key?: string; facts?: string; excerpt?: string } = {},
@@ -303,7 +348,7 @@ export function terrainDigest(
     const ex = (e.data as any)?.excerpt;
     row(e.app, e.type, e.title!, {
       sub: e.sub, course: e.course, topic: e.topic, url: e.url, id: e.id, key: e.key,
-      facts: facts(e.data),
+      facts: entityFacts(e.data),
       excerpt: typeof ex === 'string' && ex.trim() ? ex.trim() : undefined,
     });
   }
@@ -333,14 +378,20 @@ export function withoutFailedTurn<T extends { id: number | string; role: string 
   return [...messages.slice(0, start), ...messages.slice(idx + 1)];
 }
 
+/* statuses a stored receipt or step can come back as after a reload */
+const SETTLED_STATUSES: ReadonlySet<string> = new Set(['awaiting', 'done', 'queued', 'failed', 'skipped']);
+
 /* receipts are JSON-safe, so they ride the sessionStorage history too —
    a reload keeps "what iterra did" visible. 'running' can't survive a
    reload honestly (the send may or may not have landed), so it comes back
-   as an interrupted failure; 'awaiting' stays approvable — nothing ran yet. */
+   as an interrupted failure; 'awaiting' stays approvable — nothing ran yet.
+   A turn saved mid-flight (pending placeholder with running steps) comes
+   back the same way, with a retry for the cut-off first call. */
 function hydrateMessage(m: any, idx: number): AskMessage | null {
   if (!m || typeof m !== 'object') return null;
   if (m.role !== 'user' && m.role !== 'assistant') return null;
-  if (typeof m.text !== 'string' || !m.text.trim()) return null;
+  const rawText = typeof m.text === 'string' ? m.text : '';
+  const wasPending = m.role === 'assistant' && m.pending === true;
   const actions: ActionRun[] | undefined = Array.isArray(m.actions)
     ? m.actions
         .filter((r: any) => r && typeof r === 'object' && r.action && typeof r.action === 'object')
@@ -350,101 +401,44 @@ function hydrateMessage(m: any, idx: number): AskMessage | null {
           status: r.status === 'running' ? 'failed' : (r.status || 'done'),
           detail: r.status === 'running' ? 'Interrupted — check the place to confirm it landed.' : r.detail,
           url: typeof r.url === 'string' ? r.url : undefined,
+          ms: typeof r.ms === 'number' && Number.isFinite(r.ms) ? r.ms : undefined,
         }))
-        .filter((r: ActionRun) => ['awaiting', 'done', 'queued', 'failed', 'skipped'].includes(r.status))
+        .filter((r: ActionRun) => SETTLED_STATUSES.has(r.status))
     : undefined;
+  const steps: AskStep[] | undefined = Array.isArray(m.steps)
+    ? m.steps
+        .filter((s: any) => s && typeof s === 'object' && typeof s.label === 'string')
+        .map((s: any, j: number) => ({
+          id: typeof s.id === 'string' ? s.id : `hs${idx}-${j}`,
+          kind: s.kind === 'context' || s.kind === 'report' ? s.kind : 'ask',
+          label: s.label,
+          detail: s.status === 'running' ? 'Interrupted — the page reloaded before this step finished.' : (typeof s.detail === 'string' ? s.detail : undefined),
+          status: s.status === 'running' ? 'failed' : (s.status || 'done'),
+          ms: typeof s.ms === 'number' && Number.isFinite(s.ms) ? s.ms : undefined,
+        }))
+        .filter((s: AskStep) => SETTLED_STATUSES.has(s.status))
+    : undefined;
+  if (!rawText.trim() && !steps?.length) return null;
+  const text = rawText.trim()
+    ? rawText
+    : wasPending
+      ? (steps?.some(s => s.kind === 'report')
+        ? 'Interrupted — the page reloaded before the second AI call finished. Open the steps to see what ran.'
+        : 'Interrupted — the page reloaded before the AI replied. Open the steps to see what ran.')
+      : '';
+  if (!text.trim()) return null;
   return {
     id: typeof m.id === 'number' || typeof m.id === 'string' ? m.id : -(idx + 1),
     role: m.role,
-    text: m.text,
+    text,
     provider: typeof m.provider === 'string' ? m.provider : undefined,
     actions: actions?.length ? actions : undefined,
+    steps: steps?.length ? steps : undefined,
     suggestions: Array.isArray(m.suggestions)
       ? m.suggestions.filter((s: unknown) => typeof s === 'string' && s.trim()).slice(0, 4)
       : undefined,
     retry: typeof m.retry === 'string' && m.retry.trim() ? m.retry : undefined,
   };
-}
-
-/* ── one action receipt ────────────────────────────────────────────────── */
-
-function ActionCard({
-  run,
-  onApprove,
-  onSkip,
-  onGo,
-}: {
-  run: ActionRun;
-  onApprove: () => void;
-  onSkip: () => void;
-  onGo?: (url: string) => void;
-}) {
-  const { action, status, detail, url } = run;
-  const title = describeAction(action);
-
-  if (status === 'awaiting') {
-    const preview = action.kind === 'send' && action.payload
-      ? JSON.stringify(action.payload).slice(0, 140)
-      : undefined;
-    return (
-      <div className="rounded-[5px] border border-[var(--color-accent)]/50 bg-[var(--color-accent-soft)]/60 px-2.5 py-2">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <div className="text-[12px] font-medium text-[var(--color-ink)]">{title}</div>
-            <div className="text-[10.5px] text-[var(--color-mute)]">
-              {action.kind === 'send' ? `→ ${placeLabel(action.to)}` : action.kind === 'open' ? action.url : `search: ${action.query}`}
-              {preview ? ` · ${preview}` : ''}
-            </div>
-          </div>
-          <div className="flex shrink-0 gap-1">
-            <button
-              type="button"
-              onClick={onApprove}
-              className="inline-flex items-center gap-1 rounded-[4px] bg-[var(--color-accent)] px-2 py-1 text-[10.5px] font-medium text-[var(--color-accent-fg)] hover:opacity-90 cursor-pointer"
-            >
-              <Play className="h-3 w-3" aria-hidden="true" /> Run
-            </button>
-            <button
-              type="button"
-              onClick={onSkip}
-              className="inline-flex items-center gap-1 rounded-[4px] border border-[var(--color-line)] px-2 py-1 text-[10.5px] text-[var(--color-mute)] hover:text-[var(--color-ink)] cursor-pointer"
-            >
-              <SkipForward className="h-3 w-3" aria-hidden="true" /> Skip
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const icon = status === 'done' ? <Check className="h-3 w-3 text-[var(--color-accent)]" />
-    : status === 'queued' ? <Clock className="h-3 w-3 text-[var(--color-mute)]" />
-    : status === 'running' ? <Loader2 className="h-3 w-3 animate-spin text-[var(--color-accent)]" />
-    : <X className="h-3 w-3 text-[var(--color-faint)]" />;
-  const tone = status === 'failed' || status === 'skipped' ? 'text-[var(--color-mute)]' : 'text-[var(--color-ink)]';
-
-  return (
-    <div className={`flex items-start gap-1.5 rounded-[4px] text-[11.5px] ${tone} ${status === 'running' ? 'bg-[var(--color-accent-soft)]/70 px-1.5 py-0.5 -mx-1.5' : ''}`}>
-      {/* keyed by status — each transition pops the glyph in fresh */}
-      <span key={status} className="mt-0.5 inline-flex shrink-0 anim-pop">{icon}</span>
-      <span className="min-w-0">
-        <span className="font-medium">{title}</span>
-        {detail && <span className="text-[var(--color-mute)]"> — {detail}</span>}
-        {status === 'done' && url && onGo && (
-          <>
-            {' · '}
-            <button
-              type="button"
-              onClick={() => onGo(url)}
-              className="text-[var(--color-accent)] hover:underline cursor-pointer"
-            >
-              open ↗
-            </button>
-          </>
-        )}
-      </span>
-    </div>
-  );
 }
 
 export function AskIterra({
@@ -469,10 +463,23 @@ export function AskIterra({
       const raw = sessionStorage.getItem(ASK_HISTORY_KEY);
       const parsed: unknown = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(parsed)) return [];
-      return parsed
-        .map((m, i) => hydrateMessage(m, i))
-        .filter((m): m is AskMessage => !!m)
-        .slice(-ASK_HISTORY_MAX);
+      const out: AskMessage[] = [];
+      parsed.forEach((raw, i) => {
+        const msg = hydrateMessage(raw, i);
+        if (!msg) return;
+        /* a reply cut off by a reload keeps its question's text so Try
+           again can resend it in place (the first call only — a cut-off
+           follow-up call has no user bubble of its own to replace) */
+        const prev = i > 0 ? parsed[i - 1] : null;
+        const cutOff = msg.role === 'assistant' && !msg.retry
+          && raw && typeof raw === 'object' && raw.role === 'assistant'
+          && (raw.pending === true || !(typeof raw.text === 'string' && raw.text.trim()));
+        if (cutOff && prev && prev.role === 'user' && typeof prev.text === 'string' && prev.text.trim()) {
+          msg.retry = prev.text;
+        }
+        out.push(msg);
+      });
+      return out.slice(-ASK_HISTORY_MAX);
     } catch {
       return [];
     }
@@ -482,9 +489,10 @@ export function AskIterra({
   /* while iterra acts, the chat docks to a sidebar so the work stays in
      view; the student can dock/undock any time */
   const [docked, setDocked] = useState(false);
-  /* the working bar's "see actions" dropdown — live receipts collapse so
-     a long batch doesn't bury the conversation */
-  const [showRuns, setShowRuns] = useState(true);
+  /* per-message steps dropdown: undefined follows the default (open while
+     that message has work in flight, folded otherwise); a click pins it
+     open or shut for that message */
+  const [stepsOpen, setStepsOpen] = useState<Record<string, boolean>>({});
   const [elapsed, setElapsed] = useState(0);
   const [thinkIdx, setThinkIdx] = useState(0);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -495,22 +503,32 @@ export function AskIterra({
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const idRef = useRef(0);
   const runRef = useRef(0);
+  const stepRef = useRef(0);
   /* hard guard against a double-click landing two sends before `busy`
      re-renders (matters most for Try again, which would duplicate the turn) */
   const sendingRef = useRef(false);
+  /* latest send for the prompt handoff — the listener and effects read
+     this so a queued prompt always goes through the current render's send */
+  const sendRef = useRef<(text: string, retryId?: string | number) => Promise<void>>(async () => {});
   /* fresh message ids carry a per-mount nonce — a stored 'm3' from an
      earlier visit can never collide with this session's 'm3' */
   const sessionRef = useRef(`s${Date.now().toString(36)}`);
 
   useEffect(() => {
     try {
+      /* pending turns are saved too, with their running steps: a reload
+         mid-call must not drop the trace — it comes back interrupted */
       const clean = messages
-        .filter((m) => !m.pending && m.text.trim())
+        .filter((m) => m.text.trim() || !!m.pending || !!m.steps?.length)
         .slice(-ASK_HISTORY_MAX)
         .map((m) => ({
           id: m.id, role: m.role, text: m.text.slice(0, 20000), provider: m.provider,
+          pending: m.pending || undefined,
           actions: m.actions?.map(r => ({
-            id: r.id, action: r.action, status: r.status, detail: r.detail, url: r.url,
+            id: r.id, action: r.action, status: r.status, detail: r.detail, url: r.url, ms: r.ms,
+          })),
+          steps: m.steps?.map(s => ({
+            id: s.id, kind: s.kind, label: s.label, detail: s.detail, status: s.status, ms: s.ms,
           })),
           suggestions: m.suggestions?.slice(0, 4),
           retry: m.retry,
@@ -525,16 +543,32 @@ export function AskIterra({
     [entities, indexes, shared, view],
   );
 
-  /* the palette's "Ask the terrain" command pings this card open wherever
-     the workspace is mounted. The command also navigates to Today first,
-     so the ping can land before this card exists — the sessionStorage flag
-     covers that ordering; whichever arrives first opens the card once. */
+  /* Read one queued prompt and send it if the card is idle. Called from
+     the mount flag, the iterra:ask-open listener (a prompt arriving while
+     the card is already open) and the open/busy effect (a prompt arriving
+     mid-turn stays queued in sessionStorage until the turn finishes).
+     Removing the key before sending makes the handoff exactly-once. */
+  const consumePrompt = () => {
+    if (sendingRef.current) return;
+    try {
+      const p = sessionStorage.getItem(ASK_PROMPT_KEY);
+      if (!p) return;
+      sessionStorage.removeItem(ASK_PROMPT_KEY);
+      void sendRef.current(p);
+    } catch { /* storage unavailable */ }
+  };
+
+  /* the palette, Today's brief, the details panel and apps' iterra.ask()
+     all open the card through the flag + iterra:ask-open event. The
+     sessionStorage flag covers the case where the ping lands before this
+     card exists — whichever arrives first opens the card once. */
   useEffect(() => {
     const consumeFlag = () => {
       try {
         if (sessionStorage.getItem(ASK_OPEN_KEY) === '1') {
           sessionStorage.removeItem(ASK_OPEN_KEY);
           setOpen(true);
+          consumePrompt();
         }
       } catch { /* storage unavailable */ }
     };
@@ -542,9 +576,11 @@ export function AskIterra({
     const on = () => {
       try { sessionStorage.removeItem(ASK_OPEN_KEY); } catch { /* ignore */ }
       setOpen(true);
+      consumePrompt();
     };
     window.addEventListener('iterra:ask-open', on);
     return () => window.removeEventListener('iterra:ask-open', on);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -555,33 +591,40 @@ export function AskIterra({
     if (open) requestAnimationFrame(() => inputRef.current?.focus());
   }, [open]);
 
-  /* the working clock — ticks only while a turn is in flight */
-  useEffect(() => {
-    if (!busy) { setElapsed(0); return; }
-    const t0 = Date.now();
-    const t = window.setInterval(() => setElapsed(Math.floor((Date.now() - t0) / 1000)), 1000);
-    return () => window.clearInterval(t);
-  }, [busy]);
-
-  /* the run executing right now — drives the working bar, the actions
-     dropdown, and iterra's own cursor chip */
+  /* the run executing right now — drives the working bar, the top-center
+     cursor chip, and the live status line */
   const activeRun = useMemo(
     () => messages.flatMap(m => m.actions || []).find(r => r.status === 'running'),
     [messages],
   );
-  const liveCount = useMemo(
-    () => messages.reduce((n, m) => n + (m.actions || []).filter(r => r.status === 'running' || r.status === 'awaiting').length, 0),
-    [messages],
-  );
+  /* the step in flight right now — the working bar names it while busy */
+  const liveStep = useMemo(() => {
+    if (activeRun) return describeAction(activeRun.action);
+    const last = messages[messages.length - 1];
+    const runningStep = last?.steps?.find(s => s.status === 'running');
+    if (runningStep) return runningStep.kind === 'ask' ? THINKING[thinkIdx] : runningStep.label;
+    return '';
+  }, [activeRun, messages, thinkIdx]);
   /* actions parked on an approval — surfaced as a badge on the header
      trigger so a closed popover still says "iterra needs you" */
   const awaitCount = useMemo(
     () => messages.reduce((n, m) => n + (m.actions || []).filter(r => r.status === 'awaiting').length, 0),
     [messages],
   );
+  /* titled records the workspace read covers — shown in the head status */
+  const recordCount = useMemo(() => (entities || []).filter(e => e?.title).length, [entities]);
   const pending = messages.length > 0
     && messages[messages.length - 1].role === 'assistant'
     && messages[messages.length - 1].pending === true;
+  /* anything visibly in flight — a turn (an AI call) or an approved action
+     Run; both drive the working bar, the elapsed clock and the trigger */
+  const working = busy || !!activeRun;
+  useEffect(() => {
+    if (!working) { setElapsed(0); return; }
+    const t0 = Date.now();
+    const t = window.setInterval(() => setElapsed(Math.floor((Date.now() - t0) / 1000)), 1000);
+    return () => window.clearInterval(t);
+  }, [working]);
 
   useEffect(() => {
     setSlot(document.getElementById('iterra-ask-slot'));
@@ -613,20 +656,11 @@ export function AskIterra({
     return () => window.clearInterval(t);
   }, [pending]);
 
-  /* a surface (the morning card on Today, a guide deep-link…) can ask
-     iterra to open AND send a prompt — the prompt waits in sessionStorage
-     until the chat is actually open, then fires once */
-  const promptSentRef = useRef(false);
+  /* a prompt handed over while a turn was in flight waits in sessionStorage
+     and fires as soon as the card is open and idle again */
   useEffect(() => {
-    if (!open || promptSentRef.current || busy) return;
-    try {
-      const p = sessionStorage.getItem(ASK_PROMPT_KEY);
-      if (p) {
-        sessionStorage.removeItem(ASK_PROMPT_KEY);
-        promptSentRef.current = true;
-        void send(p);
-      }
-    } catch { /* storage unavailable */ }
+    if (!open || busy) return;
+    consumePrompt();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, busy]);
 
@@ -642,8 +676,9 @@ export function AskIterra({
 
   const runAction = async (run: ActionRun) => {
     patchRun(run.id, { status: 'running', detail: undefined });
+    const t0 = Date.now();
     const out = await executeAgentAction(run.action, { onGo, entities });
-    patchRun(run.id, { status: out.status, detail: out.detail, url: out.url });
+    patchRun(run.id, { status: out.status, detail: out.detail, url: out.url, ms: Date.now() - t0 });
     /* a queued send needs the navigation — a cold app only drains its
        intake when opened at the ?intake= url. Delay a beat so the final
        receipt status flushes to state + sessionStorage before the route
@@ -681,20 +716,40 @@ export function AskIterra({
       });
     const userId = `m${sessionRef.current}-${++idRef.current}`;
     const assistantId = `m${sessionRef.current}-${++idRef.current}`;
+    const nextStepId = () => `s${sessionRef.current}-${++stepRef.current}`;
+    /* step 1 — the workspace read. Every turn starts its trace here so
+       the student can see what context the answer was grounded on. */
+    const records = (entities || []).filter(e => e?.title).length;
+    const viewBits: string[] = [];
+    if (view?.place) viewBits.push(view.place.label);
+    if (view?.object) viewBits.push(`“${view.object.title.length > 32 ? `${view.object.title.slice(0, 32)}…` : view.object.title}”`);
+    const ctxStep: AskStep = {
+      id: nextStepId(),
+      kind: 'context',
+      label: 'Read your workspace',
+      detail: `${records} record${records === 1 ? '' : 's'}${viewBits.length ? ` · ${viewBits.join(' · ')}` : ''} · ${Math.max(1, Math.round(context.length / 1000))}k chars`,
+      status: 'done',
+    };
+    const askStep: AskStep = { id: nextStepId(), kind: 'ask', label: 'Asking the AI', status: 'running' };
     setMessages(prev => [
       ...(retryId !== undefined ? withoutFailedTurn(prev, retryId) : prev),
       { id: userId, role: 'user', text: q },
-      { id: assistantId, role: 'assistant', text: '', pending: true },
+      { id: assistantId, role: 'assistant', text: '', pending: true, steps: [ctxStep, askStep] },
     ]);
     setInput('');
     setBusy(true);
+    const askT0 = Date.now();
     const res = await agentChat(q, { context, history });
+    const askMs = Date.now() - askT0;
     if (res.error) {
       sendingRef.current = false;
       setBusy(false);
       setMessages(prev => {
         const next = [...prev];
-        next[next.length - 1] = { id: assistantId, role: 'assistant', text: res.error!, retry: q };
+        next[next.length - 1] = {
+          id: assistantId, role: 'assistant', text: res.error!, retry: q,
+          steps: [ctxStep, { ...askStep, label: 'AI call failed', status: 'failed', detail: formatStepDuration(askMs), ms: askMs }],
+        };
         return next;
       });
       return;
@@ -703,7 +758,7 @@ export function AskIterra({
     /* proposed actions become receipts: additive ones (and lookups) run
        immediately, confirm-gated ones wait for the student's approve/skip;
        a follow-up reply may not chain a second lookup */
-    const makeRun = (a: AgentAction, lookupAllowed: boolean): ActionRun => {
+    const makeRun = (a: AgentAction, lookupAllowed: boolean, skipDetail?: string): ActionRun => {
       const status: ActionStatus = a.kind === 'lookup'
         ? (lookupAllowed ? 'running' : 'skipped')
         : needsConfirm(a) ? 'awaiting' : 'running';
@@ -712,14 +767,21 @@ export function AskIterra({
         action: a,
         status,
         detail: a.kind === 'lookup' && !lookupAllowed
-          ? 'One lookup per question — answer from the results already returned.'
+          ? (skipDetail || 'One lookup per question — answer from the results already returned.')
           : undefined,
       };
     };
     const runs: ActionRun[] = res.actions.map(a => makeRun(a, true));
+    const askDone: AskStep = {
+      ...askStep,
+      label: res.provider ? `Asked ${res.provider}` : 'Asked the AI',
+      detail: `${formatStepDuration(askMs)} · ${runs.length ? `proposed ${runs.length} action${runs.length === 1 ? '' : 's'}` : 'answered directly'}`,
+      status: 'done',
+      ms: askMs,
+    };
     /* the moment iterra starts acting, the chat becomes a sidebar so the
        work plays out in front of the student */
-    if (runs.length) { setDocked(true); setShowRuns(true); }
+    if (runs.length) setDocked(true);
     setMessages(prev => {
       const next = [...prev];
       next[next.length - 1] = {
@@ -727,6 +789,7 @@ export function AskIterra({
         role: 'assistant',
         text: res.message || 'Done.',
         provider: res.provider,
+        steps: [ctxStep, askDone],
         actions: runs.length ? runs : undefined,
         suggestions: res.suggestions?.length ? res.suggestions : undefined,
       };
@@ -735,15 +798,21 @@ export function AskIterra({
 
     /* run the ungated actions in order; the last landing url wins the
        navigation (queued sends need it — a cold app only drains on open) */
+    const runList = async (list: ActionRun[], outcomes?: Map<string, ActionOutcome>) => {
+      let url: string | undefined;
+      for (const run of list) {
+        if (run.status !== 'running') continue;
+        const runT0 = Date.now();
+        const out = await executeAgentAction(run.action, { onGo, entities });
+        if (out.url) url = out.url;
+        outcomes?.set(run.id, out);
+        patchRun(run.id, { status: out.status, detail: out.detail, url: out.url, ms: Date.now() - runT0 });
+      }
+      return url;
+    };
     let lastUrl: string | undefined;
     const outcomes = new Map<string, ActionOutcome>();
-    for (const run of runs) {
-      if (run.status !== 'running') continue;
-      const out = await executeAgentAction(run.action, { onGo, entities });
-      if (out.url) lastUrl = out.url;
-      outcomes.set(run.id, out);
-      patchRun(run.id, { status: out.status, detail: out.detail, url: out.url });
-    }
+    lastUrl = (await runList(runs, outcomes)) ?? lastUrl;
 
     /* report-back — the receipts go back to the model so it can say what
        actually landed (and why something failed) instead of only having
@@ -783,25 +852,38 @@ export function AskIterra({
         },
       ];
       const reportId = `m${sessionRef.current}-${++idRef.current}`;
-      setMessages(prev => [...prev, { id: reportId, role: 'assistant', text: '', pending: true }]);
+      const reportStep: AskStep = { id: nextStepId(), kind: 'report', label: 'Sending results back to the AI', status: 'running' };
+      setMessages(prev => [...prev, { id: reportId, role: 'assistant', text: '', pending: true, steps: [reportStep] }]);
+      const repT0 = Date.now();
       const rep = await agentChat(reportText, { context, history: reportHistory });
+      const repMs = Date.now() - repT0;
       if (rep.error || !rep.message?.trim()) {
-        if (lookupBody) {
-          /* the search itself worked — show its rows rather than drop the
-             whole turn on a follow-up outage */
-          setMessages(prev => prev.map(m => m.id === reportId
-            ? {
-                ...m,
-                pending: false,
-                text: `I couldn’t reach the AI to summarize, but here is what the lookup found:\n\n${lookupBody}`,
-              }
-            : m));
-        } else {
-          setMessages(prev => prev.filter(m => m.id !== reportId));
-        }
+        /* the follow-up failed — keep the message and show why in the
+           trace; a lookup already returned its rows, so show them too */
+        const failedStep: AskStep = { ...reportStep, label: 'Second AI call failed', status: 'failed', detail: formatStepDuration(repMs), ms: repMs };
+        setMessages(prev => prev.map(m => m.id === reportId
+          ? {
+              ...m,
+              pending: false,
+              text: lookupBody
+                ? `I couldn’t reach the AI to summarize, but here is what the lookup found:\n\n${lookupBody}`
+                : 'The second AI call failed. There is no written summary — open the steps in the earlier message to see what ran.',
+              steps: [failedStep],
+            }
+          : m));
       } else {
-        const repRuns: ActionRun[] = (rep.actions || []).map(a => makeRun(a, false));
-        if (repRuns.length) { setDocked(true); setShowRuns(true); }
+        const skipLookupDetail = lookupBody
+          ? 'One lookup per question — answer from the results already returned.'
+          : 'One lookup per question — answer from the action receipts and the digest.';
+        const repRuns: ActionRun[] = (rep.actions || []).map(a => makeRun(a, false, skipLookupDetail));
+        if (repRuns.length) setDocked(true);
+        const reportDone: AskStep = {
+          ...reportStep,
+          label: rep.provider ? `Asked ${rep.provider} again` : 'Asked the AI again',
+          detail: `${formatStepDuration(repMs)} · ${repRuns.length ? `proposed ${repRuns.length} more action${repRuns.length === 1 ? '' : 's'}` : 'answered'}`,
+          status: 'done',
+          ms: repMs,
+        };
         setMessages(prev => {
           const next = [...prev];
           next[next.length - 1] = {
@@ -809,17 +891,13 @@ export function AskIterra({
             role: 'assistant',
             text: rep.message || '',
             provider: rep.provider,
+            steps: [reportDone],
             actions: repRuns.length ? repRuns : undefined,
             suggestions: rep.suggestions?.length ? rep.suggestions : undefined,
           };
           return next;
         });
-        for (const run of repRuns) {
-          if (run.status !== 'running') continue;
-          const out = await executeAgentAction(run.action, { onGo, entities });
-          if (out.url) lastUrl = out.url;
-          patchRun(run.id, { status: out.status, detail: out.detail, url: out.url });
-        }
+        lastUrl = (await runList(repRuns)) ?? lastUrl;
       }
     }
     sendingRef.current = false;
@@ -832,6 +910,7 @@ export function AskIterra({
       window.setTimeout(() => onGo(url), 450);
     }
   };
+  sendRef.current = send;
 
   /* the header trigger — portaled into the workspace chrome's ask slot,
      so the assistant lives in the top bar like Search and Tools */
@@ -843,27 +922,23 @@ export function AskIterra({
       aria-expanded={open}
       aria-label="Ask iterra"
       title="Ask iterra — chat with the terrain, or ask it to file, plan & schedule"
-      className={`inline-flex items-center gap-1.5 rounded-[5px] border px-2.5 py-1 text-[12px] font-medium transition-colors cursor-pointer ${
-        open
-          ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
-          : 'border-[var(--color-line)] bg-[var(--color-paper)]/70 text-[var(--color-mute)] hover:border-[var(--color-accent)] hover:text-[var(--color-ink)]'
-      }`}
+      className={`ask-trigger ${open ? 'ask-trigger--open' : ''} ${working ? 'ask-trigger--working' : ''}`}
     >
       <span className="relative inline-flex">
-        <Sparkles className={`h-3.5 w-3.5 ${busy ? 'animate-pulse' : ''} text-[var(--color-accent)]`} aria-hidden="true" />
-        {busy && (
+        <Sparkles className={`h-3.5 w-3.5 ${working ? 'animate-pulse' : ''} text-[var(--color-accent)]`} aria-hidden="true" />
+        {working && (
           <span className="absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full border border-[var(--color-paper)] bg-[var(--color-accent)] live-dot" />
         )}
       </span>
       <span className="hidden md:inline">Ask iterra</span>
-      {busy && (
+      {working && (
         <span className="hidden font-mono text-[10px] tabular-nums text-[var(--color-accent)] lg:inline">
           {elapsed}s
         </span>
       )}
-      {!busy && awaitCount > 0 && (
+      {!working && awaitCount > 0 && (
         <span
-          className="rounded-[3px] bg-[var(--color-warn-soft)] px-1 font-mono text-[10px] font-semibold text-[var(--color-warn)]"
+          className="rounded-full bg-[var(--color-warn-soft)] px-1.5 font-mono text-[10px] font-semibold text-[var(--color-warn)]"
           title={`${awaitCount} action${awaitCount === 1 ? '' : 's'} waiting for approval`}
         >
           {awaitCount}
@@ -873,6 +948,27 @@ export function AskIterra({
     slot,
   ) : null;
 
+  const lastMsg = messages[messages.length - 1];
+  const lastSum = lastMsg && lastMsg.role === 'assistant'
+    ? summarizeTrace(lastMsg.steps || [], lastMsg.actions || [])
+    : null;
+  const lastFailed = !working && !!lastSum?.failed;
+  const viewWhere = view?.object
+    ? `“${clip(view.object.title, 24)}”${view.place ? ` · ${view.place.label}` : ''}`
+    : view?.place?.label || (view?.course ? `Course ${view.course}` : 'your workspace');
+  /* the one line under the title: live status, pending approvals, a stop
+     notice when the newest reply failed, or the grounding it reads from */
+  const statusTone: 'live' | 'warn' | 'failed' | 'idle' = working
+    ? 'live'
+    : awaitCount > 0 ? 'warn' : lastFailed ? 'failed' : 'idle';
+  const statusText = statusTone === 'live'
+    ? `Working · ${elapsed}s`
+    : statusTone === 'warn'
+      ? `${awaitCount} action${awaitCount === 1 ? '' : 's'} waiting for your approval`
+      : statusTone === 'failed'
+        ? 'Stopped — the last turn did not finish'
+        : `Grounded in ${viewWhere} · ${recordCount} record${recordCount === 1 ? '' : 's'}`;
+
   return (
     <>
       {trigger}
@@ -881,16 +977,16 @@ export function AskIterra({
           performed right now, parked top-center clear of the panel */}
       {activeRun && (
         <div
-          className="pointer-events-none fixed left-1/2 top-14 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[var(--color-line-2)] bg-[var(--color-sheet)] py-1.5 pl-2 pr-3 shadow-[0_4px_16px_rgba(0,0,0,0.18)]"
+          className="ask-cursor"
           role="status"
           aria-label={`Iterra is ${describeAction(activeRun.action)}`}
         >
           <span className="relative flex h-2 w-2 shrink-0">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--color-accent)] opacity-60" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--color-accent)]" />
+            <span className="ask-cursor-ping absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" />
+            <span className="ask-cursor-dot relative inline-flex h-2 w-2 rounded-full" />
           </span>
-          <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--color-accent)]" aria-hidden="true" />
-          <span className="max-w-[240px] truncate text-[11.5px] font-medium text-[var(--color-ink)]">
+          <Sparkles className="ask-cursor-glyph h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="max-w-[240px] truncate text-[11.5px] font-medium">
             Iterra → {describeAction(activeRun.action)}
           </span>
         </div>
@@ -898,204 +994,152 @@ export function AskIterra({
 
       {/* mounted once at shell level — the panel/sidebar survives route
           changes, so queued sends can navigate without killing the chat.
-          Undocked it hangs off the header button; docked it is a sidebar. */}
+          Undocked it floats off the header trigger; docked it is a sidebar. */}
       {open && (
-      <section
-        ref={sectionRef}
-        data-ask-iterra
-        aria-label="Ask iterra"
-        className={`fixed z-40 flex flex-col rounded-[8px] border border-[var(--color-line-2)] bg-[var(--color-sheet)] ${
-          docked
-            ? 'inset-y-3 right-3 w-[min(400px,92vw)] shadow-[0_8px_30px_rgba(0,0,0,0.18)]'
-            : 'anim-pop right-3 top-[3.75rem] max-h-[calc(100vh-5rem)] w-[min(420px,calc(100vw-1.5rem))] shadow-[0_12px_40px_rgba(0,0,0,0.22)]'
-        } ${activeRun ? 'ask-live' : ''}`}
-      >
-      <div className="flex items-center gap-2 border-b border-[var(--color-line)] px-3 py-2">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] border border-[var(--color-line)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-        </span>
-        <span className="text-[12.5px] font-semibold text-[var(--color-ink)]">Ask iterra</span>
-        <span className="min-w-0 flex-1 truncate text-[10.5px] text-[var(--color-mute)]">
-          {busy
-            ? `working · ${elapsed}s`
-            : awaitCount > 0
-              ? `${awaitCount} awaiting your approval`
-              : ''}
-        </span>
-        <button
-          type="button"
-          onClick={() => setDocked(v => !v)}
-          aria-label={docked ? 'Return chat to the popover' : 'Dock chat as a sidebar'}
-          title={docked ? 'Back to popover' : 'Dock as sidebar'}
-          className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[var(--color-faint)] hover:bg-[var(--color-paper)]/60 hover:text-[var(--color-ink)]"
+        <section
+          ref={sectionRef}
+          data-ask-iterra
+          aria-label="Ask iterra"
+          className={`ask-shell fixed z-40 flex flex-col ${
+            docked
+              ? 'ask-shell--docked bottom-0 right-0 top-12 w-[min(430px,94vw)]'
+              : 'ask-shell--pop right-3 top-[3.75rem] max-h-[calc(100vh-5rem)] w-[min(440px,calc(100vw-1.5rem))]'
+          } ${working ? 'ask-shell--working' : ''} ${activeRun ? 'ask-live' : ''}`}
         >
-          {docked ? <PanelRightClose className="h-3.5 w-3.5" aria-hidden="true" /> : <PanelRight className="h-3.5 w-3.5" aria-hidden="true" />}
-        </button>
-        <button
-          type="button"
-          onClick={() => setOpen(false)}
-          aria-label="Close Ask iterra"
-          className="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[var(--color-faint)] hover:bg-[var(--color-paper)]/60 hover:text-[var(--color-ink)]"
-        >
-          <X className="h-3.5 w-3.5" aria-hidden="true" />
-        </button>
-      </div>
+          <AskHeader
+            docked={docked}
+            working={working}
+            statusText={statusText}
+            tone={statusTone}
+            onToggleDock={() => setDocked(v => !v)}
+            onClose={() => setOpen(false)}
+          />
 
-      <div className="flex min-h-0 flex-1 flex-col px-4 py-3">
-          {messages.length > 0 && (
-            <div className="mb-2 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setMessages([])}
-                className="text-[11px] text-[var(--color-faint)] hover:text-[var(--color-ink)] cursor-pointer"
-              >
-                Clear chat
-              </button>
-            </div>
-          )}
-          {messages.length === 0 && (
-            <div className="mb-3 flex flex-wrap gap-1.5">
-              {view?.object && (
-                <button
-                  type="button"
-                  onClick={() => void send(`Tell me about “${view.object!.title}” and what I should do with it next.`)}
-                  className="rounded-[5px] border border-[var(--color-accent)]/50 bg-[var(--color-accent-soft)]/60 px-2.5 py-1 text-[11.5px] font-medium text-[var(--color-accent)] hover:border-[var(--color-accent)] cursor-pointer"
-                >
-                  About “{view.object.title.length > 28 ? `${view.object.title.slice(0, 28)}…` : view.object.title}”
-                </button>
-              )}
-              {SUGGESTIONS.map(s => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => void send(s)}
-                  className="rounded-[5px] border border-[var(--color-line)] bg-[var(--color-paper)]/70 px-2.5 py-1 text-[11.5px] text-[var(--color-mute)] hover:border-[var(--color-accent)] hover:text-[var(--color-ink)] cursor-pointer"
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-          )}
+          <div className="ask-body flex min-h-0 flex-1 flex-col">
+            {messages.length === 0 && (
+              <AskWelcome view={view} onSend={text => void send(text)} />
+            )}
 
           {messages.length > 0 && (
-            <div ref={scrollRef} role="log" aria-live="polite" aria-label="Ask iterra messages" className="mb-3 min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1">
-              {messages.map((m, i) => (
-                <div
-                  key={m.id}
-                  className={m.role === 'user'
-                    ? 'anim-rise ml-8 rounded-[6px] bg-[var(--color-accent-soft)] px-3 py-2 text-[12.5px] text-[var(--color-ink)]'
-                    : m.retry
-                      ? 'anim-pop mr-4 rounded-[6px] border border-[var(--color-bad)]/40 bg-[var(--color-bad-soft)]/60 px-3 py-2 text-[12.5px] text-[var(--color-bad)] whitespace-pre-wrap'
-                      : 'anim-pop mr-4 rounded-[6px] border border-[var(--color-line)] bg-[var(--color-paper)]/60 px-3 py-2 text-[12.5px] text-[var(--color-ink)] whitespace-pre-wrap'}
-                >
-                  {m.pending ? (
-                    <span className="inline-flex items-center gap-1.5 text-[12.5px]" aria-label="Thinking">
-                      <span className="live-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]" />
-                      <span className="ask-think">{THINKING[thinkIdx]}</span>
-                    </span>
-                  ) : (
-                    m.role === 'assistant' ? (
-                      <>
-                        <Markdown value={m.text} />
-                        {m.actions && m.actions.length > 0 && (showRuns || !m.actions.some(r => r.status === 'running' || r.status === 'awaiting')) && (
-                          <div className="mt-2 space-y-1.5 border-t border-[var(--color-line)] pt-2">
-                            {m.actions.map(run => (
-                              <ActionCard
-                                key={run.id}
-                                run={run}
-                                onApprove={() => approve(run)}
-                                onSkip={() => skip(run)}
-                                onGo={onGo}
-                              />
-                            ))}
-                          </div>
-                        )}
-                        {m.provider && <div className="mt-2 border-t border-[var(--color-line)] pt-1.5 text-[10px] text-[var(--color-faint)]">Answered with {m.provider}</div>}
-                        {m.retry && i === messages.length - 1 && !busy && (
-                          <div className="mt-2">
+            <div ref={scrollRef} role="log" aria-live="polite" aria-label="Ask iterra messages" className="ask-scroll mb-2.5 min-h-0 flex-1 space-y-2.5 overflow-y-auto px-3.5 pt-3.5">
+              {messages.map((m, i) => {
+                const trace = m.role === 'assistant' ? buildTrace(m, THINKING[thinkIdx]) : [];
+                const sum = summarizeTrace(m.steps || [], m.actions || []);
+                const inFlight = !!m.pending || sum.running;
+                const listId = `ask-steps-${m.id}`;
+                const stepsExpanded = stepsOpen[m.id] ?? inFlight;
+                const awaitingRuns = (m.actions || []).filter(r => r.status === 'awaiting');
+                if (m.role === 'user') {
+                  return (
+                    <div key={m.id} className="flex justify-end">
+                      <div className="ask-bubble ask-bubble--user anim-rise">{m.text}</div>
+                    </div>
+                  );
+                }
+                return (
+                  <div key={m.id} className="ask-ai-row anim-pop">
+                    <span aria-hidden="true" className="ask-ai-avatar"><Sparkles className="h-2.5 w-2.5" /></span>
+                    <div className={`ask-bubble min-w-0 flex-1 ${m.retry ? 'ask-bubble--error' : 'ask-bubble--ai'}`}>
+                      {trace.length > 0 && (
+                        <StepTrace
+                          trace={trace}
+                          sum={sum}
+                          inFlight={inFlight}
+                          expanded={stepsExpanded}
+                          listId={listId}
+                          provider={m.provider}
+                          onToggle={() => setStepsOpen(prev => ({ ...prev, [m.id]: !stepsExpanded }))}
+                          onGo={onGo}
+                        />
+                      )}
+                      {m.pending && trace.length === 0 && (
+                        <span className="inline-flex items-center gap-1.5 text-[12.5px]" aria-label="Thinking">
+                          <span className="live-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]" />
+                          <span className="ask-think">{THINKING[thinkIdx]}</span>
+                        </span>
+                      )}
+                      {!m.pending && <Markdown value={m.text} />}
+                      {awaitingRuns.length > 0 && (
+                        <div className="mt-2 space-y-1.5 border-t border-[var(--color-line)] pt-2">
+                          {awaitingRuns.map(run => (
+                            <ActionCard
+                              key={run.id}
+                              run={run}
+                              onApprove={() => approve(run)}
+                              onSkip={() => skip(run)}
+                            />
+                          ))}
+                        </div>
+                      )}
+                      {m.provider && trace.length === 0 && <div className="mt-2 border-t border-[var(--color-line)] pt-1.5 text-[10px] text-[var(--color-faint)]">Answered with {m.provider}</div>}
+                      {m.retry && i === messages.length - 1 && !busy && (
+                        <div className="mt-2">
+                          <button
+                            type="button"
+                            onClick={() => void send(m.retry!, m.id)}
+                            className="ask-retry-btn"
+                          >
+                            <RotateCw className="h-3 w-3" aria-hidden="true" /> Try again
+                          </button>
+                        </div>
+                      )}
+                      {/* next-step chips — only the newest reply offers
+                          them; tapping one sends it verbatim */}
+                      {i === messages.length - 1 && m.suggestions && m.suggestions.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1.5 border-t border-[var(--color-line)] pt-2">
+                          {m.suggestions.map(s => (
                             <button
+                              key={s}
                               type="button"
-                              onClick={() => void send(m.retry!, m.id)}
-                              className="rounded-[5px] border border-[var(--color-line)] bg-[var(--color-sheet)] px-2.5 py-1 text-[11px] font-medium text-[var(--color-ink)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] cursor-pointer"
+                              onClick={() => void send(s)}
+                              className="ask-chip"
                             >
-                              Try again
+                              <span>{s}</span>
+                              <ArrowUpRight className="h-2.5 w-2.5 shrink-0 opacity-60" aria-hidden="true" />
                             </button>
-                          </div>
-                        )}
-                        {/* next-step chips — only the newest reply offers
-                            them; tapping one sends it verbatim */}
-                        {i === messages.length - 1 && m.suggestions && m.suggestions.length > 0 && (
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {m.suggestions.map(s => (
-                              <button
-                                key={s}
-                                type="button"
-                                onClick={() => void send(s)}
-                                className="rounded-full border border-[var(--color-line)] bg-[var(--color-sheet)] px-2.5 py-1 text-[11px] text-[var(--color-mute)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] cursor-pointer"
-                              >
-                                {s}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </>
-                    ) : m.text
-                  )}
-                </div>
-              ))}
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
 
-          {/* the working bar — elapsed clock + a dropdown over the live
-              action receipts while iterra performs them */}
-          {activeRun && (
-            <div className="mb-2 flex items-center gap-2 rounded-[5px] border border-[var(--color-accent)]/40 bg-[var(--color-accent-soft)]/50 px-2.5 py-1.5">
-              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--color-accent)]" aria-hidden="true" />
-              <span className="shrink-0 text-[11.5px] font-semibold text-[var(--color-ink)]">
+          {/* live status — elapsed clock + the step in flight; the full
+              trace opens in that reply's steps dropdown above */}
+          {working && (
+            <div className="ask-work mx-3.5 mb-2" role="status">
+              <span aria-hidden="true" className="ask-sheen pointer-events-none absolute inset-0" />
+              <Loader2 className="relative h-3.5 w-3.5 shrink-0 animate-spin text-[var(--color-accent)]" aria-hidden="true" />
+              <span className="relative shrink-0 text-[11.5px] font-semibold text-[var(--color-ink)]">
                 Iterra is working — {elapsed}s
               </span>
-              <span className="min-w-0 flex-1 truncate text-[11px] text-[var(--color-mute)]" title={describeAction(activeRun.action)}>
-                {describeAction(activeRun.action)}
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowRuns(v => !v)}
-                aria-expanded={showRuns}
-                className="inline-flex shrink-0 cursor-pointer items-center gap-1 text-[10.5px] text-[var(--color-mute)] hover:text-[var(--color-ink)]"
-              >
-                {showRuns ? 'Hide actions' : `${liveCount} action${liveCount === 1 ? '' : 's'}`}
-                <ChevronDown className={`h-3 w-3 transition-transform ${showRuns ? '' : '-rotate-90'}`} aria-hidden="true" />
-              </button>
+              {liveStep && (
+                <span className="relative min-w-0 flex-1 truncate text-[11px] text-[var(--color-mute)]" title={liveStep}>
+                  {liveStep}
+                </span>
+              )}
             </div>
           )}
 
-          <form
-            className="flex items-center gap-2"
-            onSubmit={e => { e.preventDefault(); void send(input); }}
-          >
-            <input
-              ref={inputRef}
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              placeholder={view?.object
-                ? `Ask about “${view.object.title.length > 32 ? `${view.object.title.slice(0, 32)}…` : view.object.title}” — or tell iterra what to do…`
-                : view?.place
-                  ? `Ask about ${view.place.label} — or tell iterra what to do…`
-                  : 'Ask — or ask it to do something: “file my essay”, “plan tomorrow”, “start a focus timer”…'}
-              aria-label="Ask iterra a question"
-              className="min-w-0 flex-1 rounded-[5px] border border-[var(--color-line)] bg-[var(--color-paper)]/70 px-3 py-1.5 text-[12.5px] text-[var(--color-ink)] placeholder:text-[var(--color-faint)] focus:border-[var(--color-accent)] focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={busy || !input.trim()}
-              aria-label="Send"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[5px] bg-[var(--color-accent)] text-[var(--color-accent-fg)] hover:opacity-90 disabled:opacity-40 cursor-pointer"
-            >
-              <SendHorizonal className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </form>
-      </div>
-      </section>
+          <AskComposer
+            input={input}
+            onInput={setInput}
+            inputRef={inputRef}
+            busy={busy}
+            placeholder={view?.object
+              ? `Ask about “${clip(view.object.title, 32)}” — or tell iterra what to do…`
+              : view?.place
+                ? `Ask about ${view.place.label} — or tell iterra what to do…`
+                : 'Ask — or ask it to do something: “file my essay”, “plan tomorrow”, “start a focus timer”…'}
+            showClear={messages.length > 0}
+            onSend={() => void send(input)}
+            onClear={() => { setMessages([]); setStepsOpen({}); }}
+          />
+          </div>
+        </section>
       )}
     </>
   );

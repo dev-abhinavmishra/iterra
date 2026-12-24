@@ -271,24 +271,51 @@ export function describeAction(a: AgentAction): string {
   return `${verb} → ${placeLabel(a.to)}`;
 }
 
+const LOOKUP_STOPWORDS = new Set([
+  'a', 'an', 'the', 'and', 'or', 'of', 'on', 'in', 'to', 'for', 'with', 'about',
+  'is', 'are', 'was', 'were', 'be', 'i', 'my', 'me', 'we', 'you', 'it',
+  'this', 'that', 'these', 'those', 'what', 'which', 'who', 'when', 'where',
+  'how', 'did', 'do', 'does', 'have', 'has', 'had', 'find', 'show', 'list',
+  'give', 'tell',
+]);
+
+/* singular/plural folding so a keyword like "notes" or "decks" still hits
+   a row whose type is "note"/"deck" with no plural in its title or facts */
+function lookupVariants(term: string): string[] {
+  const out = [term];
+  if (term.length > 3 && term.endsWith('s') && !term.endsWith('ss')) {
+    out.push(term.endsWith('ies') ? `${term.slice(0, -3)}y` : term.slice(0, -1));
+  }
+  return out;
+}
+
 /* ── lookup — the agent's own search over the full canonical store ───────
-   Every term must hit somewhere in the row (title, sub, course, topic,
-   id/key, or the note excerpt); title hits weigh more and the newest row
-   breaks ties. Filters are exact on app/type and a loose code match on
-   course/courseId. */
+   Every term must hit somewhere in the row (title, type, place, sub,
+   course, topic, id/key, excerpt, or scalar data facts such as data.type);
+   title hits weigh more and the newest row breaks ties. Terms strip
+   punctuation and fold simple plurals, so the prompt's own keyword
+   examples ("photosynthesis notes", "organic chemistry deck") find rows
+   whose titles do not contain the type word. Filters are exact on
+   app/type and a loose code match on course/courseId. */
 export function lookupEntities(
   entities: StoreEntity[],
   a: Pick<AgentLookupAction, 'query' | 'app' | 'type' | 'course' | 'limit'>,
 ): StoreEntity[] {
-  const terms = a.query.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  /* filler words drop unless the query is nothing but filler — the model
+     sometimes sends a sentence ("show my lab report") instead of keywords */
+  const norm = a.query.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const rawTerms = norm.split(/\s+/).filter(Boolean).slice(0, 12);
+  const useful = rawTerms.filter(t => !LOOKUP_STOPWORDS.has(t));
+  const terms = (useful.length ? useful : rawTerms).slice(0, 8);
   if (!terms.length) return [];
+  const variants = terms.map(lookupVariants);
   const limit = typeof a.limit === 'number' && Number.isFinite(a.limit)
     ? Math.min(20, Math.max(1, Math.floor(a.limit)))
     : 8;
   const wantApp = a.app?.toLowerCase();
   const wantType = a.type?.toLowerCase();
   const wantCourse = a.course?.toLowerCase();
-  const phrase = a.query.trim().toLowerCase();
+  const phrase = terms.length > 1 ? terms.join(' ') : '';
   const scored: { e: StoreEntity; score: number }[] = [];
   for (const e of entities || []) {
     if (!e || !e.title || !e.type) continue;
@@ -300,17 +327,26 @@ export function lookupEntities(
         .map(v => v.toLowerCase());
       if (!codes.some(c => c === wantCourse || c.includes(wantCourse))) continue;
     }
+    const data = (e.data && typeof e.data === 'object' ? e.data : {}) as Record<string, unknown>;
     const title = e.title.toLowerCase();
-    const excerpt = typeof (e.data as any)?.excerpt === 'string' ? (e.data as any).excerpt.toLowerCase() : '';
-    const rest = [e.sub, e.course, e.topic, e.id, e.key, (e.data as any)?.course, excerpt]
+    const excerpt = typeof data.excerpt === 'string' ? data.excerpt.toLowerCase() : '';
+    const tags = Array.isArray(data.tags) ? data.tags.filter((t): t is string => typeof t === 'string').join(' ') : '';
+    const rest = [
+      e.sub, e.course, e.topic, e.id, e.type, placeLabel(e.app),
+      typeof data.course === 'string' ? data.course : '',
+      typeof data.type === 'string' ? data.type : '',
+      typeof data.kind === 'string' ? data.kind : '',
+      tags, entityFacts(data), excerpt,
+    ]
       .filter((v): v is string => typeof v === 'string' && !!v)
       .join(' ')
       .toLowerCase();
     let score = 0;
     let all = true;
-    for (const t of terms) {
-      const inTitle = title.includes(t);
-      const inRest = rest.includes(t);
+    for (let i = 0; i < terms.length; i++) {
+      const vs = variants[i];
+      const inTitle = vs.some(v => title.includes(v));
+      const inRest = vs.some(v => rest.includes(v));
       if (!inTitle && !inRest) { all = false; break; }
       score += inTitle ? 3 : 1;
     }
@@ -324,6 +360,30 @@ export function lookupEntities(
     .map(s => s.e);
 }
 
+/* scalar facts from an entity's data blob — due dates, statuses, grades,
+   planned slots. Without these the model sees titles but not WHEN anything
+   is due, which is most of what a study companion is asked. Capped hard:
+   the digest is context, not a database dump. Shared by the digest rows
+   (Ask.tsx) and lookup rows so a hidden record found by lookup carries the
+   same facts as a row already in the digest. */
+const FACT_SKIP = new Set(['id', 'key', 'app', 'type', 'materialRef', 'commitmentId', 'courseId', 'taskId', 'blockId', 'routineId', 'origin', 'createdAt', 'updatedAt', 'completedAt', 'lastWorkedAt', 'url', 'excerpt']);
+export function entityFacts(data: unknown): string {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return '';
+  const parts: string[] = [];
+  for (const [k, v] of Object.entries(data as Record<string, unknown>)) {
+    if (parts.length >= 6 || FACT_SKIP.has(k)) continue;
+    if (typeof v === 'string') {
+      const s = v.trim();
+      if (s && s.length <= 48 && !/^[a-z]+:[a-z]+:/.test(s)) parts.push(`${k}=${s}`);
+    } else if (typeof v === 'number' && Number.isFinite(v)) {
+      parts.push(`${k}=${v}`);
+    } else if (typeof v === 'boolean' && v) {
+      parts.push(k);
+    }
+  }
+  return parts.length ? ` · ${parts.join(' ')}` : '';
+}
+
 /** One compact row for the model's lookup results — the same fields digest
     rows carry so ids and urls can be reused verbatim in follow-up actions. */
 export function formatLookupRow(e: StoreEntity): string {
@@ -335,8 +395,9 @@ export function formatLookupRow(e: StoreEntity): string {
     `${e.topic ? ` · topic ${e.topic}` : ''}` +
     `${e.id ? ` · id=${e.id}` : ''}` +
     `${e.key ? ` · key=${e.key}` : ''}` +
-    `${e.url ? ` · ${e.url}` : ''}` +
-    `${typeof ex === 'string' && ex.trim() ? ` — “${ex.trim().slice(0, 200)}”` : ''}`;
+    `${entityFacts(e.data)}` +
+    `${typeof ex === 'string' && ex.trim() ? ` — “${ex.trim().slice(0, 200)}”` : ''}` +
+    `${e.url ? ` · ${e.url}` : ''}`;
 }
 
 /* ── execution ─────────────────────────────────────────────────────────── */
@@ -428,7 +489,7 @@ export const agentChat = async (
     });
     const data = await responseJson(res);
     if (!res.ok) {
-      return { message: '', actions: [], error: friendlyAiError(data.error, `AI request failed (${res.status})`) };
+      return { message: '', actions: [], error: friendlyAiError(data.error, 'The AI service could not answer just now. Try again in a moment.') };
     }
     const message = typeof data.message === 'string' && data.message.trim()
       ? data.message.trim()

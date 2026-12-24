@@ -11,6 +11,8 @@ declare global {
       apps(): Record<string, Presence>;
       open(url: string): void;
       openApp?(name: string, url?: string): void;
+      /** open the shell's Ask iterra card, optionally sending a prompt */
+      ask?(prompt?: string): boolean;
       selfBase?(): string;
       interceptNav?(): void;
       doc(ns: string): {

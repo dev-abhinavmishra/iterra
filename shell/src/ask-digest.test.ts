@@ -3,7 +3,7 @@
 // so their derivation is pinned here: routine checkInPending → register
 // line, gradestack pct + done-commitment grades → per-course averages.
 import { describe, expect, it } from 'vitest';
-import { terrainDigest } from './Ask';
+import { resolveAskView, terrainDigest } from './Ask';
 
 const ent = (over: Record<string, any>) => ({
   app: 'syllabus', type: 'commitment', id: 'x1', title: 'Thing',
@@ -64,13 +64,13 @@ describe('terrainDigest computed sections', () => {
 });
 
 describe('terrainDigest current view', () => {
-  it('names the active place, course context, and open object', () => {
+  it('names the active place, course context, and selected object', () => {
     const out = terrainDigest(
       [ent({ app: 'flashcards', type: 'deck', id: 'd1', title: 'Biology Deck', course: 'BIO' })],
       {},
       {},
       {
-        place: { id: 'flashcards', label: 'Flashcards · Flashcards' },
+        place: { id: 'flashcards', label: 'Flashcards' },
         course: 'BIO',
         object: {
           app: 'flashcards', type: 'deck', id: 'd1', title: 'Biology Deck', course: 'BIO',
@@ -79,9 +79,9 @@ describe('terrainDigest current view', () => {
       },
     );
     expect(out).toContain('## Current view');
-    expect(out).toContain('place: Flashcards · Flashcards (flashcards)');
+    expect(out).toContain('place: Flashcards (flashcards)');
     expect(out).toContain('course context: BIO');
-    expect(out).toContain('open deck: Biology Deck · [Flashcards] · id=d1 · course BIO · key=flashcards:deck:d1 · /apps/flashcards/?deck=d1');
+    expect(out).toContain('selected deck: Biology Deck · [Flashcards] · id=d1 · course BIO · key=flashcards:deck:d1 · /apps/flashcards/?deck=d1');
   });
 
   it('omits the section when no view is passed or the view is empty', () => {
@@ -89,5 +89,57 @@ describe('terrainDigest current view', () => {
     expect(plain).not.toContain('## Current view');
     const empty = terrainDigest([ent({ title: 'Loose note' })], {}, {}, {});
     expect(empty).not.toContain('## Current view');
+  });
+});
+
+describe('resolveAskView current view policy', () => {
+  const deck = { app: 'flashcards', type: 'deck', id: 'd1', title: 'Biology Deck', course: 'BIO', key: 'flashcards:deck:d1', url: '/apps/flashcards/?deck=d1' };
+  const session = { app: 'timer', type: 'session', id: 's1', title: 'Reading', course: 'ENG' };
+  const courseEnt = { app: 'syllabus', type: 'course', id: 'c1', title: 'Cell Biology', course: 'BIO', key: 'syllabus:course:BIO' };
+
+  it('keeps the object resolved inside the active place and drops a cross-place selection', () => {
+    const timer = resolveAskView({ place: { id: 'timer', label: 'Timer' }, section: 'today', resolved: session });
+    expect(timer.place).toEqual({ id: 'timer', label: 'Timer' });
+    expect(timer.object?.title).toBe('Reading');
+    expect(timer.course).toBe('ENG');
+    const boxed = resolveAskView({ place: { id: 'boxed', label: 'Daily Board' }, section: 'today', resolved: deck });
+    expect(boxed.place?.label).toBe('Daily Board');
+    expect(boxed.object).toBeUndefined();
+    expect(boxed.course).toBeUndefined();
+  });
+
+  it('uses a shell-section object only when it is on screen or matches the course context', () => {
+    const closed = resolveAskView({ section: 'today', resolved: session });
+    expect(closed.place).toEqual({ id: 'today', label: 'Today' });
+    expect(closed.object).toBeUndefined();
+    const open = resolveAskView({ section: 'today', detailsOpen: true, resolved: deck });
+    expect(open.object?.title).toBe('Biology Deck');
+    expect(open.course).toBe('BIO');
+    const filtered = resolveAskView({ section: 'today', courseFilter: 'BIO', resolved: courseEnt });
+    expect(filtered.object?.title).toBe('Cell Biology');
+    expect(filtered.course).toBe('BIO');
+    const wrongFilter = resolveAskView({ section: 'today', courseFilter: 'BIO', resolved: { ...deck, course: 'ENG' } });
+    expect(wrongFilter.object).toBeUndefined();
+    expect(wrongFilter.course).toBe('BIO');
+  });
+
+  it('keeps a course workspace to its own course or a record filed under it', () => {
+    const own = resolveAskView({ section: 'courses', course: 'BIO', resolved: courseEnt });
+    expect(own.place).toEqual({ id: 'courses', label: 'Course BIO' });
+    expect(own.object?.title).toBe('Cell Biology');
+    const same = resolveAskView({ section: 'courses', course: 'BIO', resolved: { ...deck, course: 'bio' } });
+    expect(same.object?.title).toBe('Biology Deck');
+    const stranger = resolveAskView({ section: 'courses', course: 'BIO', resolved: { ...deck, course: 'ENG' } });
+    expect(stranger.object).toBeUndefined();
+    expect(stranger.course).toBe('BIO');
+  });
+
+  it('ignores objects on Library and Settings unless the details panel is open', () => {
+    const library = resolveAskView({ section: 'library', resolved: deck });
+    expect(library.place).toEqual({ id: 'library', label: 'Library' });
+    expect(library.object).toBeUndefined();
+    expect(library.course).toBeUndefined();
+    const open = resolveAskView({ section: 'settings', detailsOpen: true, resolved: deck });
+    expect(open.object?.title).toBe('Biology Deck');
   });
 });

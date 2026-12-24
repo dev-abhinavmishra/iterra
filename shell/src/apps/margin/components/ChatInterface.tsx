@@ -83,13 +83,18 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ context, contextualAttach
 
     /* One reply path for first sends and retries: the caller owns the user
        bubble; this only appends the model reply (or the failure notice). */
+    const loadingRef = useRef(false);
     const requestReply = async (history: ChatMessage[], prompt: string) => {
+        loadingRef.current = true;
         setLoading(true);
         const result = await generateChatResponse(
-            history.map(m => ({ role: m.role, text: m.text })),
+            /* failure notices stay in the thread for the student, but they
+               are not model turns — sending them back poisons the history */
+            history.filter(m => !m.error).map(m => ({ role: m.role, text: m.text })),
             context,
             prompt
         );
+        loadingRef.current = false;
         setLoading(false);
         setMessages(prev => [...prev, {
             id: (Date.now() + 1).toString(),
@@ -102,7 +107,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ context, contextualAttach
     };
 
     const handleSend = async () => {
-        if (loading) return;
+        if (loading || loadingRef.current) return;
         if (!input.trim() && contextualAttachments.length === 0) return;
 
         let finalInput = input;
@@ -113,7 +118,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ context, contextualAttach
         }
 
         const userMsg: ChatMessage = { id: Date.now().toString(), role: 'user', text: finalInput, timestamp: new Date() };
-        const history = messages;
+        const history = messages.filter(m => !m.error);
         setMessages(prev => [...prev, userMsg]);
         setInput("");
 
@@ -128,13 +133,13 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ context, contextualAttach
        Retry keeps the user bubble, drops the notice, and asks again with
        the same history and prompt. */
     const handleRetry = async (errorId: string) => {
-        if (loading) return;
+        if (loading || loadingRef.current) return;
         const errorIdx = messages.findIndex(m => m.id === errorId);
         if (errorIdx < 1) return;
         const userIdx = messages[errorIdx - 1]?.role === 'user' ? errorIdx - 1 : -1;
         if (userIdx < 0) return;
         const prompt = messages[userIdx].text;
-        const history = messages.slice(0, userIdx);
+        const history = messages.slice(0, userIdx).filter(m => !m.error);
         setMessages(prev => prev.slice(0, errorIdx));
         await requestReply(history, prompt);
     };

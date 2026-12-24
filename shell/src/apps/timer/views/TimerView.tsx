@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActiveStudyPlan } from '../../../integration/StudySessionPlan';
-import { Play, Pause, RotateCcw, Volume2, VolumeX, Focus, Minus, Plus, X } from 'lucide-react';
+import { Play, Pause, RotateCcw, Volume2, VolumeX, Focus, Minus, Plus, Sparkles, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn, vibrate } from '../lib/utils';
 import { getSessions, saveSession } from '../lib/stats';
@@ -1002,6 +1002,22 @@ export default function TimerView({ presetMinutes = 25, presetName, linkQuery = 
                       ))}
                     </div>
                   </div>
+                )}
+
+                {/* agent handoff — the hub's iterra.ask opens the shell's Ask
+                    card with this prompt; terrain-only so standalone keeps
+                    its own chrome */}
+                {inTerrain() && (
+                  <button
+                    type="button"
+                    onClick={() => window.iterra?.ask?.(
+                      'What should I focus on next? Check what is due and planned, and start a focus session for my top priority.',
+                    )}
+                    className="chip px-3 py-1.5 text-[11px] inline-flex items-center gap-1.5"
+                    title="Ask iterra to pick your next focus session"
+                  >
+                    <Sparkles size={12} aria-hidden="true" /> Ask iterra what to focus on
+                  </button>
                 )}
 
                 <div className="w-full">

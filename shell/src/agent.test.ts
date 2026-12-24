@@ -204,9 +204,12 @@ describe('agentChat', () => {
 
 describe('lookup actions', () => {
   const rows = [
-    { app: 'ink', type: 'note', id: 'n1', key: 'ink:note:n1', title: 'Photosynthesis notes', course: 'BIO', url: '/apps/ink/?note=n1', data: { excerpt: 'Light reactions and the Calvin cycle' }, updatedAt: 10 },
-    { app: 'flashcards', type: 'deck', id: 'd1', key: 'flashcards:deck:d1', title: 'Biology Deck', course: 'BIO', data: {}, updatedAt: 30 },
-    { app: 'syllabus', type: 'commitment', id: 'c1', key: 'syllabus:commitment:c1', title: 'Lab report', course: 'BIO', data: { excerpt: 'due Friday' }, updatedAt: 20 },
+    /* titles carry no type word — "notes" / "deck" must hit type, place or facts */
+    { app: 'ink', type: 'note', id: 'n1', key: 'ink:note:n1', title: 'Photosynthesis', course: 'BIO', url: '/apps/ink/?note=n1', data: { excerpt: 'Light reactions and the Calvin cycle' }, updatedAt: 10 },
+    { app: 'flashcards', type: 'deck', id: 'd1', key: 'flashcards:deck:d1', title: 'Cell Biology', course: 'BIO', data: {}, updatedAt: 30 },
+    { app: 'flashcards', type: 'deck', id: 'd2', key: 'flashcards:deck:d2', title: 'Organic chemistry', course: 'CHEM', data: {}, updatedAt: 25 },
+    { app: 'syllabus', type: 'commitment', id: 'c1', key: 'syllabus:commitment:c1', title: 'Lab report', course: 'BIO', data: { excerpt: 'due Friday', dueAt: '2026-12-30', status: 'open', weight: 20 }, updatedAt: 20 },
+    { app: 'syllabus', type: 'commitment', id: 'c2', key: 'syllabus:commitment:c2', title: 'Midterm — inference', course: 'STAT', data: { type: 'exam', status: 'open' }, updatedAt: 15 },
     { app: 'ink', type: 'note', id: 'n2', key: 'ink:note:n2', title: 'Calvin cycle summary', course: 'CHEM', data: { excerpt: 'photosynthesis dark reactions' }, updatedAt: 40 },
   ] as any[];
 
@@ -235,17 +238,33 @@ describe('lookup actions', () => {
     expect(lookupEntities(rows, { query: 'photosynthesis', app: 'ink', course: 'BIO' }).map(e => e.id)).toEqual(['n1']);
     expect(lookupEntities(rows, { query: 'lab', type: 'commitment' }).map(e => e.id)).toEqual(['c1']);
     expect(lookupEntities(rows, { query: 'photosynthesis', limit: 1 }).map(e => e.id)).toEqual(['n1']);
+    /* filler words drop — a sentence-style query still finds the record */
+    expect(lookupEntities(rows, { query: 'show my lab report' }).map(e => e.id)).toEqual(['c1']);
     expect(lookupEntities(rows, { query: 'nothing matches this' })).toEqual([]);
+    /* the prompt's keyword examples: plural type words hit type/place even
+       when the title carries no type word */
+    expect(lookupEntities(rows, { query: 'photosynthesis notes' }).map(e => e.id)).toEqual(['n1', 'n2']);
+    expect(lookupEntities(rows, { query: 'organic chemistry deck' }).map(e => e.id)).toEqual(['d2']);
+    expect(lookupEntities(rows, { query: 'decks' }).map(e => e.id)).toEqual(['d1', 'd2']);
+    /* punctuation drops and scalar data.type joins the haystack */
+    expect(lookupEntities(rows, { query: 'Calvin-cycle,' }).map(e => e.id)).toEqual(['n2', 'n1']);
+    expect(lookupEntities(rows, { query: 'exam' }).map(e => e.id)).toEqual(['c2']);
   });
 
   it('executes a lookup against the shell entities and returns rows for the model', async () => {
     const out = await executeAgentAction({ kind: 'lookup', query: 'photosynthesis' }, { entities: rows });
     expect(out.status).toBe('done');
-    expect(out.detail).toMatch(/2 matches: Photosynthesis notes, Calvin cycle summary/);
-    expect(out.data).toContain('- [Notes] note: Photosynthesis notes');
+    expect(out.detail).toMatch(/2 matches: Photosynthesis, Calvin cycle summary/);
+    expect(out.data).toContain('- [Notes] note: Photosynthesis');
     expect(out.data).toContain('id=n1');
     expect(out.data).toContain('/apps/ink/?note=n1');
     expect(out.data).toContain('Light reactions');
+    /* scalar data facts ride lookup rows — a hidden commitment still shows
+       its due date, status and weight to the model */
+    const lab = await executeAgentAction({ kind: 'lookup', query: 'lab report' }, { entities: rows });
+    expect(lab.data).toContain('dueAt=2026-12-30');
+    expect(lab.data).toContain('status=open');
+    expect(lab.data).toContain('weight=20');
   });
 
   it('reports a miss honestly and fails cleanly without entities', async () => {

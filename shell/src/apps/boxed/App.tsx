@@ -1,7 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type DragEvent, type PointerEvent } from 'react';
 import {
   ArrowDown, ArrowLeft, ArrowUp, ArrowUpRight, Check, ChevronLeft, ChevronRight,
-  Clock3, GripVertical, Info, Play, Plus, RotateCw, Trash2, Undo2, X,
+  Clock3, GripVertical, Info, Play, Plus, RotateCw, Sparkles, Trash2, Undo2, X,
 } from 'lucide-react';
 import './boxed.css';
 import './iterra';
@@ -644,6 +644,18 @@ export default function App({ query = '', wakeTick = 0 }: { query?: string; wake
         </div>
 
         <div className="bx-tools">
+          {(window as any).__iterraIntegrated && (
+            <button
+              type="button"
+              aria-label="Ask iterra to plan this day"
+              title="Ask iterra — plan this day with AI"
+              onClick={() => window.iterra?.ask?.(
+                `Help me plan ${dayLabel} (${state.date}) on my Daily Board — what should I focus on first, and schedule my top items into blocks?`,
+              )}
+            >
+              <Sparkles size={15} aria-hidden="true" />
+            </button>
+          )}
           <button aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!state.past.length} onClick={doUndo}>
             <Undo2 size={16} />
           </button>

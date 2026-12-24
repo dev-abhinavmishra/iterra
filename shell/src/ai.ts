@@ -116,7 +116,7 @@ export const runAiAction = async (action: AiAction, text: string, context?: stri
   try {
     const res = await post('/api/action', { action, text: trimmed.slice(0, 50000), context, byok: readByok() ?? undefined });
     const data = await responseJson(res);
-    if (!res.ok) return { content: '', error: friendlyAiError(data.error, `AI request failed (${res.status})`) };
+    if (!res.ok) return { content: '', error: friendlyAiError(data.error, 'The AI service could not answer just now. Try again in a moment.') };
     if (typeof data.content !== 'string' || !data.content.trim()) return { content: '', error: 'The AI service returned an empty answer. Try again.' };
     return { content: data.content.trim(), provider: typeof data.provider === 'string' ? data.provider : undefined };
   } catch (e: any) {
@@ -145,7 +145,7 @@ export const aiChat = async (
       byok: readByok() ?? undefined,
     });
     const data = await responseJson(res);
-    if (!res.ok) return { content: '', error: friendlyAiError(data.error, `AI request failed (${res.status})`) };
+    if (!res.ok) return { content: '', error: friendlyAiError(data.error, 'The AI service could not answer just now. Try again in a moment.') };
     if (typeof data.content !== 'string' || !data.content.trim()) return { content: '', error: 'The AI service returned an empty answer. Try again.' };
     return { content: data.content.trim(), provider: typeof data.provider === 'string' ? data.provider : undefined };
   } catch (e: any) {

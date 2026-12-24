@@ -35,8 +35,12 @@ dies at the server gate or the client gate, never inside an app.
 - `lookup` — `{query, app?, type?, course?, limit?}` searches the shell's
   FULL canonical store (`lookupEntities` in `shell/src/agent.ts`), which
   matters because the digest caps at 120 newest rows and older notes or
-  decks hide from it. Every word of the query must match title, subtitle,
-  course, topic, excerpt or ids; `app` is restricted to catalogue places,
+  decks hide from it. Pass keywords, not a sentence — filler words drop,
+  every remaining word must match title, type/place, course, topic,
+  excerpt, scalar data facts or ids (punctuation drops and simple plurals
+  fold, so "photosynthesis notes" finds a note titled "Photosynthesis"),
+  and lookup rows carry the same scalar `data` facts as digest
+  rows (`entityFacts` in `shell/src/agent.ts`); `app` is restricted to catalogue places,
   `type` to a lowercase slug, `limit` to 1–20 (default 8). Top matches are
   shown as a receipt (`Search “…” → 3 matches: …`) and their rows ride the
   follow-up call so the model answers from real ids/urls. One lookup per
@@ -69,10 +73,11 @@ student asked for, and every intake is idempotent or honest about misses.
 ## Grounding
 
 The chat context is a digest (`terrainDigest` in Ask.tsx): today's date,
-a `## Current view` section (the active place, course context, and the open
-object with its id/url — the shell passes this from the route and the
-resolved workspace object, so "this", "here" and "the open deck" have a
-real referent), live commons, courses/terms with canonical keys, a computed `## Attention`
+a `## Current view` section (the active place, course context, and the
+selected object with its id/url — the shell passes this from the route and
+the resolved workspace object when it belongs to the view, so "this",
+"here" and "the open deck" have a real referent), live commons,
+courses/terms with canonical keys, a computed `## Attention`
 section (register routines still open today, overdue commitments,
 due-within-7-days, today's slips, missed or
 deferred blocks), a `## Grades` rollup (per-course averages from
@@ -96,12 +101,49 @@ courses, dates, or records — ambiguity gets a question, not a guess.
   point without changing its design.
 - `iterra.ask(prompt?)` in the hub lets an embedded app open Ask with a
   prompt (docs/WIRING.md). The shell helper behind it is
-  `shell/src/ask-bridge.ts`.
+  `shell/src/ask-bridge.ts`. Daily Board (header) and Timer (set rail) use
+  it for "ask iterra to plan/focus" entries, shown only in the integrated
+  terrain (typed as `ask?` on `Window.iterra` in `shell/src/hub.ts`). The
+  handoff is exactly-once and queues a prompt that arrives while a turn is
+  in flight until the turn ends.
 - While the chat is open, the input placeholder and the first suggestion
   chip follow the Current view ("About “…”, "Ask about Flashcards…").
+  The policy is `resolveAskView` in `shell/src/Ask.tsx`: the open details
+  panel wins; otherwise the object must belong to the place (same app),
+  the course workspace, or the course picker. A selection made in another
+  place, or a stale row, is not treated as the current object, and its
+  course does not leak into the course context.
 - A failed reply offers **Try again**: the retry removes the failed user
   bubble and error reply first, so the question appears once in the chat
   and once in model history.
+
+## Step trace
+
+Every assistant message keeps a condensed, transparent trace of its work
+in a steps dropdown above the reply (`AskStep`, `buildTrace` and the
+`StepTrace` dropdown in `shell/src/ask-trace.tsx`; Ask.tsx only runs the
+turn and renders the reply):
+
+- **Read your workspace** — record count, the current view when present,
+  and the digest size.
+- **Asked <provider>** — the model call's duration and what it proposed
+  ("proposed 2 actions" / "answered directly"); the follow-up call shows
+  as "Sending results back to the AI" → "Asked <provider> again".
+- **each action** — one line per receipt (lookup, send, open) with its
+  live status, duration, detail and an `open ↗` link. Action rows are
+  derived from the message's runs, so the trace can never drift from what
+  ran. Actions waiting for approval also keep their Run/Skip card under
+  the reply, outside the dropdown.
+
+The dropdown opens by itself while that message's turn or approved action
+runs, and folds to `Worked for 6.2s · Gemini · 3 steps` (or `Stopped for…`
+when a step failed) when it ends. A click pins it open or shut for that
+message; the trace survives a reload with the chat — a turn cut off
+mid-flight comes back with its steps marked interrupted and Try again. A
+failed AI call stays in the trace ("AI call failed"), and a failed
+follow-up call keeps its message with the reason instead of vanishing. The
+working bar names the turn or the approved action in flight; the top-center
+cursor chip shows a running action.
 
 ## Additive by construction
 

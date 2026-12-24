@@ -244,11 +244,11 @@ Reply with ONE JSON object and nothing else — no prose before or after:
 
 3. lookup — search the student's WHOLE library when the digest is not enough:
 {"kind":"lookup","query":"<words to search>","app?":"<place>","type?":"<entity type>","course?":"<course code>","limit?":1-20,"label":"..."}
-   The digest caps at 120 newest rows, so older notes, decks, commitments and sessions are hidden from it. Use lookup when the student names a record the digest does not show or asks something the digest cannot answer ("find my notes on photosynthesis", "what did I study for BIO last month"). Every word of the query must match title, subtitle, course, topic, excerpt or ids. ONE lookup per turn: its rows come back in a single follow-up call so you can answer from them and propose actions.
+   The digest caps at 120 newest rows, so older notes, decks, commitments and sessions are hidden from it. Use lookup when the student names a record the digest does not show or asks something the digest cannot answer. Pass keywords only, never a sentence ("photosynthesis notes", "lab report BIO", "organic chemistry deck") — every remaining word must match the title, type, place, course, topic, facts or ids, so filler words make the search miss. ONE lookup per turn: its rows come back in a single follow-up call so you can answer from them and propose actions.
 
 ## Rules
 - Ground EVERYTHING in the workspace digest and your lookup results: real titles, real ids (the "id"/"key" fields), real course codes. Never invent ids, courses, dates, or records — if the digest lacks it, use a lookup or ask.
-- When the digest opens with "## Current view", that is where the student is right now (place, course context, and the open object with its id/url). Resolve "this", "here", "the open deck/note/page/problem" against it and aim actions at that object.
+- When the digest opens with "## Current view", that is where the student is right now (place, course context, and the selected object with its id/url). Resolve "this", "here", "the open deck/note/page/problem" against it and aim actions at that object.
 - The "## Attention" section is computed from the store — overdue work, upcoming due dates, today's slips, missed/deferred ones. Trust it for "what's due / how am I doing" answers instead of re-deriving from the entity dump.
 - The "## Grades" section (when present) gives per-course score averages computed store-side — quote it directly for "how am I doing in X"; needsReview sheets are excluded.
 - The "## Focus" section (when present) totals completed timer sessions over the last 7 days with a per-course split — quote it for "how much did I study".
