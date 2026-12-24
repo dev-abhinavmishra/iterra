@@ -1,17 +1,25 @@
 import React, { useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import clsx from 'clsx';
-import { Download, Upload, Check, BookText } from 'lucide-react';
+import { Download, Upload, BookText } from 'lucide-react';
 import { useStore, type Prefs } from '../store';
 import { downloadFile, libraryToMarkdown } from '../lib/notes';
+import {
+  SettingsButton,
+  SettingsPanel,
+  SettingsRow,
+  SettingsRows,
+  SettingsSection,
+  SettingsSegmented,
+  SettingsSwitch,
+} from '../../../settings/kit';
 
-const textSizes: { id: Prefs['editorTextSize']; label: string; sample: string }[] = [
-  { id: 'sm', label: 'Small', sample: 'Aa' },
-  { id: 'md', label: 'Medium', sample: 'Aa' },
-  { id: 'lg', label: 'Large', sample: 'Aa' },
+const textSizes: { id: Prefs['editorTextSize']; label: string; sampleClass: string }[] = [
+  { id: 'sm', label: 'Small', sampleClass: 'text-[13px]' },
+  { id: 'md', label: 'Medium', sampleClass: 'text-[16px]' },
+  { id: 'lg', label: 'Large', sampleClass: 'text-[19px]' },
 ];
 
-const SettingsBody: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+export const InkSettings: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { prefs, setPrefs, notes, importNotes, setNotice } = useStore();
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -41,97 +49,73 @@ const SettingsBody: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   };
 
   return (
-    <>
-      <div className="px-4 pt-3 pb-2 border-b border-line">
-        <p className="font-serif text-[15px] font-semibold text-ink">Desk settings</p>
-      </div>
+    <SettingsPanel>
+      <SettingsSection title="Writing">
+        <SettingsRows>
+          <SettingsRow title="Writing size" hint="Text size in the editor.">
+            <SettingsSegmented
+              label="Writing size"
+              value={prefs.editorTextSize}
+              options={textSizes.map((size) => ({
+                value: size.id,
+                label: (
+                  <span className="inline-flex items-baseline gap-1.5">
+                    <span aria-hidden="true" className={`font-serif leading-none ${size.sampleClass}`}>Aa</span>
+                    {size.label}
+                  </span>
+                ),
+              }))}
+              onChange={(value) => setPrefs({ editorTextSize: value })}
+            />
+          </SettingsRow>
+          <SettingsRow title="Wet ink" hint="Words land wet on the page and dry as you write.">
+            <SettingsSwitch
+              label="Wet ink"
+              checked={prefs.wetInk}
+              onChange={() => setPrefs({ wetInk: !prefs.wetInk })}
+            />
+          </SettingsRow>
+          <SettingsRow title="Typewriter mode" hint="Dim everything but the current paragraph in Deep work.">
+            <SettingsSwitch
+              label="Typewriter mode"
+              checked={prefs.typewriter}
+              onChange={() => setPrefs({ typewriter: !prefs.typewriter })}
+            />
+          </SettingsRow>
+        </SettingsRows>
+      </SettingsSection>
 
-      <div className="px-4 py-3 space-y-3.5">
-        {/* Text size */}
-        <div>
-          <p className="text-[11px] font-medium text-ink-ghost mb-1.5">Writing size</p>
-          <div className="flex gap-1">
-            {textSizes.map(size => (
-              <button
-                key={size.id}
-                onClick={() => setPrefs({ editorTextSize: size.id })}
-                aria-pressed={prefs.editorTextSize === size.id}
-                className={clsx(
-                  'flex-1 flex flex-col items-center gap-0.5 py-1.5 rounded border transition-colors',
-                  prefs.editorTextSize === size.id
-                    ? 'border-[var(--color-pencil)] bg-[var(--color-pencil-wash)] text-ink'
-                    : 'border-line text-ink-faint hover:border-line-strong hover:text-ink'
-                )}
+      <SettingsSection title="Library">
+        <SettingsRows>
+          <SettingsRow
+            stacked
+            title="Backup and export"
+            hint="Ink is local-first. Notes live in this browser's storage — export for backup, or bind every page into one Markdown file."
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <SettingsButton icon={<Download className="h-3.5 w-3.5" />} onClick={exportAll}>
+                Export
+              </SettingsButton>
+              <SettingsButton icon={<Upload className="h-3.5 w-3.5" />} onClick={() => fileRef.current?.click()}>
+                Import
+              </SettingsButton>
+              <SettingsButton
+                icon={<BookText className="h-3.5 w-3.5" />}
+                onClick={bindLibrary}
+                title="Every page as one Markdown volume"
               >
-                <span className={clsx('font-serif leading-none', size.id === 'sm' ? 'text-[13px]' : size.id === 'md' ? 'text-[16px]' : 'text-[19px]')}>
-                  {size.sample}
-                </span>
-                <span className="text-2xs">{size.label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Toggles */}
-        <Toggle
-          label="Wet ink"
-          hint="words land wet on the page and dry as you write"
-          checked={prefs.wetInk}
-          onChange={() => setPrefs({ wetInk: !prefs.wetInk })}
-        />
-        <Toggle
-          label="Typewriter mode"
-          hint="dim everything but the current paragraph in Deep work"
-          checked={prefs.typewriter}
-          onChange={() => setPrefs({ typewriter: !prefs.typewriter })}
-        />
-      </div>
-
-      <div className="px-4 py-3 border-t border-line flex items-center gap-2">
-        <button
-          onClick={exportAll}
-          className="flex-1 flex items-center justify-center gap-1.5 text-xs font-medium text-ink border border-line rounded py-1.5 hover:bg-paper-dim transition-colors"
-        >
-          <Download className="w-3.5 h-3.5" strokeWidth={1.75} />
-          Export
-        </button>
-        <button
-          onClick={() => fileRef.current?.click()}
-          className="flex-1 flex items-center justify-center gap-1.5 text-xs font-medium text-ink border border-line rounded py-1.5 hover:bg-paper-dim transition-colors"
-        >
-          <Upload className="w-3.5 h-3.5" strokeWidth={1.75} />
-          Import
-        </button>
-        <button
-          onClick={bindLibrary}
-          title="Every page as one Markdown volume"
-          className="flex-1 flex items-center justify-center gap-1.5 text-xs font-medium text-ink border border-line rounded py-1.5 hover:bg-paper-dim transition-colors"
-        >
-          <BookText className="w-3.5 h-3.5" strokeWidth={1.75} />
-          Bind
-        </button>
-        <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={onImportFile} />
-      </div>
-
-      <p className="px-4 pb-3 text-2xs text-ink-ghost leading-relaxed">
-        Ink is local-first. Notes live in this browser's storage — export for backup.
-      </p>
-    </>
+                Bind
+              </SettingsButton>
+              <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={onImportFile} />
+            </div>
+          </SettingsRow>
+        </SettingsRows>
+      </SettingsSection>
+    </SettingsPanel>
   );
 };
 
-export const SettingsPopover: React.FC<{ open: boolean; onClose: () => void; embedded?: boolean }> = ({ open, onClose, embedded = false }) => {
-  if (embedded) {
-    if (!open) return null;
-    return (
-      <div className="py-6 px-4">
-        <div className="mx-auto max-w-2xl border border-line rounded-md bg-paper overflow-hidden">
-          <SettingsBody onClose={onClose} />
-        </div>
-      </div>
-    );
-  }
-
+export const SettingsPopover: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
   return (
     <AnimatePresence>
       {open && (
@@ -142,29 +126,17 @@ export const SettingsPopover: React.FC<{ open: boolean; onClose: () => void; emb
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 4 }}
             transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute bottom-full left-2 right-2 mb-2 z-[81] bg-paper border border-line rounded-md shadow-pop overflow-hidden"
+            className="absolute bottom-full left-2 right-2 mb-2 z-[81] max-h-[min(70vh,34rem)] overflow-y-auto bg-paper border border-line rounded-md shadow-pop"
           >
-            <SettingsBody onClose={onClose} />
+            <div className="sticky top-0 z-10 border-b border-[var(--color-line)] bg-[var(--color-sheet)] px-4 py-3">
+              <p className="text-[13px] font-semibold text-[var(--color-ink)]">Desk settings</p>
+            </div>
+            <div className="px-3 py-3">
+              <InkSettings onClose={onClose} />
+            </div>
           </motion.div>
         </>
       )}
     </AnimatePresence>
   );
 };
-
-const Toggle: React.FC<{ label: string; hint: string; checked: boolean; onChange: () => void }> = ({ label, hint, checked, onChange }) => (
-  <button type="button" role="switch" aria-checked={checked} onClick={onChange} className="w-full flex items-center justify-between gap-3 text-left group">
-    <span>
-      <span className="block text-[13px] font-medium text-ink">{label}</span>
-      <span className="block text-2xs text-ink-ghost">{hint}</span>
-    </span>
-    <span className={clsx(
-      'w-8 h-[18px] rounded-full flex items-center px-0.5 transition-colors flex-shrink-0',
-      checked ? 'bg-[var(--color-pencil)] justify-end' : 'bg-line-strong justify-start'
-    )}>
-      <span className={clsx('w-3.5 h-3.5 rounded-full bg-paper shadow-sm flex items-center justify-center')}>
-        {checked && <Check className="w-2.5 h-2.5 text-ink" strokeWidth={3} />}
-      </span>
-    </span>
-  </button>
-);

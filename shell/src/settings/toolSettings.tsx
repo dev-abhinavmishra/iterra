@@ -113,7 +113,7 @@ export function ToolSettings({ tool, onBack }: { tool: string; onBack: () => voi
           title={place.label} sub={`Adjust preferences for ${place.label}.`} className="mt-4" />
       </div>
 
-      <div className="settings-tool-content overflow-hidden rounded-lg border border-[var(--color-line)] bg-[var(--color-sheet)]" data-terrain={theme}>
+      <div className="settings-tool-content" data-terrain={theme}>
         <SettingsBoundary key={tool}>
         <Suspense
           fallback={(

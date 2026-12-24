@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '../../apps/ink/store';
-import { SettingsPopover } from '../../apps/ink/components/SettingsPopover';
+import { InkSettings } from '../../apps/ink/components/SettingsPopover';
 import '../../apps/ink/index.css';
 
 export default function InkToolSettings() {
@@ -16,15 +16,15 @@ export default function InkToolSettings() {
 
   if (!hydrated) {
     return (
-      <div className="it-place-ink flex h-full items-center justify-center bg-paper text-ink">
-        <span className="text-sm text-muted-foreground">Loading Notes settings…</span>
+      <div className="it-place-ink flex h-full items-center justify-center">
+        <span className="text-[13px] text-[var(--color-mute)]">Loading Notes settings…</span>
       </div>
     );
   }
 
   return (
-    <div className="it-place-ink bg-paper">
-      <SettingsPopover open embedded onClose={() => {}} />
+    <div className="it-place-ink">
+      <InkSettings onClose={() => {}} />
     </div>
   );
 }

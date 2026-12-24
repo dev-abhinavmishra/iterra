@@ -860,8 +860,9 @@ export default function App() {
                   type="button"
                   onClick={toggle}
                   aria-expanded={open}
+                  aria-label={activePlace ? activePlace.label : 'Study tools'}
                   title={activePlace ? `${activePlace.app} · ${activePlace.place}` : 'Study tools'}
-                  className={`inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap rounded-[5px] px-2.5 py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
                     activePlace
                       ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] font-semibold hover:bg-[var(--color-accent-soft-2)]'
                       : 'text-[var(--color-mute)] hover:bg-[var(--color-sheet-2)] hover:text-[var(--color-ink)]'
@@ -872,10 +873,10 @@ export default function App() {
                       <span className="h-4 w-4 shrink-0 text-[var(--color-accent)] [&>svg]:h-full [&>svg]:w-full">
                         {activePlace.glyph}
                       </span>
-                      <span>{activePlace.label}</span>
+                      <span className="hidden min-w-0 truncate xl:block">{activePlace.label}</span>
                       {woke === activePlace.id && (
                         <span
-                          className="live-dot h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]"
+                          className="live-dot h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]"
                           title="Just refreshed"
                         />
                       )}
@@ -883,15 +884,15 @@ export default function App() {
                   ) : (
                     <>
                       <Wrench className="h-3.5 w-3.5 shrink-0" />
-                      <span>Tools</span>
+                      <span className="hidden sm:inline">Tools</span>
                     </>
                   )}
-                  <ChevronDown className="h-3 w-3 opacity-70" />
+                  <ChevronDown className="h-3 w-3 shrink-0 opacity-70" />
                 </button>
               )}
             >
               {(close) => (
-                <div className="w-72 p-1">
+                <div className="w-[min(18rem,calc(100vw-5rem))] p-1">
                   {activePlace && <button type="button" className="study-return" onClick={() => { close(); goUrl(toolOrigin.current.url); }}>
                     ← Back to {toolOrigin.current.label}
                   </button>}
@@ -979,7 +980,7 @@ export default function App() {
         </div>
 
         {/* Center/Right: Course Context + Global Search + Active Focus Status + Save Status + Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           {/* Course / Topic Context Selector */}
           <DropdownMenu
             align="right"
@@ -1033,7 +1034,7 @@ export default function App() {
                 ? window.dispatchEvent(new CustomEvent('iterra:timer-popup'))
                 : enter('timer')
             }
-            className="relative inline-flex h-7 w-7 items-center justify-center rounded-[5px] border border-[var(--color-line)] bg-[var(--color-paper)]/70 text-[var(--color-mute)] hover:border-[var(--color-accent)] hover:text-[var(--color-ink)] cursor-pointer"
+            className={`${focusLive ? 'hidden xl:inline-flex' : 'inline-flex'} relative h-7 w-7 items-center justify-center rounded-[5px] border border-[var(--color-line)] bg-[var(--color-paper)]/70 text-[var(--color-mute)] hover:border-[var(--color-accent)] hover:text-[var(--color-ink)] cursor-pointer`}
             title={focusLive ? 'Timer — quick controls' : 'Open Timer'}
             aria-label={focusLive ? 'Timer quick controls' : 'Open Timer'}
           >
@@ -1070,7 +1071,7 @@ export default function App() {
                   onClick={() => timerCtl('pause')}
                   aria-label="Pause focus session"
                   title="Pause session"
-                  className="rounded p-0.5 text-[var(--color-accent)] hover:bg-[var(--color-sheet)] cursor-pointer"
+                  className="hidden rounded p-0.5 text-[var(--color-accent)] hover:bg-[var(--color-sheet)] sm:block cursor-pointer"
                 >
                   <Pause className="h-3 w-3" />
                 </button>
@@ -1080,7 +1081,7 @@ export default function App() {
                   onClick={() => timerCtl('resume')}
                   aria-label="Resume focus session"
                   title="Resume session"
-                  className="rounded p-0.5 text-[var(--color-accent)] hover:bg-[var(--color-sheet)] cursor-pointer"
+                  className="hidden rounded p-0.5 text-[var(--color-accent)] hover:bg-[var(--color-sheet)] sm:block cursor-pointer"
                 >
                   <Play className="h-3 w-3" />
                 </button>
@@ -1090,7 +1091,7 @@ export default function App() {
                 onClick={() => timerCtl('finish')}
                 aria-label="Finish focus session"
                 title="Finish and log session"
-                className="rounded p-0.5 text-[var(--color-accent)] hover:bg-[var(--color-sheet)] cursor-pointer"
+                className="hidden rounded p-0.5 text-[var(--color-accent)] hover:bg-[var(--color-sheet)] sm:block cursor-pointer"
               >
                 <Check className="h-3 w-3" />
               </button>
@@ -1246,13 +1247,15 @@ export default function App() {
           </DropdownMenu>
 
           {/* Shared Context Panel Toggle */}
-          <IconButton
-            label={contextOpen ? 'Hide details panel' : 'Show details panel'}
-            active={contextOpen}
-            onClick={toggleContext}
-          >
-            <PanelRight className="h-4 w-4" />
-          </IconButton>
+          <span className={focusLive ? 'hidden sm:inline-flex' : 'inline-flex'}>
+            <IconButton
+              label={contextOpen ? 'Hide details panel' : 'Show details panel'}
+              active={contextOpen}
+              onClick={toggleContext}
+            >
+              <PanelRight className="h-4 w-4" />
+            </IconButton>
+          </span>
         </div>
       </header>}
 

@@ -3,11 +3,24 @@
 // Everything lives on this device; export is the whole register, one document.
 
 import { useRef, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { useRegister } from '../store';
-import { Field } from '../components/Field';
 import { Sheet } from '../components/Sheet';
 import { RoutineForm } from '../components/RoutineForm';
-import { cx } from '../lib/utils';
+import {
+  SettingsActions,
+  SettingsButton,
+  SettingsCollapsible,
+  SettingsConfirm,
+  SettingsField,
+  SettingsInput,
+  SettingsNote,
+  SettingsPanel,
+  SettingsRow,
+  SettingsRows,
+  SettingsSection,
+  SettingsSelect,
+} from '../../../settings/kit';
 
 export function SettingsView({ embedded = false }: { embedded?: boolean }) {
   const s = useRegister();
@@ -29,173 +42,221 @@ export function SettingsView({ embedded = false }: { embedded?: boolean }) {
     setMsg('The machine was exported as one JSON document.');
   };
 
-  return (
-    <div className="mx-auto max-w-xl">
-      {!embedded && <div className="mb-5">
-        <div className="kicker mb-1">Service bay</div>
-        <h1 className="disp text-2xl">Machine setup</h1>
-      </div>}
+  const panel = (
+    <SettingsPanel>
+      <SettingsSection
+        title="Routines"
+        hint="The channels patched into your week."
+        action={
+          <SettingsButton icon={<Plus className="h-3.5 w-3.5" />} onClick={() => setRoutineOpen(true)}>
+            Add routine
+          </SettingsButton>
+        }
+      >
+        <SettingsRows>
+          {Object.values(s.routines).length === 0 && (
+            <div className="px-4 py-3 text-[12px] text-[var(--color-faint)]">None yet — add your first routine.</div>
+          )}
+          {Object.values(s.routines).map((r) => (
+            <div key={r.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]">
+              <span className="flex min-w-0 items-center gap-2 text-[var(--color-ink)]">
+                <i
+                  aria-hidden="true"
+                  className="inline-block h-3 w-3 shrink-0 rounded-full"
+                  style={{ background: `var(--color-acc-${r.accent})` }}
+                />
+                <span className="truncate">{r.name}</span>
+              </span>
+              <span className="shrink-0 font-mono text-[10px] uppercase text-[var(--color-faint)]">
+                {r.status === 'active' ? `${r.target.perWeek}×/wk` : r.status}
+              </span>
+            </div>
+          ))}
+        </SettingsRows>
+      </SettingsSection>
 
-      {/* ── Routines ─────────────────────────────────────────────── */}
-      <section className="panel mb-5 p-4" aria-label="routines">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="kicker">Channels patched in</span>
-          <button className="btn btn--quiet !px-2 !py-1" onClick={() => setRoutineOpen(true)}>
-            + patch a channel
-          </button>
-        </div>
-        {Object.values(s.routines).length === 0 && (
-          <p className="text-[12.5px] text-ink-faint">None yet — patch the first channel.</p>
-        )}
-        {Object.values(s.routines).map((r) => (
-          <div key={r.id} className="chan chan--accent flex items-center justify-between py-1.5 text-[13px]" style={{ ['--chan-rgb' as never]: `var(--acc-${r.accent}-rgb)` }}>
-            <span className="flex items-center gap-2">
-              <i className="inline-block h-3 w-3 rounded-full" style={{ background: `var(--color-acc-${r.accent})` }} />
-              {r.name}
-            </span>
-            <span className="mono text-[10px] uppercase text-ink-faint">
-              {r.status === 'active' ? `${r.target.perWeek}×/wk` : r.status}
-            </span>
-          </div>
-        ))}
-      </section>
-
-      {/* ── Preferences ──────────────────────────────────────────── */}
-      <section className="panel mb-5 p-4" aria-label="preferences">
-        <div className="kicker mb-3">Preferences</div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Week starts on">
-            <select
-              className="f-select"
+      <SettingsSection title="Preferences">
+        <SettingsRows>
+          <SettingsRow title="Week starts on">
+            <SettingsSelect
+              aria-label="Week starts on"
+              className="w-36"
               value={s.settings.weekStartsOn}
               onChange={(e) => s.updateSettings({ weekStartsOn: Number(e.target.value) as 0 | 1 })}
             >
               <option value={1}>Monday</option>
               <option value={0}>Sunday</option>
-            </select>
-          </Field>
-          <Field label="Motion">
-            <select
-              className="f-select"
+            </SettingsSelect>
+          </SettingsRow>
+          <SettingsRow title="Motion" hint="System follows your device preference.">
+            <SettingsSelect
+              aria-label="Motion"
+              className="w-36"
               value={s.settings.motion}
               onChange={(e) => s.updateSettings({ motion: e.target.value as 'system' | 'full' | 'reduced' })}
             >
-              <option value="system">System — follow device preference</option>
-              <option value="full">Full — pads bloom, playhead sweeps</option>
-              <option value="reduced">Reduced — instant steps</option>
-            </select>
-          </Field>
-        </div>
-      </section>
+              <option value="system">System</option>
+              <option value="full">Full</option>
+              <option value="reduced">Reduced</option>
+            </SettingsSelect>
+          </SettingsRow>
+        </SettingsRows>
+      </SettingsSection>
 
-      {/* ── Courses ──────────────────────────────────────────────── */}
-      <section className="panel mb-5 p-4" aria-label="courses">
-        <div className="kicker mb-2">Courses (context for routines + filters)</div>
-        {Object.values(s.courses).map((c) => (
-          <div key={c.id} className="chan flex items-center justify-between py-1.5 text-[13px]">
-            <span>
-              {c.name} {c.code && <span className="mono text-[10px] uppercase text-ink-faint">{c.code}</span>}
-            </span>
-            <button className="mono text-[10px] uppercase text-ink-faint underline" onClick={() => s.removeCourse(c.id)}>
-              remove
-            </button>
+      <SettingsSection title="Courses" hint="Context for routines and filters.">
+        <SettingsRows>
+          {Object.values(s.courses).length === 0 && (
+            <div className="px-4 py-3 text-[12px] text-[var(--color-faint)]">No courses yet.</div>
+          )}
+          {Object.values(s.courses).map((c) => (
+            <div key={c.id} className="flex items-center justify-between gap-3 px-4 py-2.5 text-[13px]">
+              <span className="min-w-0 truncate text-[var(--color-ink)]">
+                {c.name}
+                {c.code && (
+                  <span className="ml-1 font-mono text-[10px] uppercase text-[var(--color-faint)]">{c.code}</span>
+                )}
+              </span>
+              <SettingsButton variant="ghost" size="xs" onClick={() => s.removeCourse(c.id)}>
+                Remove
+              </SettingsButton>
+            </div>
+          ))}
+          <form
+            className="flex flex-wrap items-end gap-2 px-4 py-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!courseName.trim()) return;
+              s.addCourse({ name: courseName, code: courseCode || undefined });
+              setCourseName('');
+              setCourseCode('');
+            }}
+          >
+            <SettingsField label="Course name" className="min-w-[10rem] flex-1">
+              <SettingsInput
+                value={courseName}
+                onChange={(e) => setCourseName(e.target.value)}
+                placeholder="Course name"
+              />
+            </SettingsField>
+            <SettingsField label="Code" className="w-28">
+              <SettingsInput
+                value={courseCode}
+                onChange={(e) => setCourseCode(e.target.value)}
+                placeholder="HIST 140"
+              />
+            </SettingsField>
+            <SettingsButton type="submit" variant="primary" disabled={!courseName.trim()}>
+              Add course
+            </SettingsButton>
+          </form>
+        </SettingsRows>
+      </SettingsSection>
+
+      <SettingsSection title="Advanced">
+        <SettingsCollapsible
+          title="Connected app links"
+          hint="Used for evidence links and connection hints. Leave defaults unless a sibling app lives somewhere else."
+        >
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(
+              [
+                ['timerBaseUrl', 'Timer'],
+                ['flashcardsBaseUrl', 'Flashcards'],
+                ['inkBaseUrl', 'Ink'],
+                ['syllabusBaseUrl', 'Syllabus'],
+                ['proofBaseUrl', 'Proof'],
+                ['gradestackBaseUrl', 'GradeStack'],
+                ['modularBaseUrl', 'Modular AI'],
+              ] as const
+            ).map(([key, label]) => (
+              <SettingsField key={key} label={label}>
+                <SettingsInput
+                  className="font-mono !text-[11.5px]"
+                  value={s.settings[key]}
+                  onChange={(e) => s.updateSettings({ [key]: e.target.value })}
+                />
+              </SettingsField>
+            ))}
           </div>
-        ))}
-        <form
-          className="mt-2 flex flex-wrap items-end gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!courseName.trim()) return;
-            s.addCourse({ name: courseName, code: courseCode || undefined });
-            setCourseName('');
-            setCourseCode('');
+        </SettingsCollapsible>
+      </SettingsSection>
+
+      <SettingsSection
+        title="Backup & restore"
+        hint="Local-first means you hold the file. Export carries every routine, check-in, event, mapping, exception, friction note, review, experiment, and setting."
+      >
+        <SettingsRows>
+          <SettingsActions>
+            <SettingsButton variant="primary" onClick={download}>
+              Export JSON
+            </SettingsButton>
+            <SettingsButton onClick={() => fileRef.current?.click()}>Restore…</SettingsButton>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const res = s.importJSON(await f.text());
+                setMsg(res.ok ? 'Machine restored from backup.' : `Restore failed: ${res.error}`);
+                e.target.value = '';
+              }}
+            />
+          </SettingsActions>
+        </SettingsRows>
+        {msg && (
+          <SettingsNote role="status" tone={msg.startsWith('Restore failed') ? 'bad' : 'ok'} className="mt-2">
+            {msg}
+          </SettingsNote>
+        )}
+      </SettingsSection>
+
+      <SettingsSection
+        title="Start over"
+        hint="Cuts every routine, check-in, and review. Export first — there is no undo for a wiped machine."
+      >
+        <SettingsRows>
+          <SettingsRow title="Factory reset" hint="Deletes all Rhythm data stored in this browser.">
+            <SettingsButton variant="danger" onClick={() => setResetConfirm(true)}>
+              Factory reset…
+            </SettingsButton>
+          </SettingsRow>
+        </SettingsRows>
+
+        <SettingsConfirm
+          open={resetConfirm}
+          onClose={() => setResetConfirm(false)}
+          title="Factory reset Rhythm?"
+          cancelLabel="Keep it"
+          confirmLabel="Reset everything"
+          onConfirm={() => {
+            s.resetRegister();
+            setResetConfirm(false);
           }}
         >
-          <input className="f-input !w-40" value={courseName} onChange={(e) => setCourseName(e.target.value)} placeholder="course name" />
-          <input className="f-input !w-24" value={courseCode} onChange={(e) => setCourseCode(e.target.value)} placeholder="HIST 140" />
-          <button type="submit" className="btn btn--quiet" disabled={!courseName.trim()}>
-            Add course
-          </button>
-        </form>
-      </section>
-
-      {/* ── Suite base URLs ──────────────────────────────────────── */}
-      <details className="panel mb-5 p-4" aria-label="suite links">
-        <summary className="kicker mb-2 cursor-pointer">Advanced · connected app links</summary>
-        <p className="mb-3 text-[11.5px] text-ink-faint">
-          Used for evidence links and connection hints. Leave defaults unless a sibling app lives
-          somewhere else.
-        </p>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {(
-            [
-              ['timerBaseUrl', 'Timer'],
-              ['flashcardsBaseUrl', 'Flashcards'],
-              ['inkBaseUrl', 'Ink'],
-              ['syllabusBaseUrl', 'Syllabus'],
-              ['proofBaseUrl', 'Proof'],
-              ['gradestackBaseUrl', 'GradeStack'],
-              ['modularBaseUrl', 'Modular AI'],
-            ] as const
-          ).map(([key, label]) => (
-            <Field key={key} label={label}>
-              <input
-                className="f-input mono !text-[11.5px]"
-                value={s.settings[key]}
-                onChange={(e) => s.updateSettings({ [key]: e.target.value })}
-              />
-            </Field>
-          ))}
-        </div>
-      </details>
-
-      {/* ── Export / restore ─────────────────────────────────────── */}
-      <section className="panel mb-5 p-4" aria-label="backup">
-        <div className="kicker mb-2">The machine, in one document</div>
-        <p className="mb-3 text-[12px] leading-snug text-ink-soft">
-          Local-first means you hold the file. Export carries every channel, hit, event, mapping,
-          exception, friction note, review, experiment, and setting.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <button className="btn btn--primary" onClick={download}>
-            Export JSON
-          </button>
-          <button className="btn btn--quiet" onClick={() => fileRef.current?.click()}>
-            Restore…
-          </button>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/json,.json"
-            className="hidden"
-            onChange={async (e) => {
-              const f = e.target.files?.[0];
-              if (!f) return;
-              const res = s.importJSON(await f.text());
-              setMsg(res.ok ? 'Machine restored from backup.' : `Restore failed: ${res.error}`);
-              e.target.value = '';
-            }}
-          />
-        </div>
-        {msg && <p className="mt-2 text-[12px] text-indigo">{msg}</p>}
-      </section>
-
-      {/* ── Danger ───────────────────────────────────────────────── */}
-      <section className="panel p-4" aria-label="danger">
-        <div className="kicker mb-2">Power down</div>
-        <p className="mb-3 text-[12px] text-ink-soft">
-          Cuts every hit. Export first — there is no undo for a wiped machine.
-        </p>
-        <button className={cx('btn', resetConfirm ? 'btn--danger' : 'btn--quiet')} onClick={() => (resetConfirm ? (s.resetRegister(), setResetConfirm(false)) : setResetConfirm(true))}>
-          {resetConfirm ? 'Really cut everything?' : 'Factory reset…'}
-        </button>
-      </section>
+          Cuts every routine, check-in, review, and experiment stored in this browser. This can't be undone.
+        </SettingsConfirm>
+      </SettingsSection>
 
       {routineOpen && (
         <Sheet title="Patch a channel" onClose={() => setRoutineOpen(false)} wide>
           <RoutineForm onDone={() => setRoutineOpen(false)} autofocusName />
         </Sheet>
       )}
+    </SettingsPanel>
+  );
+
+  if (embedded) return panel;
+
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+      <div className="mb-5">
+        <div className="kicker mb-1">Service bay</div>
+        <h1 className="disp text-2xl">Machine setup</h1>
+      </div>
+      {panel}
     </div>
   );
 }

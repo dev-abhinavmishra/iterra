@@ -1,45 +1,24 @@
-/* A quiet, shared frame for settings without changing each app's main UI. */
+/* App settings panels share one look (shell tokens + the settings kit).
+   Keep the embedded app roots from painting their own chrome around it. */
 .settings-tool-content :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
-  color: var(--color-ink);
   color-scheme: var(--settings-control-scheme, light);
-}
-.settings-tool-content :is(input:not([type='checkbox']):not([type='radio']), select, textarea):disabled {
-  color: var(--color-mute);
-  opacity: 1;
 }
 html[data-theme='graphite'] .settings-tool-content {
   --settings-control-scheme: dark;
 }
-.settings-tool-content .it-place-margin .page-lines,
-.settings-tool-content .it-place-timer .wall-tex {
+.settings-tool-content .it-place-proof.it-place-proof,
+.settings-tool-content .it-place-rhythm.it-place-rhythm,
+.settings-tool-content .it-place-timer.it-place-timer,
+.settings-tool-content .it-place-ink.it-place-ink,
+.settings-tool-content .it-place-margin.it-place-margin,
+.settings-tool-content .it-place-syllabus.it-place-syllabus,
+.settings-tool-content .it-place-gradestack.it-place-gradestack,
+.settings-tool-content .it-place-boxed.it-place-boxed,
+.settings-tool-content .it-place-flashcards.it-place-flashcards {
+  background: transparent;
   background-image: none;
-}
-.settings-tool-content .it-place-margin section,
-.settings-tool-content .it-place-timer .panel-wall,
-.settings-tool-content .it-place-proof .pad,
-.settings-tool-content .it-place-rhythm .panel {
-  background-image: none;
+  height: auto;
+  min-height: 0;
   box-shadow: none;
-}
-.settings-tool-content .it-place-rhythm .panel::before,
-.settings-tool-content .it-place-proof .pad::before {
-  display: none;
-}
-.settings-tool-content .it-place-timer h1 {
-  font-size: 1.75rem;
-  line-height: 1.15;
-}
-.settings-tool-content .it-place-timer h2 {
-  font-size: 1rem;
-}
-.settings-tool-content .it-place-margin .font-hand {
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  font-weight: 600;
-}
-.settings-tool-content .it-place-timer section {
-  margin-bottom: 1.5rem;
-}
-.settings-tool-content .it-place-timer .panel-wall {
-  border-radius: 0.5rem;
+  color-scheme: var(--settings-control-scheme, light);
 }

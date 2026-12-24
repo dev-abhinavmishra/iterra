@@ -3,7 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Moon, Sun, ChevronRight, Download, Upload, Sparkles, Eraser, HardDrive, Inbox, AlertTriangle, Trash2, KeyRound } from 'lucide-react';
 import { BYOK_PROVIDERS, readByok, writeByok } from '../ai';
 import { PLACES } from '../places';
-import { Button, Dialog, SectionHeader } from '../ui/primitives';
+import { Dialog, SectionHeader } from '../ui/primitives';
+import { SettingsButton, SettingsInput, SettingsSelect } from './kit';
 import { formatRelativeTime } from '../ui/ObjectRow';
 import { useWorkspaceTheme } from '../ui/theme';
 import { ACCENTS, type Accent } from '../ui/accent';
@@ -28,14 +29,14 @@ import { demoRowCount, isDemoLoaded, removeDemoData, seedDemoSemester } from '..
    settings panel, so nothing is duplicated across eight apps. */
 
 const SETTINGS_NOTE: Record<string, string> = {
-  boxed: 'Timeline hours and scheduling',
-  timer: 'Session defaults, sound, motion',
-  ink: 'Writing size and editor preferences',
-  rhythm: 'Routines and weekly schedule',
-  proof: 'Practice time, review schedule, and animation',
-  syllabus: 'Study hours, session length, and reminders',
-  gradestack: 'Answer keys, rubrics, and class lists',
-  margin: 'Recording, appearance, and materials',
+  boxed: 'Timeline hours for the Daily Board',
+  timer: 'Sound, motion, and session log',
+  ink: 'Writing size, ink, and library backups',
+  rhythm: 'Routines, courses, and backup',
+  proof: 'Practice defaults, courses, rubrics, and backup',
+  syllabus: 'Study defaults, links, and backup',
+  gradestack: 'Grading scale, sheet reader, and data',
+  margin: 'Recording, density, and materials',
   flashcards: 'Keyboard shortcuts',
 };
 
@@ -55,7 +56,7 @@ export function SettingsSurface({ onGo, query = '', dataStatus, accent, onAccent
 
   if (selectedTool) {
     return (
-      <div className="settings-tool-page mx-auto max-w-[900px] px-4 py-6 sm:px-6 sm:py-8">
+      <div className="settings-tool-page mx-auto max-w-[720px] px-4 py-6 sm:px-6 sm:py-8">
         <ToolSettings tool={selectedTool} onBack={() => onGo('#/settings')} />
       </div>
     );
@@ -241,34 +242,32 @@ function AiKeySection() {
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1 block text-[12px] font-medium text-[var(--color-mute)]">Provider</span>
-            <select
+            <SettingsSelect
               value={provider}
               onChange={(e) => setProvider(e.target.value)}
-              className="w-full rounded border border-[var(--color-line)] bg-[var(--color-sheet-2)] px-2.5 py-1.5 text-[13px] text-[var(--color-ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)]"
+              className="w-full"
             >
               {BYOK_PROVIDERS.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}
-            </select>
+            </SettingsSelect>
           </label>
           <label className="block">
             <span className="mb-1 block text-[12px] font-medium text-[var(--color-mute)]">API key</span>
-            <input
+            <SettingsInput
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder={saved ? '••••••••  (enter a new key to replace)' : 'Paste your key'}
               autoComplete="off"
-              className="w-full rounded border border-[var(--color-line)] bg-[var(--color-sheet-2)] px-2.5 py-1.5 text-[13px] text-[var(--color-ink)] placeholder:text-[var(--color-faint)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)]"
             />
           </label>
           {isCustom && (
             <label className="block">
               <span className="mb-1 block text-[12px] font-medium text-[var(--color-mute)]">Base URL (https)</span>
-              <input
+              <SettingsInput
                 type="url"
                 value={baseURL}
                 onChange={(e) => setBaseURL(e.target.value)}
                 placeholder="https://your-endpoint.example.com/v1"
-                className="w-full rounded border border-[var(--color-line)] bg-[var(--color-sheet-2)] px-2.5 py-1.5 text-[13px] text-[var(--color-ink)] placeholder:text-[var(--color-faint)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)]"
               />
             </label>
           )}
@@ -276,22 +275,21 @@ function AiKeySection() {
             <span className="mb-1 block text-[12px] font-medium text-[var(--color-mute)]">
               Model {isCustom ? '(required)' : '(optional override)'}
             </span>
-            <input
+            <SettingsInput
               type="text"
               value={model}
               onChange={(e) => setModel(e.target.value)}
               placeholder={isCustom ? 'e.g. llama-3.3-70b-versatile' : 'Default for provider'}
-              className="w-full rounded border border-[var(--color-line)] bg-[var(--color-sheet-2)] px-2.5 py-1.5 text-[13px] text-[var(--color-ink)] placeholder:text-[var(--color-faint)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--color-accent)]"
             />
           </label>
         </div>
 
         <div className="mt-3 flex items-center gap-2">
-          <Button variant="primary" onClick={save} disabled={!apiKey.trim()}>
+          <SettingsButton variant="primary" onClick={save} disabled={!apiKey.trim()}>
             {saved ? 'Replace key' : 'Save key'}
-          </Button>
+          </SettingsButton>
           {saved && (
-            <Button onClick={clear}>Remove key</Button>
+            <SettingsButton onClick={clear}>Remove key</SettingsButton>
           )}
           {savedHint && <span className="text-[12px] text-[var(--color-mute)]">{savedHint}</span>}
         </div>
@@ -430,12 +428,12 @@ function BackupSection({ dataStatus }: { dataStatus: DataStatus }) {
           first if there's anything recent you want to keep.
         </p>
         <div className="mt-4 flex justify-end gap-2">
-          <Button onClick={() => setPending(null)} disabled={restoring}>
+          <SettingsButton onClick={() => setPending(null)} disabled={restoring}>
             Cancel
-          </Button>
-          <Button variant="danger" onClick={onRestore} disabled={restoring}>
+          </SettingsButton>
+          <SettingsButton variant="danger" onClick={onRestore} disabled={restoring}>
             {restoring ? 'Restoring…' : 'Replace everything'}
-          </Button>
+          </SettingsButton>
         </div>
       </Dialog>
     </section>
@@ -519,8 +517,8 @@ function SyncConsentControl() {
           <p>Turning sync off stops future transfers. It does not remove copies already stored remotely.</p>
         </div>
         <div className="mt-4 flex justify-end gap-2">
-          <Button onClick={() => setConfirm(false)}>Keep off</Button>
-          <Button variant="primary" onClick={() => { if (change(true)) setConfirm(false); }}>Enable sync</Button>
+          <SettingsButton onClick={() => setConfirm(false)}>Keep off</SettingsButton>
+          <SettingsButton variant="primary" onClick={() => { if (change(true)) setConfirm(false); }}>Enable sync</SettingsButton>
         </div>
       </Dialog>
     </div>
@@ -822,13 +820,13 @@ function ResetSection() {
           download a backup first unless you're sure.
         </p>
         <div className="mt-4 flex flex-wrap justify-end gap-2">
-          <Button onClick={() => setConfirming(false)} disabled={busy}>Cancel</Button>
-          <Button onClick={backupFirst} disabled={busy || backing}>
+          <SettingsButton onClick={() => setConfirming(false)} disabled={busy}>Cancel</SettingsButton>
+          <SettingsButton onClick={backupFirst} disabled={busy || backing}>
             {backing ? 'Gathering…' : 'Download backup first'}
-          </Button>
-          <Button variant="danger" onClick={run} disabled={busy}>
+          </SettingsButton>
+          <SettingsButton variant="danger" onClick={run} disabled={busy}>
             {busy ? 'Erasing…' : 'Erase everything'}
-          </Button>
+          </SettingsButton>
         </div>
       </Dialog>
     </section>
@@ -921,10 +919,10 @@ function DemoSection() {
           focus sessions alongside your work. You can remove it here anytime.
         </p>
         <div className="mt-4 flex justify-end gap-2">
-          <Button onClick={() => setConfirming(null)} disabled={busy}>Cancel</Button>
-          <Button variant="primary" onClick={run} disabled={busy}>
+          <SettingsButton onClick={() => setConfirming(null)} disabled={busy}>Cancel</SettingsButton>
+          <SettingsButton variant="primary" onClick={run} disabled={busy}>
             {busy ? 'Loading…' : 'Load sample'}
-          </Button>
+          </SettingsButton>
         </div>
       </Dialog>
 
@@ -939,10 +937,10 @@ function DemoSection() {
           created or edited yourself is untouched.
         </p>
         <div className="mt-4 flex justify-end gap-2">
-          <Button onClick={() => setConfirming(null)} disabled={busy}>Cancel</Button>
-          <Button variant="danger" onClick={run} disabled={busy}>
+          <SettingsButton onClick={() => setConfirming(null)} disabled={busy}>Cancel</SettingsButton>
+          <SettingsButton variant="danger" onClick={run} disabled={busy}>
             {busy ? 'Removing…' : 'Remove sample data'}
-          </Button>
+          </SettingsButton>
         </div>
       </Dialog>
     </section>

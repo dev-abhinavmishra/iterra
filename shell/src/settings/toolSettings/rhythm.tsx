@@ -7,7 +7,7 @@ export default function RhythmToolSettings() {
 
   return (
     <div className="it-place-rhythm" data-motion={motion}>
-      <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6"><SettingsView embedded /></div>
+      <SettingsView embedded />
     </div>
   );
 }

@@ -1,9 +1,21 @@
 import React, { useRef, useState } from 'react';
+import { Download, Upload } from 'lucide-react';
 import { AppSettings } from '../types';
-import { Btn, Icon, Kbd, Modal, ProgressBar, Segmented, Toggle } from '../components/ui/primitives';
 import { storageEstimate } from '../services/storageService';
 import { exportBackup, importBackup } from '../services/exportService';
 import { isIntegrated, setTerrainTheme, terrainIsDark } from '../../theme';
+import {
+  SettingsButton,
+  SettingsConfirm,
+  SettingsKbd,
+  SettingsNote,
+  SettingsPanel,
+  SettingsRow,
+  SettingsRows,
+  SettingsSection,
+  SettingsSegmented,
+  SettingsSwitch,
+} from '../../../settings/kit';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -14,29 +26,11 @@ interface SettingsViewProps {
 }
 
 const formatBytes = (n: number) => {
-    if (n < 1024) return `${n} B`;
-    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-    if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
-    return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+  return `${(n / (1024 * 1024 * 1024)).toFixed(2)} GB`;
 };
-
-/* One labelled row inside a settings section. */
-const Row: React.FC<{ title: string; hint?: string; children: React.ReactNode }> = ({ title, hint, children }) => (
-    <div className="flex items-center justify-between gap-6 py-4">
-        <div className="min-w-0">
-            <h3 className="text-sm font-medium text-ink">{title}</h3>
-            {hint && <p className="text-xs text-ink-3 mt-0.5">{hint}</p>}
-        </div>
-        <div className="shrink-0">{children}</div>
-    </div>
-);
-
-const Section: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-    <section className="bg-card border border-line rounded-[var(--r-lg)] shadow-card px-5 md:px-6">
-        <h2 className="font-hand text-[24px] text-ink pt-5 pb-1">{title}</h2>
-        <div className="divide-y divide-[var(--line)]">{children}</div>
-    </section>
-);
 
 const SettingsView: React.FC<SettingsViewProps> = ({ settings, onUpdateSettings, onClearData, onNotesChanged, embedded = false }) => {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
@@ -49,7 +43,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({ settings, onUpdateSettings,
   }, []);
 
   const update = (patch: Partial<AppSettings>) => onUpdateSettings({ ...settings, ...patch });
-  const Root = embedded ? 'div' : 'main';
 
   const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -57,11 +50,15 @@ const SettingsView: React.FC<SettingsViewProps> = ({ settings, onUpdateSettings,
     if (!file) return;
     setImportStatus('Importing…');
     try {
-        const counts = await importBackup(file);
-        setImportStatus(`Imported ${counts.notes} notes, ${counts.decks} decks, ${counts.quizzes} quizzes.${counts.skipped ? ` Skipped ${counts.skipped} invalid record${counts.skipped === 1 ? '' : 's'}.` : ''}`);
-        onNotesChanged?.();
+      const counts = await importBackup(file);
+      setImportStatus(
+        `Imported ${counts.notes} notes, ${counts.decks} decks, ${counts.quizzes} quizzes.${
+          counts.skipped ? ` Skipped ${counts.skipped} invalid record${counts.skipped === 1 ? '' : 's'}.` : ''
+        }`,
+      );
+      onNotesChanged?.();
     } catch (err: any) {
-        setImportStatus(err?.message || 'Import failed — not a valid backup file.');
+      setImportStatus(err?.message || 'Import failed — not a valid backup file.');
     }
   };
 
@@ -70,122 +67,144 @@ const SettingsView: React.FC<SettingsViewProps> = ({ settings, onUpdateSettings,
      so the section is gone. The AppSettings fields stay for back-compat
      with stored settings blobs. */
   const shortcuts: { keys: string; action: string }[] = [
-      { keys: '⌘K', action: 'Command palette' },
-      { keys: '1–4', action: 'Grade a review card' },
-      { keys: 'Space', action: 'Flip the current card' },
+    { keys: '⌘K', action: 'Command palette' },
+    { keys: '1–4', action: 'Grade a review card' },
+    { keys: 'Space', action: 'Flip the current card' },
   ];
 
+  const dark = isIntegrated() ? terrainIsDark() : settings.darkMode;
+
+  const panel = (
+    <SettingsPanel>
+      <SettingsSection title="Appearance">
+        <SettingsRows>
+          {!embedded && (
+            <SettingsRow
+              title="Theme"
+              hint={isIntegrated() ? 'One terrain switch — every tool follows.' : 'Light for the desk, dark for the night desk.'}
+            >
+              <SettingsSegmented
+                label="Theme"
+                value={dark ? 'dark' : 'light'}
+                onChange={(v) =>
+                  isIntegrated()
+                    ? setTerrainTheme(v === 'dark' ? 'graphite' : 'paper')
+                    : update({ darkMode: v === 'dark' })
+                }
+                options={[
+                  { value: 'light', label: 'Light' },
+                  { value: 'dark', label: 'Dark' },
+                ]}
+              />
+            </SettingsRow>
+          )}
+          <SettingsRow title="Compact density" hint="Tighter rows in the notes index.">
+            <SettingsSwitch
+              label="Compact density"
+              checked={settings.compactMode}
+              onChange={(v) => update({ compactMode: v })}
+            />
+          </SettingsRow>
+        </SettingsRows>
+      </SettingsSection>
+
+      <SettingsSection title="Recording">
+        <SettingsRows>
+          <SettingsRow title="Auto-generate titles" hint="Name recordings from their transcript.">
+            <SettingsSwitch
+              label="Auto-generate titles"
+              checked={settings.autoGenerateTitles}
+              onChange={(v) => update({ autoGenerateTitles: v })}
+            />
+          </SettingsRow>
+        </SettingsRows>
+      </SettingsSection>
+
+      <SettingsSection title="Data">
+        <SettingsRows>
+          <SettingsRow
+            stacked
+            title="Storage"
+            hint={storage ? `${formatBytes(storage.usage)} of ${formatBytes(storage.quota)} used in this browser.` : 'Storage usage is unavailable in this browser.'}
+          >
+            <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--color-sheet-2)]" role="presentation">
+              <div
+                className="h-full rounded-full bg-[var(--color-accent)]"
+                style={{ width: `${storage && storage.quota > 0 ? Math.min(100, (storage.usage / storage.quota) * 100) : 0}%` }}
+              />
+            </div>
+          </SettingsRow>
+          <SettingsRow title="Export backup" hint="Download every note, deck, and quiz as JSON.">
+            <SettingsButton icon={<Download className="h-3.5 w-3.5" />} onClick={() => exportBackup()}>
+              Export
+            </SettingsButton>
+          </SettingsRow>
+          <SettingsRow stacked title="Import backup" hint="Restore from a previously exported file.">
+            <div className="flex flex-wrap items-center gap-2">
+              <SettingsButton icon={<Upload className="h-3.5 w-3.5" />} onClick={() => fileRef.current?.click()}>
+                Import
+              </SettingsButton>
+              {importStatus && (
+                <SettingsNote role="status" className="min-w-0 break-words">
+                  {importStatus}
+                </SettingsNote>
+              )}
+            </div>
+          </SettingsRow>
+          <SettingsRow title="Clear all materials" hint="Permanently delete every material on this device.">
+            <SettingsButton variant="danger" onClick={() => setShowClearConfirm(true)}>
+              Clear data
+            </SettingsButton>
+          </SettingsRow>
+        </SettingsRows>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          className="hidden"
+          onChange={handleImportFile}
+        />
+      </SettingsSection>
+
+      <SettingsSection title="Shortcuts">
+        <SettingsRows>
+          {shortcuts.map((s) => (
+            <SettingsRow key={s.keys} title={s.action}>
+              <SettingsKbd>{s.keys}</SettingsKbd>
+            </SettingsRow>
+          ))}
+        </SettingsRows>
+      </SettingsSection>
+    </SettingsPanel>
+  );
+
   return (
-    <Root className={`flex-1 flex flex-col min-w-0 relative bg-paper overflow-y-auto custom-scrollbar page-lines ${embedded ? '' : 'lg:pl-[76px]'}`}>
-      {!embedded && (
-        <header className="shrink-0 h-14 border-b border-line flex items-center px-4 md:px-6">
-          <h1 className="font-serif text-xl text-ink ink-write ink-underline">Settings</h1>
-        </header>
+    <>
+      {embedded ? (
+        panel
+      ) : (
+        <main className="flex-1 flex flex-col min-w-0 relative bg-paper overflow-y-auto custom-scrollbar page-lines lg:pl-[76px]">
+          <header className="shrink-0 h-14 border-b border-line flex items-center px-4 md:px-6">
+            <h1 className="font-serif text-xl text-ink ink-write ink-underline">Settings</h1>
+          </header>
+          <div className="max-w-3xl mx-auto w-full px-4 md:px-6 py-8">{panel}</div>
+        </main>
       )}
 
-      <div className="max-w-2xl mx-auto w-full px-4 md:px-6 py-8 space-y-6">
-
-        <Section title="Appearance">
-          {/* integrated: theme is the terrain's single switch — this row
-              flips it for every tool instead of a margin-local pref */}
-          <Row title="Theme" hint={isIntegrated() ? 'One terrain switch — every tool follows.' : 'Light for the desk, dark for the night desk.'}>
-            <Segmented
-                value={(isIntegrated() ? terrainIsDark() : settings.darkMode) ? 'dark' : 'light'}
-                onChange={v => isIntegrated()
-                    ? setTerrainTheme(v === 'dark' ? 'graphite' : 'paper')
-                    : update({ darkMode: v === 'dark' })}
-                options={[
-                    { value: 'light', label: 'Light', icon: 'light_mode' },
-                    { value: 'dark', label: 'Dark', icon: 'dark_mode' },
-                ]}
-            />
-          </Row>
-          <Row title="Compact density" hint="Tighter rows in the notes index.">
-            <Toggle checked={settings.compactMode} onChange={v => update({ compactMode: v })} />
-          </Row>
-        </Section>
-
-        <Section title="Recording">
-          <Row title="Auto-generate titles" hint="Name recordings from their transcript.">
-            <Toggle checked={settings.autoGenerateTitles} onChange={v => update({ autoGenerateTitles: v })} />
-          </Row>
-        </Section>
-
-        <Section title="Data">
-          <div className="py-4">
-            <div className="flex items-center justify-between gap-6 mb-2">
-                <h3 className="text-sm font-medium text-ink">Storage</h3>
-                <span className="font-mono text-[10px] text-ink-3">
-                    {storage ? `${formatBytes(storage.usage)} of ${formatBytes(storage.quota)}` : 'unavailable'}
-                </span>
-            </div>
-            <ProgressBar value={storage && storage.quota > 0 ? (storage.usage / storage.quota) * 100 : 0} />
-          </div>
-          <Row title="Export backup" hint="Download every note, deck, and quiz as JSON.">
-            <Btn size="sm" icon="download" onClick={() => exportBackup()}>Export</Btn>
-          </Row>
-          <div className="py-4">
-            <div className="flex items-center justify-between gap-6">
-                <div className="min-w-0">
-                    <h3 className="text-sm font-medium text-ink">Import backup</h3>
-                    <p className="text-xs text-ink-3 mt-0.5">Restore from a previously exported file.</p>
-                    {importStatus && <p className="font-mono text-[10px] text-ink-2 mt-2">{importStatus}</p>}
-                </div>
-                <div className="shrink-0">
-                    <Btn size="sm" icon="upload" onClick={() => fileRef.current?.click()}>Import</Btn>
-                    <input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={handleImportFile} />
-                </div>
-            </div>
-          </div>
-          <Row title="Clear all materials" hint="Permanently delete every material on this device.">
-            <Btn size="sm" variant="danger" onClick={() => setShowClearConfirm(true)}>Clear data</Btn>
-          </Row>
-        </Section>
-
-        <Section title="Shortcuts">
-          <div className="py-4 space-y-2.5">
-            {shortcuts.map(s => (
-                <div key={s.keys} className="flex items-center justify-between">
-                    <span className="text-sm text-ink-2">{s.action}</span>
-                    <Kbd>{s.keys}</Kbd>
-                </div>
-            ))}
-          </div>
-        </Section>
-
-        <section className="pb-8">
-            <div className="flex items-center justify-between px-1">
-                <div className="flex items-center gap-2.5">
-                    <Icon name="stacks" size={16} className="text-mark" />
-                    <span className="font-serif text-base text-ink">Margin</span>
-                </div>
-                <span className="font-mono text-[10px] text-ink-3">v0.0.0 · local-first</span>
-            </div>
-        </section>
-
-      </div>
-
-      <Modal open={showClearConfirm} onClose={() => setShowClearConfirm(false)}>
-        <div className="p-5">
-            <h3 className="font-serif text-lg text-ink">Clear all materials?</h3>
-            <p className="text-sm text-ink-2 mt-2 leading-relaxed">
-                Every material and transcript stored on this device will be deleted. Decks and quizzes stay. This can't be undone.
-            </p>
-            <div className="flex justify-end gap-2 mt-5">
-                <Btn onClick={() => setShowClearConfirm(false)}>Cancel</Btn>
-                <Btn
-                    variant="danger"
-                    onClick={() => {
-                        onClearData();
-                        setShowClearConfirm(false);
-                    }}
-                >
-                    Clear everything
-                </Btn>
-            </div>
-        </div>
-      </Modal>
-    </Root>
+      <SettingsConfirm
+        open={showClearConfirm}
+        onClose={() => setShowClearConfirm(false)}
+        title="Clear all materials?"
+        confirmLabel="Clear everything"
+        onConfirm={() => {
+          onClearData();
+          setShowClearConfirm(false);
+        }}
+      >
+        Every material and transcript stored on this device will be deleted. Decks and quizzes stay.
+        This can't be undone.
+      </SettingsConfirm>
+    </>
   );
 };
 
