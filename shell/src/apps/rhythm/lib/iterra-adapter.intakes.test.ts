@@ -3,9 +3,15 @@
 // stubbed BEFORE the modules load, then vi.resetModules gives each test
 // a fresh store/adapter pair.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { todayISO } from './dates';
 
 let adapterOpts: any;
 let store: typeof import('../store');
+
+/* The uncheck handler compares against the register's LOCAL today
+   (dates.ts todayISO). A UTC slice disagrees with it every evening west
+   of UTC and after midnight east of it, so the fixtures flip by clock
+   instead of by behavior. Use the same civil date the app uses. */
 
 const installStubs = () => {
   adapterOpts = null;
@@ -111,7 +117,7 @@ describe('routine.resume intake', () => {
 
 describe('routine.uncheck intake', () => {
   it('removes the day\'s check-in entries and counts them', async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayISO();
     seed({
       routines: { r1: mkRoutine('r1') },
       entries: {
@@ -130,7 +136,7 @@ describe('routine.uncheck intake', () => {
   });
 
   it('removes several entries for count routines in one call', async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayISO();
     seed({
       routines: { r1: mkRoutine('r1', { measure: 'count', unit: 'pages' }) },
       entries: {
@@ -144,7 +150,7 @@ describe('routine.uncheck intake', () => {
   });
 
   it('says nothing-logged, refuses the future, and explains a missing routine', async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = todayISO();
     seed({ routines: { r1: mkRoutine('r1') }, entries: {} });
     const none = await adapterOpts.intakes['routine.uncheck']({ id: 'uc3', action: 'routine.uncheck', payload: { routineId: 'r1' } });
     expect(none.toast).toContain('nothing logged');

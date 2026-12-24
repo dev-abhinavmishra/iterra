@@ -21,7 +21,12 @@ export interface AiResult {
   error?: string;
 }
 
-const UNREACHABLE = 'The AI service isn’t reachable right now — check your connection and try again.';
+/* One client-side ceiling for every /api/* call — the server fails over
+   between providers, each capped at 75s, so 110s lets a full failover
+   finish while keeping a total outage from spinning forever. */
+export const AI_TIMEOUT_MS = 110_000;
+export const AI_UNREACHABLE_MESSAGE = 'The AI service isn’t reachable right now — check your connection and try again.';
+export const AI_TIMEOUT_MESSAGE = 'Iterra took too long to answer — the AI providers are slow right now. Try again in a moment.';
 
 /* ── Bring-your-own key ──────────────────────────────────────────────────
    Iterra's shared /api/* endpoints are the default — free, no setup. A
@@ -75,6 +80,16 @@ export function writeByok(cfg: ByokConfig | null): void {
   } catch { /* storage unavailable — AI still works on the shared pool */ }
 }
 
+/** Normalize server/provider failures into student-facing copy. A missing
+    server key is a setup state, not an error the student can fix mid-task —
+    say plainly that the tools still work without AI. */
+export const friendlyAiError = (raw: unknown, fallback = 'The AI service could not answer just now. Try again in a moment.'): string => {
+  const msg = typeof raw === 'string' ? raw.trim() : '';
+  if (!msg) return fallback;
+  if (/no .*ai provider/i.test(msg)) return 'AI isn’t set up in this workspace yet. Every study tool still works without it.';
+  return msg;
+};
+
 const responseJson = async (res: Response): Promise<Record<string, unknown>> => {
   const data: unknown = await res.json().catch(() => ({}));
   return data && typeof data === 'object' ? data as Record<string, unknown> : {};
@@ -85,10 +100,11 @@ const post = async (url: string, body: unknown): Promise<Response> => {
     return await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
       body: JSON.stringify(body),
     });
-  } catch {
-    throw new Error(UNREACHABLE);
+  } catch (e) {
+    throw new Error(e instanceof DOMException && e.name === 'TimeoutError' ? AI_TIMEOUT_MESSAGE : AI_UNREACHABLE_MESSAGE);
   }
 };
 
@@ -100,11 +116,11 @@ export const runAiAction = async (action: AiAction, text: string, context?: stri
   try {
     const res = await post('/api/action', { action, text: trimmed.slice(0, 50000), context, byok: readByok() ?? undefined });
     const data = await responseJson(res);
-    if (!res.ok) return { content: '', error: typeof data.error === 'string' ? data.error : `AI request failed (${res.status})` };
+    if (!res.ok) return { content: '', error: friendlyAiError(data.error, `AI request failed (${res.status})`) };
     if (typeof data.content !== 'string' || !data.content.trim()) return { content: '', error: 'The AI service returned an empty answer. Try again.' };
     return { content: data.content.trim(), provider: typeof data.provider === 'string' ? data.provider : undefined };
   } catch (e: any) {
-    return { content: '', error: e?.message || UNREACHABLE };
+    return { content: '', error: e?.message || AI_UNREACHABLE_MESSAGE };
   }
 };
 
@@ -129,11 +145,11 @@ export const aiChat = async (
       byok: readByok() ?? undefined,
     });
     const data = await responseJson(res);
-    if (!res.ok) return { content: '', error: typeof data.error === 'string' ? data.error : `AI request failed (${res.status})` };
+    if (!res.ok) return { content: '', error: friendlyAiError(data.error, `AI request failed (${res.status})`) };
     if (typeof data.content !== 'string' || !data.content.trim()) return { content: '', error: 'The AI service returned an empty answer. Try again.' };
     return { content: data.content.trim(), provider: typeof data.provider === 'string' ? data.provider : undefined };
   } catch (e: any) {
-    return { content: '', error: e?.message || UNREACHABLE };
+    return { content: '', error: e?.message || AI_UNREACHABLE_MESSAGE };
   }
 };
 

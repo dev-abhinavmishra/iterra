@@ -1,6 +1,6 @@
 import { Note } from '../types';
 import { apiFetch, LimitReachedError } from './apiClient';
-import { readByok } from '../../../ai';
+import { readByok, friendlyAiError } from '../../../ai';
 
 const LIMIT_MESSAGE = "You've reached your free limit. Your quota resets automatically — check back soon.";
 
@@ -27,13 +27,24 @@ export const generateChatResponse = async (
             body: JSON.stringify({ history, context, userMessage, byok: readByok() ?? undefined })
         });
 
-        if (!res.ok) throw new Error("Backend chat failure");
+        if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            return { content: '', error: friendlyAiError(data.error, 'The AI service could not answer just now. Try again in a moment.') };
+        }
         const data = await res.json();
+        if (typeof data.content !== 'string' || !data.content.trim()) {
+            return { content: '', error: 'The AI service returned an empty answer. Try again.' };
+        }
         return { content: data.content, provider: data.provider };
-    } catch (error) {
-        if (error instanceof LimitReachedError) return { content: LIMIT_MESSAGE };
+    } catch (error: any) {
+        if (error instanceof LimitReachedError) return { content: '', error: LIMIT_MESSAGE };
         console.error("Chat Error:", error);
-        return { content: "Sorry, I encountered an error connecting to the AI." };
+        const msg = error instanceof TypeError
+            ? 'The AI service isn’t reachable right now — check your connection and try again.'
+            : (typeof error?.message === 'string' && error.message
+                ? error.message
+                : 'The AI service could not answer just now. Try again in a moment.');
+        return { content: '', error: msg };
     }
 };
 
@@ -156,13 +167,16 @@ export const runAction = async (action: AIAction, text: string, context?: string
         });
         if (!res.ok) {
             const data = await res.json().catch(() => ({}));
-            throw new Error(data.error || 'AI action failed');
+            return { content: '', error: friendlyAiError(data.error, 'The AI action failed. Try again.') };
         }
         const data = await res.json();
         return { content: data.content, provider: data.provider };
     } catch (error: any) {
         if (error instanceof LimitReachedError) return { content: '', error: LIMIT_MESSAGE };
-        return { content: '', error: error.message || 'The AI action failed. Try again.' };
+        const msg = error instanceof TypeError
+            ? 'The AI service isn’t reachable right now — check your connection and try again.'
+            : friendlyAiError(error?.message, 'The AI action failed. Try again.');
+        return { content: '', error: msg };
     }
 };
 

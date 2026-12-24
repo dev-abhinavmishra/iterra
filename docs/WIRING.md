@@ -339,6 +339,13 @@ apps can send the user to a dossier or the terrain itself:
 Use these rather than `location.hash` — inside a frame, `#` alone only
 rewrites the frame's own url.
 
+`iterra.ask(prompt?)` opens the shell's Ask iterra card from inside any app
+and optionally hands it a prompt to send once the card is open (e.g.
+`iterra.ask('Plan a review block for my Biology deck')`). It uses the same
+handoff the palette and Today's brief use (`shell/src/ask-bridge.ts`); with
+no shell listening it is a no-op. AI stays optional — the card shows a setup
+notice when no provider is configured and every tool keeps working.
+
 ## 7b. The canonical store — `iterra.store`, `iterra.events`, `iterra.links`, `iterra.send`
 
 The mesh docs (§7) are the *mirror* — small, cheap, presence-driven. The

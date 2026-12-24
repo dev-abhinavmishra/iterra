@@ -4,6 +4,7 @@ import { Icon, Button, Input, Toggle, PageHeader, Bubble } from '../components/u
 import { GradingScale, downloadFile, DEFAULT_SCALE } from '../lib/grading';
 import { firebaseEnabled, signInWithGoogle, logOut, describeAuthError } from '../lib/firebase';
 import { feed } from '../lib/iterra';
+import { readByok } from '../../../ai';
 import { isIntegrated, onTerrainTheme, setTerrainTheme, terrainIsDark } from '../../theme';
 
 const SCALE_ROWS: Array<{ letter: keyof GradingScale; hint: string }> = [
@@ -22,6 +23,7 @@ export function Settings({ embedded = false }: { embedded?: boolean }) {
   const setPartialCredit = useStore(s => s.setPartialCredit);
   const geminiKey = useStore(s => s.geminiKey);
   const setGeminiKey = useStore(s => s.setGeminiKey);
+  const iterraAiKey = readByok();
   const regradeAll = useStore(s => s.regradeAll);
   const exportData = useStore(s => s.exportData);
   const importData = useStore(s => s.importData);
@@ -209,32 +211,48 @@ export function Settings({ embedded = false }: { embedded?: boolean }) {
       </section>
 
       {/* Sheet reader */}
-      <section className="doc p-6 mb-6">
-        <h2 className="font-display text-lg font-semibold">Sheet Reader</h2>
+      <section className="doc p-6 mb-6" aria-labelledby="gradestack-sheet-reader-title">
+        <h2 id="gradestack-sheet-reader-title" className="font-display text-lg font-semibold">Sheet Reader</h2>
         <p className="text-sm text-pencil mt-1 mb-4">
-          Photos and scanned pages are read with Gemini. Filled GradeStack PDFs grade locally — no key needed.
+          Photos and scanned pages are read with AI from Iterra’s shared pool. Your own key is tried first.
+          Filled GradeStack PDFs grade locally — no key needed.
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <label htmlFor="gradestack-reader-key" className="sr-only">Gemini API key</label>
           <Input
+            id="gradestack-reader-key"
             type="password"
             value={keyDraft}
             onChange={e => { setKeyDraft(e.target.value); setKeyDirty(true); }}
-            placeholder="Gemini API key — stored only in this browser"
-            className="flex-1 font-mono"
+            placeholder="Gemini API key (optional)"
+            aria-describedby="gradestack-reader-key-hint"
+            className="font-mono sm:flex-1"
             autoComplete="off"
           />
           <Button
             variant="outline"
-            className="h-10"
+            className="h-10 shrink-0 px-5"
             disabled={!keyDirty}
             onClick={() => { setGeminiKey(keyDraft.trim()); setKeyDirty(false); flash(keyDraft.trim() ? 'Reader key saved.' : 'Reader key cleared.'); }}
           >
             Save
           </Button>
         </div>
-        <p className="text-xs text-faint mt-2">
-          {geminiKey ? 'A key is stored in this browser.' : 'No key stored — the build-time key (if any) is used.'}
-          {' '}Get one at aistudio.google.com.
+        <p id="gradestack-reader-key-hint" className="text-xs text-faint mt-2 leading-relaxed">
+          {geminiKey
+            ? 'A Gemini key is saved in this browser for GradeStack.'
+            : iterraAiKey
+              ? 'No GradeStack-only key — your Iterra AI key from Settings → Iterra AI is tried first.'
+              : 'No key saved — the shared pool is used. Add one only if you hit rate limits.'}
+          {' '}
+          <a
+            href="https://aistudio.google.com/apikey"
+            target="_blank"
+            rel="noreferrer"
+            className="whitespace-nowrap underline underline-offset-2 hover:text-mark-deep"
+          >
+            Get a Gemini key ↗
+          </a>
         </p>
       </section>
 

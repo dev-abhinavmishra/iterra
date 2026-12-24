@@ -20,7 +20,7 @@ export interface Session {
 const STORAGE_KEY = 'timer.sessions.v1';
 const LEGACY_KEYS = ['platform.sessions.v1', 'obsidian_pulse_sessions'];
 
-export function saveSession(session: Omit<Session, 'id' | 'timestamp'> & { id?: string }) {
+export function saveSession(session: Omit<Session, 'id' | 'timestamp'> & { id?: string; timestamp?: number }) {
   if (typeof window === 'undefined') return;
   const sessions = getSessions();
   /* a live session carries its id in the restore blob — a second tab that
@@ -31,7 +31,9 @@ export function saveSession(session: Omit<Session, 'id' | 'timestamp'> & { id?: 
   const newSession: Session = {
     ...session,
     id: session.id || Math.random().toString(36).substring(2, 9),
-    timestamp: Date.now(),
+    /* timestamp is the completion instant — live sessions pass nothing and
+       stamp now; a manual 'timer.log' may backdate it honestly */
+    timestamp: session.timestamp ?? Date.now(),
   };
   sessions.push(newSession);
   try {

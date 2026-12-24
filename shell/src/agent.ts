@@ -6,8 +6,14 @@
    whole app works without them, and nothing runs that the student didn't
    ask for — destructive ones wait for an explicit approve. */
 
-import { sendTo, type SendResult } from './hub';
-import { readByok } from './ai';
+import { sendTo, type SendResult, type StoreEntity } from './hub';
+import {
+  readByok,
+  friendlyAiError,
+  AI_TIMEOUT_MS,
+  AI_TIMEOUT_MESSAGE,
+  AI_UNREACHABLE_MESSAGE,
+} from './ai';
 import type { AiChatTurn } from './ai';
 
 /* ── action shapes ─────────────────────────────────────────────────────── */
@@ -31,7 +37,19 @@ export interface AgentOpenAction {
   label?: string;
 }
 
-export type AgentAction = AgentSendAction | AgentOpenAction;
+/** Search the FULL canonical store — the digest caps at 120 newest rows, so
+    older or quieter records hide from the model until it asks for them. */
+export interface AgentLookupAction {
+  kind: 'lookup';
+  query: string;
+  app?: string;
+  type?: string;
+  course?: string;
+  limit?: number;
+  label?: string;
+}
+
+export type AgentAction = AgentSendAction | AgentOpenAction | AgentLookupAction;
 
 export interface AgentChatResult {
   message: string;
@@ -47,7 +65,7 @@ export interface AgentChatResult {
    is the second gate before anything reaches a live adapter). */
 const SEND_ACTIONS: Record<string, readonly string[]> = {
   syllabus: ['course.file', 'commitment.file', 'commitment.update', 'block.plan', 'block.move', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
-  timer: ['timer.start', 'timer.control'],
+  timer: ['timer.start', 'timer.control', 'timer.log'],
   boxed: ['task.add', 'task.remove', 'task.promote', 'task.schedule', 'task.done'],
   rhythm: ['routine.plan', 'routine.check', 'routine.uncheck', 'routine.archive', 'routine.resume', 'routine.update', 'log.activity'],
   flashcards: ['cards.create', 'problem.retest', 'deck.delete'],
@@ -138,6 +156,26 @@ export function sanitizeAgentActions(raw: unknown): AgentAction[] {
       continue;
     }
 
+    if (item.kind === 'lookup') {
+      const query = capStr(item.query, 120);
+      if (!query) continue;
+      const a: AgentLookupAction = { kind: 'lookup', query };
+      /* unknown app filters drop, not the whole lookup — the search still
+         runs across the terrain */
+      const app = capStr(item.app, 24);
+      if (app && SEND_ACTIONS[app]) a.app = app;
+      const type = capStr(item.type, 40)?.toLowerCase();
+      if (type && /^[a-z][a-z0-9_-]*$/.test(type)) a.type = type;
+      const course = capStr(item.course, 24);
+      if (course) a.course = course;
+      if (typeof item.limit === 'number' && Number.isFinite(item.limit)) {
+        a.limit = Math.min(20, Math.max(1, Math.floor(item.limit)));
+      }
+      if (label) a.label = label;
+      out.push(a);
+      continue;
+    }
+
     if (item.kind === 'open') {
       const url = sanitizeOpenUrl(item.url);
       if (!url) continue;
@@ -203,6 +241,8 @@ export interface ActionOutcome {
   detail?: string;
   /** where the work landed, when the handler said — rendered as a link */
   url?: string;
+  /** lookup rows fed back to the model on the follow-up call (not persisted) */
+  data?: string;
 }
 
 const PLACE_LABELS: Record<string, string> = {
@@ -223,14 +263,88 @@ export function describeAction(a: AgentAction): string {
     const m = a.url.match(/^#\/p\/([a-z]+)/) || a.url.match(/^\/apps\/([a-z]+)/);
     return m ? `Open ${placeLabel(m[1])}` : 'Open a place';
   }
+  if (a.kind === 'lookup') {
+    const q = a.query.length > 40 ? `${a.query.slice(0, 40)}…` : a.query;
+    return `Search “${q}”`;
+  }
   const verb = a.action.split('.').pop() || a.action;
   return `${verb} → ${placeLabel(a.to)}`;
+}
+
+/* ── lookup — the agent's own search over the full canonical store ───────
+   Every term must hit somewhere in the row (title, sub, course, topic,
+   id/key, or the note excerpt); title hits weigh more and the newest row
+   breaks ties. Filters are exact on app/type and a loose code match on
+   course/courseId. */
+export function lookupEntities(
+  entities: StoreEntity[],
+  a: Pick<AgentLookupAction, 'query' | 'app' | 'type' | 'course' | 'limit'>,
+): StoreEntity[] {
+  const terms = a.query.toLowerCase().split(/\s+/).filter(Boolean).slice(0, 8);
+  if (!terms.length) return [];
+  const limit = typeof a.limit === 'number' && Number.isFinite(a.limit)
+    ? Math.min(20, Math.max(1, Math.floor(a.limit)))
+    : 8;
+  const wantApp = a.app?.toLowerCase();
+  const wantType = a.type?.toLowerCase();
+  const wantCourse = a.course?.toLowerCase();
+  const phrase = a.query.trim().toLowerCase();
+  const scored: { e: StoreEntity; score: number }[] = [];
+  for (const e of entities || []) {
+    if (!e || !e.title || !e.type) continue;
+    if (wantApp && e.app !== wantApp) continue;
+    if (wantType && e.type.toLowerCase() !== wantType) continue;
+    if (wantCourse) {
+      const codes = [e.course, e.courseId, (e.data as any)?.course, (e.data as any)?.courseId]
+        .filter((v): v is string => typeof v === 'string' && !!v)
+        .map(v => v.toLowerCase());
+      if (!codes.some(c => c === wantCourse || c.includes(wantCourse))) continue;
+    }
+    const title = e.title.toLowerCase();
+    const excerpt = typeof (e.data as any)?.excerpt === 'string' ? (e.data as any).excerpt.toLowerCase() : '';
+    const rest = [e.sub, e.course, e.topic, e.id, e.key, (e.data as any)?.course, excerpt]
+      .filter((v): v is string => typeof v === 'string' && !!v)
+      .join(' ')
+      .toLowerCase();
+    let score = 0;
+    let all = true;
+    for (const t of terms) {
+      const inTitle = title.includes(t);
+      const inRest = rest.includes(t);
+      if (!inTitle && !inRest) { all = false; break; }
+      score += inTitle ? 3 : 1;
+    }
+    if (!all) continue;
+    if (phrase && title.includes(phrase)) score += 5;
+    scored.push({ e, score });
+  }
+  return scored
+    .sort((x, y) => y.score - x.score || (y.e.updatedAt || 0) - (x.e.updatedAt || 0))
+    .slice(0, limit)
+    .map(s => s.e);
+}
+
+/** One compact row for the model's lookup results — the same fields digest
+    rows carry so ids and urls can be reused verbatim in follow-up actions. */
+export function formatLookupRow(e: StoreEntity): string {
+  const ex = (e.data as any)?.excerpt;
+  const place = PLACE_LABELS[e.app] || e.app;
+  return `- [${place}] ${e.type}: ${e.title}` +
+    `${e.sub ? ` — ${e.sub}` : ''}` +
+    `${e.course ? ` · course ${e.course}` : ''}` +
+    `${e.topic ? ` · topic ${e.topic}` : ''}` +
+    `${e.id ? ` · id=${e.id}` : ''}` +
+    `${e.key ? ` · key=${e.key}` : ''}` +
+    `${e.url ? ` · ${e.url}` : ''}` +
+    `${typeof ex === 'string' && ex.trim() ? ` — “${ex.trim().slice(0, 200)}”` : ''}`;
 }
 
 /* ── execution ─────────────────────────────────────────────────────────── */
 
 export interface AgentRunOpts {
   onGo?: (url: string) => void;
+  /** every canonical row the shell holds — what a lookup action searches */
+  entities?: StoreEntity[];
 }
 
 /** Run one action. Sends go through iterra.send (durable intake — a cold
@@ -238,6 +352,20 @@ export interface AgentRunOpts {
     Resolves with the outcome; never throws — a dead hub or handler is a
     'failed' receipt, not a crash. */
 export async function executeAgentAction(a: AgentAction, opts: AgentRunOpts = {}): Promise<ActionOutcome> {
+  if (a.kind === 'lookup') {
+    if (!opts.entities) return { status: 'failed', detail: 'Search is not available here.' };
+    const hits = lookupEntities(opts.entities, a);
+    if (!hits.length) {
+      return { status: 'done', detail: `No matches for “${a.query}”.`, data: `No records matched “${a.query}”.` };
+    }
+    const names = hits.slice(0, 3).map(h => h.title || h.id).join(', ');
+    return {
+      status: 'done',
+      detail: `${hits.length} match${hits.length === 1 ? '' : 'es'}: ${names}${hits.length > 3 ? ', …' : ''}`,
+      data: hits.map(formatLookupRow).join('\n'),
+    };
+  }
+
   if (a.kind === 'open') {
     const url = sanitizeOpenUrl(a.url);
     if (!url) return { status: 'failed', detail: 'That destination isn’t inside the terrain.' };
@@ -273,7 +401,6 @@ export async function executeAgentAction(a: AgentAction, opts: AgentRunOpts = {}
 
 /* ── the chat call ─────────────────────────────────────────────────────── */
 
-const UNREACHABLE = 'The AI service isn’t reachable right now — check your connection and try again.';
 const responseJson = async (res: Response): Promise<Record<string, unknown>> => {
   const data: unknown = await res.json().catch(() => ({}));
   return data && typeof data === 'object' ? data as Record<string, unknown> : {};
@@ -291,9 +418,7 @@ export const agentChat = async (
     const res = await fetch('/api/agent', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      /* the server fails over between providers, each capped at 75s — a
-         client-side ceiling keeps a total outage from spinning forever */
-      signal: AbortSignal.timeout(110_000),
+      signal: AbortSignal.timeout(AI_TIMEOUT_MS),
       body: JSON.stringify({
         userMessage: msg.slice(0, 20000),
         context: (opts.context || '').slice(0, 50000),
@@ -303,7 +428,7 @@ export const agentChat = async (
     });
     const data = await responseJson(res);
     if (!res.ok) {
-      return { message: '', actions: [], error: typeof data.error === 'string' ? data.error : `AI request failed (${res.status})` };
+      return { message: '', actions: [], error: friendlyAiError(data.error, `AI request failed (${res.status})`) };
     }
     const message = typeof data.message === 'string' && data.message.trim()
       ? data.message.trim()
@@ -319,8 +444,8 @@ export const agentChat = async (
       message: '',
       actions: [],
       error: e instanceof DOMException && e.name === 'TimeoutError'
-        ? 'Iterra took too long to answer — the AI providers are slow right now. Try again in a moment.'
-        : UNREACHABLE,
+        ? AI_TIMEOUT_MESSAGE
+        : AI_UNREACHABLE_MESSAGE,
     };
   }
 };

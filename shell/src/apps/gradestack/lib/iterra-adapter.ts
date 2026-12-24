@@ -10,7 +10,8 @@
 
 import { useEffect, useState } from 'react';
 import { useStore } from '../store';
-import type { Scan, Test } from '../store';
+import type { QuestionFormat, Scan, Test } from '../store';
+import { letterFor } from './grading';
 
 declare const window: any;
 
@@ -260,12 +261,21 @@ export async function weightsImport(rec: any): Promise<{ url: string | null; toa
   const it = window.iterra;
   if (!it?.store?.get) return { url: null };
   const p = rec?.payload ?? {};
+  const e = rec?.entity ?? {};
 
+  /* courseId may be a canonical key (store.get hits), a bare code/local id,
+     or arrive only as the sent entity's course fields — resolve all paths
+     instead of failing a real course the student clearly named. */
+  const rawCourseId = p.courseId ?? (e.type === 'course' ? (e.courseId ?? e.key ?? e.id) : e.courseId);
+  const courseCode = p.course ?? (e.type === 'course' ? (e.data?.code ?? e.title) : e.course);
+  const byCode = async (code?: string): Promise<any> => {
+    if (typeof code !== 'string' || !code.trim() || !it.courses?.byCode) return null;
+    return Promise.resolve(it.courses.byCode(code.trim())).catch(() => null);
+  };
   let ent: any = null;
-  if (p.courseId) ent = await Promise.resolve(it.store.get(String(p.courseId))).catch(() => null);
-  if (!ent && p.course && it.courses?.byCode) {
-    ent = await Promise.resolve(it.courses.byCode(String(p.course))).catch(() => null);
-  }
+  if (rawCourseId) ent = await Promise.resolve(it.store.get(String(rawCourseId))).catch(() => null);
+  if (!ent && rawCourseId) ent = await byCode(String(rawCourseId));
+  if (!ent && courseCode) ent = await byCode(String(courseCode));
   const w = ent?.data?.categories ?? ent?.data?.weights;
   if (!w || typeof w !== 'object' || Array.isArray(w) || !Object.keys(w).length) {
     stripIntakeParam(rec?.id);
@@ -273,7 +283,7 @@ export async function weightsImport(rec: any): Promise<{ url: string | null; toa
   }
 
   const names = new Set(
-    [p.course, ent?.data?.code, ent?.course, ent?.title]
+    [p.course, courseCode, ent?.data?.code, ent?.course, ent?.title]
       .filter((v: any) => typeof v === 'string' && v.trim())
       .map((v: string) => v.trim().toLowerCase()),
   );
@@ -294,6 +304,96 @@ export async function weightsImport(rec: any): Promise<{ url: string | null; toa
     ),
   );
   return { url: `/apps/gradestack/?assessment=${encodeURIComponent(targets[0].id)}` };
+}
+
+// ── workflow G — test.create / grade.enter ──────────────────────────────────
+
+const FORMATS = new Set<QuestionFormat>(['A-D', 'A-E', 'TF', 'A-D-M', 'A-E-M', 'SA']);
+
+/** File a new assessment (Test) — "set up a quiz for Friday". Name is the
+ *  only required field; everything else defaults like the app's own form. */
+export async function testCreate(rec: any): Promise<{ url: string | null; toast?: string }> {
+  const p = rec?.payload ?? {};
+  const e = rec?.entity ?? {};
+  const name = String(p.name ?? p.title ?? e.title ?? '').trim().slice(0, 140);
+  if (!name) return { url: null, toast: 'test.create needs a name — nothing filed' };
+  const numQuestions = Math.max(0, Math.round(Number(p.numQuestions ?? p.questions)) || 0);
+  const format = (FORMATS.has(p.format) ? p.format : 'A-D') as QuestionFormat;
+  const courseName = [p.courseName, p.course, e.course]
+    .find((v: any) => typeof v === 'string' && v.trim())
+    ?.trim();
+  const instructorName = typeof p.instructorName === 'string' && p.instructorName.trim() ? p.instructorName.trim() : undefined;
+  const t = await useStore.getState().addTest({
+    name,
+    numQuestions,
+    format,
+    includeStudentId: p.includeStudentId === true,
+    ...(courseName ? { courseName } : {}),
+    ...(instructorName ? { instructorName } : {}),
+  });
+  return {
+    url: `/apps/gradestack/?assessment=${encodeURIComponent(t.id)}`,
+    toast: `“${name}” — assessment filed`,
+  };
+}
+
+/** Record a score against an existing assessment — "Ben got 18/20 on the
+ *  Bio quiz". Resolves the test by id (payload.testId or an assessment
+ *  entity) or by name (exact, then substring — newest first since tests
+ *  prepend). Computes pct + letter against the store's grading scale and
+ *  files a clean (unflagged) scan. */
+export async function gradeEnter(rec: any): Promise<{ url: string | null; toast?: string }> {
+  const p = rec?.payload ?? {};
+  const e = rec?.entity ?? {};
+  const st = useStore.getState();
+
+  let test: Test | undefined;
+  const tid = typeof p.testId === 'string' ? p.testId : e.type === 'assessment' && typeof e.id === 'string' ? e.id : undefined;
+  if (tid) test = st.tests.find((t) => t.id === tid);
+  if (!test) {
+    const want = String(p.testName ?? p.testTitle ?? p.title ?? (e.type === 'assessment' ? e.title : '') ?? '')
+      .trim()
+      .toLowerCase();
+    if (want) {
+      test =
+        st.tests.find((t) => t.name.toLowerCase() === want) ??
+        st.tests.find((t) => t.name.toLowerCase().includes(want));
+    }
+  }
+  if (!test) {
+    return { url: null, toast: 'grade.enter needs a testId or the assessment’s name — nothing marked' };
+  }
+
+  const rawScore = Number(p.rawScore ?? p.score ?? p.correct);
+  if (!Number.isFinite(rawScore) || rawScore < 0) {
+    return { url: null, toast: 'grade.enter needs a numeric score — nothing marked' };
+  }
+  const maxScore = Math.max(
+    1,
+    Math.round(Number(p.maxScore ?? p.outOf ?? test.numQuestions) || test.numQuestions || 1),
+  );
+  const percentage = Math.round((rawScore / maxScore) * 100);
+  const grade = letterFor(percentage, st.gradingScale);
+  const studentName =
+    String(p.studentName ?? p.student ?? p.name ?? (e.type === 'grade' ? e.sub : '') ?? '')
+      .trim()
+      .slice(0, 80) || 'sheet';
+  const studentId = typeof p.studentId === 'string' ? p.studentId.trim().slice(0, 40) : '';
+
+  await st.addScan({
+    testId: test.id,
+    studentId,
+    studentName,
+    rawScore,
+    maxScore,
+    percentage,
+    grade,
+    needsReview: false,
+  });
+  return {
+    url: `/apps/gradestack/?assessment=${encodeURIComponent(test.id)}`,
+    toast: `“${studentName}” — ${rawScore}/${maxScore} (${percentage}%, ${grade}) on ${test.name}`,
+  };
 }
 
 // ── workflow D tail — logged minutes beside a grade ─────────────────────────
@@ -448,6 +548,8 @@ export function registerAdapter() {
     title: 'GradeStack',
     intakes: {
       'weights.import': (rec: any) => weightsImport(rec),
+      'test.create': (rec: any) => testCreate(rec),
+      'grade.enter': (rec: any) => gradeEnter(rec),
     },
     wake: () => mirrorGradebook(),
   });

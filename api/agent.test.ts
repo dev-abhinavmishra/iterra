@@ -83,9 +83,31 @@ describe('sanitizeActions', () => {
     ]);
   });
 
+  it('accepts timer.log', () => {
+    const out = sanitizeActions([
+      { kind: 'send', to: 'timer', action: 'timer.log', payload: { minutes: 45, label: 'Read' } },
+    ]);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ to: 'timer', action: 'timer.log' });
+  });
+
   it('caps the batch at 16 actions', () => {
     const many = Array.from({ length: 40 }, () => ({ kind: 'open', url: '#/today' }));
     expect(sanitizeActions(many)).toHaveLength(16);
+  });
+
+  it('sanitizes lookups — query required, unknown filters dropped, limit clamped', () => {
+    const out = sanitizeActions([
+      { kind: 'lookup', query: '  photosynthesis notes  ', app: 'ink', type: 'NOTE', course: 'BIO', limit: 500, label: 'Search notes' },
+      { kind: 'lookup', query: '   ', app: 'ink' },
+      { kind: 'lookup', query: 'old lab', app: 'nowhere', limit: 0 },
+      { kind: 'lookup', query: 'exam', type: 'not a type!' },
+    ]);
+    expect(out).toHaveLength(3);
+    expect(out[0]).toMatchObject({ kind: 'lookup', query: 'photosynthesis notes', app: 'ink', type: 'note', course: 'BIO', limit: 20, label: 'Search notes' });
+    expect(out[1]).toMatchObject({ kind: 'lookup', query: 'old lab', limit: 1 });
+    expect('app' in out[1]).toBe(false);
+    expect('type' in out[2]).toBe(false);
   });
 });
 

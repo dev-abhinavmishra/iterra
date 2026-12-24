@@ -5,6 +5,7 @@ import {
   agentChat,
   describeAction,
   executeAgentAction,
+  lookupEntities,
   needsConfirm,
   sanitizeAgentActions,
   sanitizeOpenUrl,
@@ -198,5 +199,60 @@ describe('agentChat', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Network failed')));
     const res = await agentChat('hi');
     expect(res.error).toMatch(/isn’t reachable/);
+  });
+});
+
+describe('lookup actions', () => {
+  const rows = [
+    { app: 'ink', type: 'note', id: 'n1', key: 'ink:note:n1', title: 'Photosynthesis notes', course: 'BIO', url: '/apps/ink/?note=n1', data: { excerpt: 'Light reactions and the Calvin cycle' }, updatedAt: 10 },
+    { app: 'flashcards', type: 'deck', id: 'd1', key: 'flashcards:deck:d1', title: 'Biology Deck', course: 'BIO', data: {}, updatedAt: 30 },
+    { app: 'syllabus', type: 'commitment', id: 'c1', key: 'syllabus:commitment:c1', title: 'Lab report', course: 'BIO', data: { excerpt: 'due Friday' }, updatedAt: 20 },
+    { app: 'ink', type: 'note', id: 'n2', key: 'ink:note:n2', title: 'Calvin cycle summary', course: 'CHEM', data: { excerpt: 'photosynthesis dark reactions' }, updatedAt: 40 },
+  ] as any[];
+
+  it('sanitizes lookups — query required, bad filters dropped, limit clamped', () => {
+    const out = sanitizeAgentActions([
+      { kind: 'lookup', query: '  photosynthesis notes ', app: 'ink', type: 'NOTE', course: 'BIO', limit: 999 },
+      { kind: 'lookup', query: '   ' },
+      { kind: 'lookup', query: 'lab', app: 'kitchen' },
+      { kind: 'lookup', query: 'lab', type: 'bad type!' },
+    ]);
+    expect(out).toHaveLength(3);
+    expect(out[0]).toMatchObject({ kind: 'lookup', query: 'photosynthesis notes', app: 'ink', type: 'note', course: 'BIO', limit: 20 });
+    expect(out[1]).toMatchObject({ kind: 'lookup', query: 'lab' });
+    expect('app' in out[1]).toBe(false);
+    expect('type' in out[2]).toBe(false);
+  });
+
+  it('never gates a lookup behind confirmation', () => {
+    expect(needsConfirm({ kind: 'lookup', query: 'lab' })).toBe(false);
+    expect(describeAction({ kind: 'lookup', query: 'photosynthesis' })).toBe('Search “photosynthesis”');
+    expect(describeAction({ kind: 'lookup', query: 'photosynthesis', label: 'Find bio notes' })).toBe('Find bio notes');
+  });
+
+  it('searches all entities by every term with app/type/course filters and a cap', () => {
+    expect(lookupEntities(rows, { query: 'photosynthesis' }).map(e => e.id)).toEqual(['n1', 'n2']);
+    expect(lookupEntities(rows, { query: 'photosynthesis', app: 'ink', course: 'BIO' }).map(e => e.id)).toEqual(['n1']);
+    expect(lookupEntities(rows, { query: 'lab', type: 'commitment' }).map(e => e.id)).toEqual(['c1']);
+    expect(lookupEntities(rows, { query: 'photosynthesis', limit: 1 }).map(e => e.id)).toEqual(['n1']);
+    expect(lookupEntities(rows, { query: 'nothing matches this' })).toEqual([]);
+  });
+
+  it('executes a lookup against the shell entities and returns rows for the model', async () => {
+    const out = await executeAgentAction({ kind: 'lookup', query: 'photosynthesis' }, { entities: rows });
+    expect(out.status).toBe('done');
+    expect(out.detail).toMatch(/2 matches: Photosynthesis notes, Calvin cycle summary/);
+    expect(out.data).toContain('- [Notes] note: Photosynthesis notes');
+    expect(out.data).toContain('id=n1');
+    expect(out.data).toContain('/apps/ink/?note=n1');
+    expect(out.data).toContain('Light reactions');
+  });
+
+  it('reports a miss honestly and fails cleanly without entities', async () => {
+    const miss = await executeAgentAction({ kind: 'lookup', query: 'zzz' }, { entities: rows });
+    expect(miss.status).toBe('done');
+    expect(miss.detail).toMatch(/No matches/);
+    const none = await executeAgentAction({ kind: 'lookup', query: 'lab' });
+    expect(none.status).toBe('failed');
   });
 });

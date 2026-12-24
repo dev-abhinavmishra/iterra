@@ -5,8 +5,9 @@ import { motion, AnimatePresence } from 'motion/react';
 /* pdf-lib loads lazily inside gradePDFProgrammatically — it shares the
    vendor-pdf chunk with margin's pdf.js, so a static import would force
    ~800KB onto every mark-book visit for a path only PDF scans hit */
-/* @google/genai loads lazily inside gradeWithAI — ~600KB of SDK shouldn't
-   ship in the place chunk when the AI path is env-gated off anyway */
+/* Photo-sheet reading goes through the shared /api/grade-sheet endpoint —
+   the server owns provider keys, failover and BYOK. The browser needs no
+   provider SDK: filled PDFs grade locally and never touch AI. */
 import ReactCrop, { type Crop, centerCrop, makeAspectCrop, PixelCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
 import { Icon, Button, Input, Select, Chip, Modal, BubbleMark, Field } from '../components/ui';
@@ -15,6 +16,7 @@ import { shrinkImage } from '../store';
 import { studentScans } from '../lib/student';
 import { placeActive } from '../../active';
 import { PlacePortal } from '../../portal';
+import { readByok, friendlyAiError, AI_TIMEOUT_MS } from '../../../ai';
 
 export function ScanSheets() {
   const tests = useStore(state => state.tests);
@@ -235,67 +237,52 @@ export function ScanSheets() {
     setIsEditingKey(false);
   };
 
-  const apiKey = geminiKey || (process.env.GEMINI_API_KEY as string | undefined);
   const canScan = Boolean(selectedTest && selectedTest.answerKey && Object.keys(selectedTest.answerKey).length > 0);
 
   // ── Grading ────────────────────────────────────────────────
   const gradeWithAI = async (base64Data: string, mimeType: string) => {
     if (!selectedTest) return;
 
-    if (!apiKey || apiKey === 'undefined') {
-      setError("No Gemini key — add one in Settings, or upload a digitally filled PDF instead.");
-      return;
-    }
-
     setIsScanning(true);
     setError(null);
 
     try {
-      const { GoogleGenAI, Type } = await import('@google/genai');
-      const ai = new GoogleGenAI({ apiKey });
-
-      const prompt = `You are an expert grading assistant.
-      Analyze the provided ${mimeType === 'application/pdf' ? 'PDF document' : 'image'} of an answer sheet.
-      The sheet belongs to an assessment with ${selectedTest.numQuestions} questions.
-      Extract the student's selected answers for each question based on the bubble sheet markings or short handwritten answers.
-      If it's a PDF, examine all pages.
-      If a marking is unclear or handwriting is illegible, leave it blank or use "?".
-      Look for student name and ID if visible.
-      Return the results as a JSON object.`;
-
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: [
-          {
-            parts: [
-              { text: prompt },
-              { inlineData: { data: base64Data.split(',')[1], mimeType } }
-            ]
-          }
-        ],
-        config: {
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: Type.OBJECT,
-            properties: {
-              studentName: { type: Type.STRING },
-              studentId: { type: Type.STRING },
-              responses: {
-                type: Type.OBJECT,
-                additionalProperties: { type: Type.STRING },
-                description: "Keys are question numbers (1 to N), values are the student's answer (e.g. 'A', 'B', 'T', 'F')"
-              }
-            },
-            required: ["responses"]
-          }
-        }
+      /* A key saved in GradeStack Settings (or Iterra's own BYOK setting)
+         rides as `byok`; with no personal key the shared pool answers. */
+      const personal = readByok() ?? (geminiKey?.trim()
+        ? { provider: 'gemini', apiKey: geminiKey.trim() }
+        : undefined);
+      const res = await fetch('/api/grade-sheet', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(AI_TIMEOUT_MS),
+        body: JSON.stringify({
+          base64Data,
+          mimeType,
+          numQuestions: selectedTest.numQuestions,
+          byok: personal,
+        }),
       });
-
-      const result = JSON.parse(response.text || '{}');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        console.warn('[gradestack] sheet reader failed:', res.status, data?.error);
+        const raw = typeof data?.error === 'string' ? data.error : '';
+        /* friendlyAiError rewrites a missing-provider message into a setup
+           note — that state needs setup, not a retry. Any other 503 is a
+           busy pool; a 422 carries the reader's own advice for the photo. */
+        const known = friendlyAiError(raw, '');
+        let message: string;
+        if (known !== raw) message = known;
+        else if (res.status === 503) message = 'The AI reader is busy or unavailable right now. Try again in a moment — filled GradeStack PDFs still grade locally.';
+        else message = friendlyAiError(raw, 'The reader could not grade that image. Try a sharper, brighter photo.');
+        throw new Error(message);
+      }
+      const result = data as { studentName?: string; studentId?: string; responses?: Record<string, string> };
       const aiResponses: Record<number, string> = {};
 
       Object.entries(result.responses || {}).forEach(([k, v]) => {
-        aiResponses[Number(k)] = String(v).toUpperCase();
+        const n = Number(k);
+        if (Number.isInteger(n) && n > 0) aiResponses[n] = String(v).toUpperCase();
       });
 
       const grade = gradeResponses(aiResponses, selectedTest.answerKey, selectedTest.numQuestions, gradingScale, partialCredit);
@@ -315,9 +302,16 @@ export function ScanSheets() {
         source: 'scan',
         batchName: batchName || undefined
       });
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      setError("The reader couldn't grade that image. Try a sharper, brighter photo — or check the Gemini key in Settings.");
+      const msg = err instanceof DOMException && err.name === 'TimeoutError'
+        ? 'The AI reader took too long to answer. Try again in a moment.'
+        : err instanceof TypeError
+          ? 'The AI reader isn’t reachable right now — check your connection and try again.'
+          : (typeof err?.message === 'string' && err.message)
+            ? err.message
+            : "The reader couldn't grade that image. Try a sharper, brighter photo.";
+      setError(msg);
     } finally {
       setIsScanning(false);
     }
@@ -685,16 +679,16 @@ export function ScanSheets() {
         </div>
 
         {error && (
-          <div className="absolute top-5 left-1/2 -translate-x-1/2 z-30 max-w-md bg-red text-white px-5 py-3 rounded-md shadow-2xl flex items-start gap-3">
-            <Icon name="error" size={18} />
-            <span className="text-sm font-medium leading-snug">{error}</span>
-            <button onClick={() => setError(null)} className="ml-1 opacity-70 hover:opacity-100"><Icon name="close" size={16} /></button>
+          <div role="alert" className="absolute top-5 left-1/2 -translate-x-1/2 z-30 w-[min(28rem,calc(100%-2rem))] max-w-md bg-red text-white px-5 py-3 rounded-md shadow-2xl flex items-start gap-3">
+            <Icon name="error" size={18} className="shrink-0 mt-0.5" />
+            <span className="text-sm font-medium leading-snug flex-1 min-w-0">{error}</span>
+            <button type="button" onClick={() => setError(null)} aria-label="Dismiss error" className="ml-1 shrink-0 opacity-70 hover:opacity-100 cursor-pointer"><Icon name="close" size={16} /></button>
           </div>
         )}
 
         {/* Capture bar */}
         <div className="absolute bottom-0 inset-x-0 pb-6 md:pb-8 pt-14 bg-gradient-to-t from-black/70 to-transparent flex flex-col items-center gap-3.5 z-20">
-          <p className="text-sm font-semibold text-white/85 px-4 text-center">
+          <p role="status" aria-live="polite" className="text-sm font-semibold text-white/85 px-4 text-center">
             {isScanning ? 'Reading the sheet…' : cameraOn ? 'Frame the sheet between the marks' : isDragging ? 'Drop to grade' : 'Center the sheet between the marks'}
           </p>
           <div className="flex items-center justify-center flex-wrap gap-2.5 md:gap-3 px-3">

@@ -396,10 +396,12 @@ export async function studyPlan(rec: any): Promise<{ url: string | null; toast?:
   );
   const courseName = p.course ?? rec?.entity?.course;
   const localId = rawKey.startsWith(COURSE_KEY) ? rawKey.slice(COURSE_KEY.length) : rawKey;
+  const codeMatch = (c: any, want?: string) =>
+    !!want && String(c.code || '').trim().toLowerCase() === String(want).trim().toLowerCase();
   const course =
     s.courses[localId] ??
     Object.values(s.courses).find(
-      (c) => courseName && String(c.code).toLowerCase() === String(courseName).toLowerCase(),
+      (c) => codeMatch(c, courseName) || codeMatch(c, localId),
     );
   if (!course) {
     const asked = courseName || localId;

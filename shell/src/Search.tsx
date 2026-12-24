@@ -6,6 +6,7 @@ import { sendTo, readFeed, subscribeFeed, type FeedItem, type SendResult } from 
 import { subscribeShelf, togglePin, type ShelfPin } from './shelf';
 import { iconForObjectType } from './ui/ObjectRow';
 import { canDraftNoteDeck, openNoteDeckDraft } from './integration/ModalsHost';
+import { openAsk } from './ask-bridge';
 
 interface Hit {
   app: string;
@@ -115,10 +116,8 @@ export function Search({
         sub: 'Command · Assistant',
         url: '#/today',
         run: () => {
-          /* AskIterra is mounted at shell level now — the flag + event
-             open it in place, no navigation needed */
-          try { sessionStorage.setItem('iterra:ask-open', '1'); } catch { /* ignore */ }
-          window.dispatchEvent(new CustomEvent('iterra:ask-open'));
+          /* AskIterra is mounted at shell level — opens in place */
+          openAsk();
         },
       },
       {

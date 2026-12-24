@@ -207,6 +207,28 @@ describe('Supabase sync adapter', () => {
   });
 });
 
+describe('note.append helpers', () => {
+  it('appends text on a new paragraph and moves the access stamp', () => {
+    const n = note({ content: 'Body', lastAccessed: '2026-10-11T09:00:00Z' });
+    /* the intake handler trims text before calling the helper */
+    const next = adapter.appendToNote(n, 'more words');
+    expect(next.content).toBe('Body\n\nmore words');
+    expect(next.lastAccessed).not.toBe(n.lastAccessed);
+    expect(next.id).toBe('n1');
+  });
+
+  it('finds the target by id first, then by case-insensitive title', () => {
+    const notes = [note({ id: 'n1', title: 'Cell respiration' }), note({ id: 'n2', title: 'Mitosis' })];
+    expect(adapter.findNoteForAppend(notes, { payload: { noteId: 'n2' } })?.id).toBe('n2');
+    expect(adapter.findNoteForAppend(notes, {
+      entity: { app: 'margin', type: 'note', id: 'n2', title: 'Cell respiration' },
+      payload: {},
+    })?.id).toBe('n2');
+    expect(adapter.findNoteForAppend(notes, { payload: { title: 'mitosis' } })?.id).toBe('n2');
+    expect(adapter.findNoteForAppend(notes, { payload: { title: 'missing' } })).toBeUndefined();
+  });
+});
+
 describe('note.create intake', () => {
   it('seeds a note from the sending entity + selection text', () => {
     const n = adapter.intakeNote({

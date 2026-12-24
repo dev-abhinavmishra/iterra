@@ -4,7 +4,7 @@
    deep link the app's own deeplink parser already understands
    (?intent&minutes&course&from&autostart&commitment&courseId).
    Everything is guarded — standalone (no hub) keeps every old behaviour. */
-import { getSessions } from './stats';
+import { getSessions, saveSession } from './stats';
 import type { Session } from './stats';
 import { timerSummary, publishRoutineIndex } from './iterra';
 
@@ -340,12 +340,57 @@ export function registerAdapter() {
           ? Math.min(180, Math.max(1, Math.round(rawMin))) : undefined;
         const ok = op === 'pause' || op === 'resume' || op === 'finish' ||
           (op === 'extend' && minutes !== undefined);
-        if (!ok || !op) return { ok: false };
+        if (!ok || !op) {
+          return { url: null, toast: 'timer.control needs pause, resume, finish, or extend with minutes — nothing changed' };
+        }
         pushTimerControl(op, op === 'extend' ? minutes : undefined);
         window.dispatchEvent(new CustomEvent('timer:control', {
           detail: { op, minutes: op === 'extend' ? minutes : undefined },
         }));
         return { url: '/apps/timer/' };
+      },
+      /* {minutes|durationMin, label?, course|courseId?, commitmentId?,
+         endedAt?|at?} → log a session that already happened — "I studied
+         for an hour this morning". saveSession stamps the ledger and
+         fires timer:session, so the canonical mirror + stats pick it up
+         exactly like a live completion. endedAt backdates honestly
+         (clamped to now — no future sessions). */
+      'timer.log': async (rec: any) => {
+        const p = rec?.payload ?? {};
+        const e = rec?.entity ?? {};
+        const minutes = Number(p.minutes ?? p.durationMin ?? (e.data && e.data.minutes));
+        if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 720) {
+          return { url: null, toast: 'timer.log needs minutes between 1 and 720 — nothing logged' };
+        }
+        const label = String(p.label ?? p.title ?? e.title ?? '').trim().slice(0, 120) || undefined;
+        const course = typeof p.course === 'string' ? p.course : typeof e.course === 'string' ? e.course : undefined;
+        const courseId = typeof p.courseId === 'string' ? p.courseId : typeof e.courseId === 'string' ? e.courseId : undefined;
+        const commitmentId = typeof p.commitmentId === 'string' ? p.commitmentId : undefined;
+        /* endedAt may be epoch ms or an ISO datetime (models write both) —
+           parse either, clamp future stamps to now */
+        const parseInstant = (v: unknown): number | undefined => {
+          if (typeof v === 'number' && Number.isFinite(v) && v > 0) return v;
+          if (typeof v === 'string' && v.trim()) {
+            const t = Date.parse(v);
+            if (Number.isFinite(t) && t > 0) return t;
+          }
+          return undefined;
+        };
+        const atRaw = parseInstant(p.endedAt) ?? parseInstant(p.at);
+        const timestamp = atRaw ? Math.min(atRaw, Date.now()) : undefined;
+        saveSession({
+          type: 'focus',
+          duration: Math.round(minutes) * 60,
+          ...(label ? { label } : {}),
+          ...(course ? { course } : {}),
+          ...(courseId ? { courseId } : {}),
+          ...(commitmentId ? { commitmentId } : {}),
+          ...(timestamp ? { timestamp } : {}),
+        });
+        return {
+          url: '/apps/timer/?p=stats',
+          toast: `${Math.round(minutes)}m${label ? ` — ${label}` : ''} logged to the ledger`,
+        };
       },
     },
     wake: () => {

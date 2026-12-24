@@ -81,7 +81,28 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ context, contextualAttach
         el.style.height = Math.min(el.scrollHeight, 120) + 'px';
     }, [input]);
 
+    /* One reply path for first sends and retries: the caller owns the user
+       bubble; this only appends the model reply (or the failure notice). */
+    const requestReply = async (history: ChatMessage[], prompt: string) => {
+        setLoading(true);
+        const result = await generateChatResponse(
+            history.map(m => ({ role: m.role, text: m.text })),
+            context,
+            prompt
+        );
+        setLoading(false);
+        setMessages(prev => [...prev, {
+            id: (Date.now() + 1).toString(),
+            role: 'model',
+            text: result.error || result.content,
+            provider: result.provider,
+            error: Boolean(result.error),
+            timestamp: new Date()
+        }]);
+    };
+
     const handleSend = async () => {
+        if (loading) return;
         if (!input.trim() && contextualAttachments.length === 0) return;
 
         let finalInput = input;
@@ -92,6 +113,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ context, contextualAttach
         }
 
         const userMsg: ChatMessage = { id: Date.now().toString(), role: 'user', text: finalInput, timestamp: new Date() };
+        const history = messages;
         setMessages(prev => [...prev, userMsg]);
         setInput("");
 
@@ -99,22 +121,22 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ context, contextualAttach
             setContextualAttachments([]);
         }
 
-        setLoading(true);
+        await requestReply(history, finalInput);
+    };
 
-        const result = await generateChatResponse(
-            messages.map(m => ({ role: m.role, text: m.text })),
-            context,
-            finalInput
-        );
-
-        setLoading(false);
-        setMessages(prev => [...prev, {
-            id: (Date.now() + 1).toString(),
-            role: 'model',
-            text: result.content,
-            provider: result.provider,
-            timestamp: new Date()
-        }]);
+    /* A failure notice stays in the thread so the question is never lost.
+       Retry keeps the user bubble, drops the notice, and asks again with
+       the same history and prompt. */
+    const handleRetry = async (errorId: string) => {
+        if (loading) return;
+        const errorIdx = messages.findIndex(m => m.id === errorId);
+        if (errorIdx < 1) return;
+        const userIdx = messages[errorIdx - 1]?.role === 'user' ? errorIdx - 1 : -1;
+        if (userIdx < 0) return;
+        const prompt = messages[userIdx].text;
+        const history = messages.slice(0, userIdx);
+        setMessages(prev => prev.slice(0, errorIdx));
+        await requestReply(history, prompt);
     };
 
     const handleCopy = (text: string, id: string) => {
@@ -127,8 +149,8 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ context, contextualAttach
     return (
         <div className="flex-1 flex flex-col min-h-0 bg-paper">
             {/* Messages */}
-            <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
-                {messages.map((msg) => (
+            <div ref={scrollRef} role="log" aria-live="polite" aria-label="Chat messages" className="flex-1 overflow-y-auto p-4 space-y-4 custom-scrollbar">
+                {messages.map((msg, i) => (
                     <div key={msg.id} className={`flex gap-2.5 ${msg.role === 'user' ? 'flex-row-reverse' : ''}`}>
                         {msg.role === 'model' ? (
                             <div className="w-6 h-6 rounded-[var(--r)] bg-card border border-line flex items-center justify-center shrink-0 mt-0.5">
@@ -138,23 +160,47 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ context, contextualAttach
                         <div className={`flex flex-col gap-1 ${msg.role === 'user' ? 'items-end' : 'items-start'} max-w-[90%]`}>
                             <div
                                 className={`px-3 py-2.5 rounded-[var(--r-lg)] text-xs leading-relaxed ${msg.role === 'model'
-                                    ? 'bg-card border border-line text-ink shadow-card'
+                                    ? `bg-card border text-ink shadow-card ${msg.error ? 'border-bad/40' : 'border-line'}`
                                     : 'bg-[var(--mark-soft)] border border-[var(--mark)]/25 text-ink'}`}
                                 dangerouslySetInnerHTML={msg.role === 'model' ? renderMarkdown(msg.text) : { __html: msg.text.replace(/</g, '&lt;').replace(/\n/g, '<br/>') }}
                             />
                             {msg.role === 'model' && msg.id !== 'init' && (
                                 <div className="flex items-center gap-3 px-1">
-                                    {msg.provider && (
-                                        <span className="font-mono text-[10px] text-ink-3">via {msg.provider}</span>
+                                    {msg.error ? (
+                                        <>
+                                            <span className="font-mono text-[10px] text-bad flex items-center gap-1">
+                                                <Icon name="error" size={11} />
+                                                couldn’t answer
+                                            </span>
+                                            {i === messages.length - 1 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => void handleRetry(msg.id)}
+                                                    disabled={loading}
+                                                    className="font-mono text-[10px] text-ink-3 hover:text-mark flex items-center gap-1 transition-colors disabled:opacity-45 disabled:pointer-events-none"
+                                                    title="Ask again"
+                                                >
+                                                    <Icon name="refresh" size={11} />
+                                                    try again
+                                                </button>
+                                            )}
+                                        </>
+                                    ) : (
+                                        <>
+                                            {msg.provider && (
+                                                <span className="font-mono text-[10px] text-ink-3">via {msg.provider}</span>
+                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={() => handleCopy(msg.text, msg.id)}
+                                                className="font-mono text-[10px] text-ink-3 hover:text-mark flex items-center gap-1 transition-colors"
+                                                title="Copy"
+                                            >
+                                                <Icon name={copiedId === msg.id ? 'check' : 'content_copy'} size={11} />
+                                                {copiedId === msg.id ? 'copied' : 'copy'}
+                                            </button>
+                                        </>
                                     )}
-                                    <button
-                                        onClick={() => handleCopy(msg.text, msg.id)}
-                                        className="font-mono text-[10px] text-ink-3 hover:text-mark flex items-center gap-1 transition-colors"
-                                        title="Copy"
-                                    >
-                                        <Icon name={copiedId === msg.id ? 'check' : 'content_copy'} size={11} />
-                                        {copiedId === msg.id ? 'copied' : 'copy'}
-                                    </button>
                                 </div>
                             )}
                         </div>
@@ -162,7 +208,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ context, contextualAttach
                 ))}
 
                 {loading && (
-                    <div className="flex gap-2.5">
+                    <div className="flex gap-2.5" role="status" aria-label="Waiting for the answer">
                         <div className="w-6 h-6 rounded-[var(--r)] bg-card border border-line flex items-center justify-center shrink-0 mt-0.5">
                             <Icon name="chat" size={12} className="text-ink-3" />
                         </div>
@@ -189,9 +235,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ context, contextualAttach
                                 <Icon name="format_quote" size={12} className="text-mark mt-0.5 shrink-0" />
                                 <p className="text-[11px] text-ink-2 flex-1 line-clamp-2 leading-relaxed italic" title={text}>"{text}"</p>
                                 <button
+                                    type="button"
                                     onClick={() => setContextualAttachments && setContextualAttachments(prev => prev.filter((_, i) => i !== idx))}
                                     className="shrink-0 text-ink-3 hover:text-bad transition-colors"
                                     title="Remove"
+                                    aria-label="Remove quoted passage"
                                 >
                                     <Icon name="close" size={12} />
                                 </button>
@@ -203,6 +251,7 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ context, contextualAttach
                 <div className="flex items-end gap-2">
                     <textarea
                         ref={inputRef}
+                        aria-label="Ask about this note"
                         rows={1}
                         className="flex-1 bg-card-2 border border-line-2 rounded-[var(--r)] px-3 py-2 text-xs text-ink placeholder:text-ink-3 focus:outline-none focus:border-[var(--mark)] resize-none custom-scrollbar transition-colors"
                         placeholder="Ask about this note…"
@@ -216,9 +265,11 @@ const ChatInterface: React.FC<ChatInterfaceProps> = ({ context, contextualAttach
                         }}
                     />
                     <button
+                        type="button"
                         onClick={handleSend}
                         disabled={loading || (!input.trim() && contextualAttachments.length === 0)}
                         title="Send"
+                        aria-label="Send message"
                         className="w-8 h-8 rounded-[var(--r)] bg-[var(--mark)] text-[var(--mark-ink)] flex items-center justify-center hover:brightness-110 active:scale-95 transition-all shadow-card disabled:opacity-45 disabled:pointer-events-none shrink-0"
                     >
                         <Icon name="arrow_upward" size={15} />

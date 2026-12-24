@@ -23,7 +23,7 @@ export const config = {
    is dropped — an intake with no handler would sit pending forever. */
 const SEND_ACTIONS: Record<string, readonly string[]> = {
     syllabus: ['course.file', 'commitment.file', 'commitment.update', 'block.plan', 'block.move', 'block.done', 'block.defer', 'commitment.done', 'commitment.drop', 'study-plan.request'],
-    timer: ['timer.start', 'timer.control'],
+    timer: ['timer.start', 'timer.control', 'timer.log'],
     boxed: ['task.add', 'task.remove', 'task.promote', 'task.schedule', 'task.done'],
     rhythm: ['routine.plan', 'routine.check', 'routine.uncheck', 'routine.archive', 'routine.resume', 'routine.update', 'log.activity'],
     flashcards: ['cards.create', 'problem.retest', 'deck.delete'],
@@ -117,6 +117,26 @@ export function sanitizeActions(raw: unknown): Record<string, unknown>[] {
             continue;
         }
 
+        if (kind === 'lookup') {
+            const query = capStr(item.query, 120);
+            if (!query) continue;
+            const a: Record<string, unknown> = { kind: 'lookup', query };
+            /* unknown app filters drop, not the whole lookup — the search
+               still runs across the terrain */
+            const app = capStr(item.app, 24);
+            if (app && SEND_ACTIONS[app]) a.app = app;
+            const type = capStr(item.type, 40)?.toLowerCase();
+            if (type && /^[a-z][a-z0-9_-]*$/.test(type)) a.type = type;
+            const course = capStr(item.course, 24);
+            if (course) a.course = course;
+            if (typeof item.limit === 'number' && Number.isFinite(item.limit)) {
+                a.limit = Math.min(20, Math.max(1, Math.floor(item.limit)));
+            }
+            if (label) a.label = label;
+            out.push(a);
+            continue;
+        }
+
         if (kind === 'open') {
             const url = sanitizeOpenUrl(item.url);
             if (!url) continue;
@@ -187,6 +207,7 @@ Reply with ONE JSON object and nothing else — no prose before or after:
    - timer (Timer):
      · timer.start {label?, minutes?, course|courseId?, commitmentId?, blockId?, thenBreak?: 1-60} — start a focus countdown
      · timer.control {op: pause|resume|finish|extend, minutes?} — steer the live session
+     · timer.log {minutes, label?, course|courseId?, commitmentId?, endedAt?} — record a session that already happened ("I studied an hour this morning"); endedAt is epoch ms or a 'YYYY-MM-DDTHH:MM' datetime, default now
    - boxed (Daily Board):
      · task.add {title, estimateMin?, zone?: dump|top, date?, course|courseId?, topic?, commitmentId?}
      · task.remove {taskId?|title?, date?} — delete a task (confirm-gated)
@@ -200,12 +221,13 @@ Reply with ONE JSON object and nothing else — no prose before or after:
      · routine.archive {routineId} — park a routine off the register (reversible)
      · routine.resume {routineId} — bring an archived or paused routine back
      · routine.update {routineId, name?, perWeek?, perDay?, weekdays?: 0-6 (0=Sun), unit?, windowStart?, windowEnd?} — retune a routine in place ("make yoga 3x a week", "mornings only")
-     · log.activity {kind, minutes?, course|courseId?, label?} — log work done
+     · log.activity {kind, minutes?, course|courseId?, label?, at?} — log work done; kind must be one of session.completed, card.reviewed, card.created, grade.entered, attempt.diverged, attempt.made, note.created (or the short forms session, card.reviewed, grade, diverged, note)
    - flashcards:
      · cards.create {deckTitle?|deckId?, cards: [{q, a, ex?}], course|courseId?} — draft a deck (5-12 cards); deckId targets an existing deck exactly, deckTitle matches by name or mints a new one
      · deck.delete {deckId?|deckTitle?} — delete a deck (confirm-gated)
    - margin (Study Materials) or ink (Notes): note.create {text?} — a new document/page; pair with entity {app:"ask", type:"note", id:"<short-slug>", title:"<title>", course?, courseId?}
-     · margin and ink also have note.append {noteId?|title?, text} — add text onto an existing note/page
+     · note.append {noteId?|title?, text} — add text onto an existing note/page (prefer the note's real id from the digest; title only when no id is shown)
+     · For note.create, copy courseId from the course's "key" when the digest shows it; a course code alone also files the note under that course
    - proof (Calculations): problem.create {prompt|title, topic?, course|courseId?, difficulty?: 1-5, tags?} · step.append {entity}
    - gradestack (Assessments): weights.import {courseId|course} — pull grade categories/weights from Planning
      · test.create {name, courseName?|course?, numQuestions?, format?, instructorName?} — file a new assessment
@@ -218,9 +240,15 @@ Reply with ONE JSON object and nothing else — no prose before or after:
 2. open — take the student somewhere:
 {"kind":"open","url":"...","label":"..."}
    url must be an internal route: '/apps/<place>/…' deep links, '#/p/<place>', '#/c/<course-key>', '#/today', '#/library', '#/courses', '#/settings'.
+   When a digest row or lookup result shows a "url", reuse it VERBATIM to land on that exact record instead of only opening the place.
+
+3. lookup — search the student's WHOLE library when the digest is not enough:
+{"kind":"lookup","query":"<words to search>","app?":"<place>","type?":"<entity type>","course?":"<course code>","limit?":1-20,"label":"..."}
+   The digest caps at 120 newest rows, so older notes, decks, commitments and sessions are hidden from it. Use lookup when the student names a record the digest does not show or asks something the digest cannot answer ("find my notes on photosynthesis", "what did I study for BIO last month"). Every word of the query must match title, subtitle, course, topic, excerpt or ids. ONE lookup per turn: its rows come back in a single follow-up call so you can answer from them and propose actions.
 
 ## Rules
-- Ground EVERYTHING in the workspace digest: real titles, real ids (the "id"/"key" fields), real course codes. Never invent ids, courses, dates, or records — if the digest lacks it, ask.
+- Ground EVERYTHING in the workspace digest and your lookup results: real titles, real ids (the "id"/"key" fields), real course codes. Never invent ids, courses, dates, or records — if the digest lacks it, use a lookup or ask.
+- When the digest opens with "## Current view", that is where the student is right now (place, course context, and the open object with its id/url). Resolve "this", "here", "the open deck/note/page/problem" against it and aim actions at that object.
 - The "## Attention" section is computed from the store — overdue work, upcoming due dates, today's slips, missed/deferred ones. Trust it for "what's due / how am I doing" answers instead of re-deriving from the entity dump.
 - The "## Grades" section (when present) gives per-course score averages computed store-side — quote it directly for "how am I doing in X"; needsReview sheets are excluded.
 - The "## Focus" section (when present) totals completed timer sessions over the last 7 days with a per-course split — quote it for "how much did I study".

@@ -241,7 +241,14 @@ export function wireFlashcardsAdapter() {
       : rec?.entity?.courseId;
     const bound = await boundCourse(p.courseId ?? entCourseId, p.course ?? rec?.entity?.course);
     const want = normLite(title);
-    let d = Object.values(s.decks).find((x) => normLite(x && x.title) === want) || null;
+    /* deckId aims at a specific shelf (entity ids are exact); deckTitle is
+       the fuzzy path — a title that matches nothing still mints a new deck,
+       which is also how "start a deck called X" works */
+    const deckTargetId = typeof p.deckId === 'string' && p.deckId
+      ? p.deckId
+      : rec?.entity?.type === 'deck' && rec.entity.id != null ? String(rec.entity.id) : '';
+    let d = deckTargetId && s.decks[deckTargetId] ? s.decks[deckTargetId] : null;
+    if (!d) d = Object.values(s.decks).find((x) => normLite(x && x.title) === want) || null;
 
     const createDeck = fn('createDeck'), newCard = fn('newCard'),
       diacritics = fn('diacritics') || ((x) => x),
@@ -290,6 +297,40 @@ export function wireFlashcardsAdapter() {
       } catch {}
     }
     return { url: deckUrl(d) };
+  }
+
+  /* {deckId?|deckTitle?|entity} → strike a deck off the shelf. Mirrors the
+     library's own delete path: drop the record, reselect or re-render, and
+     let the mirror sweep the orphaned deck/card entities on its next pass. */
+  async function handleDeckDelete(rec) {
+    const s = await whenApp();
+    if (!s) throw new Error('flashcards app not ready');
+    const p = (rec && rec.payload) || {};
+    const e = (rec && rec.entity) || {};
+    let d = null;
+    const byId = typeof p.deckId === 'string' && p.deckId ? p.deckId
+      : e.type === 'deck' && e.id != null ? String(e.id) : '';
+    if (byId && s.decks[byId]) d = s.decks[byId];
+    if (!d) {
+      const want = normLite(typeof p.deckTitle === 'string' ? p.deckTitle : e.title || '');
+      if (want) d = Object.values(s.decks).find((x) => normLite(x && x.title) === want) || null;
+    }
+    if (!d) return { url: null, toast: 'that deck no longer exists' };
+    const title = d.title;
+    delete s.decks[d.id];
+    const saveStore = fn('saveStore');
+    saveStore && saveStore();
+    /* keep the open view honest — same reselect/render the UI delete does */
+    try {
+      if (s.currentId === d.id) {
+        const remaining = Object.keys(s.decks)[0];
+        if (remaining) { const sel = fn('selectDeck'); if (sel) sel(remaining); else s.currentId = remaining; }
+        else { s.currentId = null; const ra = fn('renderAll'); ra && ra(); }
+      } else {
+        const rl = fn('renderLibrary'); rl && rl();
+      }
+    } catch {}
+    return { url: '/apps/flashcards/', navigate: false, toast: `“${title}” — deck deleted` };
   }
 
   /* ── boot: seed shadow from the store, wrap saveStore, first mirror ─ */
@@ -344,6 +385,7 @@ export function wireFlashcardsAdapter() {
       intakes: {
         'cards.create': handleCards,
         'problem.retest': handleCards,
+        'deck.delete': handleDeckDelete,
       },
       wake: () => { hookStore(); void mirror(); },
     });
@@ -354,7 +396,7 @@ export function wireFlashcardsAdapter() {
   if (typeof window !== 'undefined') {
     window.__fcAdapter = {
       hub, model, whenApp, deckEntity, cardEntity, sig, intakeCards,
-      boundCourse, mirror, handleCards, hookStore, shadow, lastStatus,
+      boundCourse, mirror, handleCards, handleDeckDelete, hookStore, shadow, lastStatus,
     };
   }
 

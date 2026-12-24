@@ -70,6 +70,8 @@ export interface ChatMessage {
   text: string;
   timestamp: Date;
   provider?: string; // which AI provider answered (e.g. "Groq")
+  /* set when the reply is a failure notice, not model output */
+  error?: boolean;
   relatedSlide?: number;
   relatedTimestamp?: string;
 }

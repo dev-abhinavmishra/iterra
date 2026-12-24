@@ -102,6 +102,7 @@ Emit only types in the catalogue — others are rejected.
 | `log.activity` | rhythm | `{payload:{kind,minutes?,course?,courseId?,label?,at?}}` |
 | `timer.start` | timer | `{payload:{label?, minutes?, thenBreak?, commitmentId?, course?, courseId?}}` → focused session bound to it; `thenBreak` (1-60) chains a recess (the deep-link `break` param) |
 | `timer.control` | timer | `{payload:{op:'pause'|'resume'|'finish'}}` → steers the live session (finish logs elapsed only) |
+| `timer.log` | timer | `{entity|payload:{minutes|durationMin, label?, course?, courseId?, commitmentId?, endedAt?}}` → records a completed focus session retroactively (endedAt is epoch ms or an ISO datetime, backdates clamped to now); mirrors + stats like a live completion; `{url:'…?p=stats',toast}` |
 | `problem.retest` | flashcards | alias of `cards.create` for a diverged attempt |
 | `deck.delete` | flashcards | `{entity|payload:{deckId?, deckTitle?}}` → deletes the deck + its cards (mirror sweeps orphaned entities); reselects/rerenders like the UI delete; `{url:'…',navigate:false}` |
 | `routine.plan` | rhythm | `{payload:{name, course?, courseId?, dueAt?, perWeek?, minutes?, unit?}}` → real routine on the register |
@@ -120,7 +121,7 @@ Emit only types in the catalogue — others are rejected.
 | `block.defer` | syllabus | `{entity|payload:{blockId, date?}}` → pushes the slip (default tomorrow), stays planned; rescues missed slips |
 | `block.move` | syllabus | `{entity|payload:{blockId, date?, start?: 'HH:MM', minutes?}}` → re-slots a planned slip (date/start/minutes, any subset); stamped slips refuse; `{url:'…?block=<id>',navigate:false}` |
 | `problem.create` | proof | `{payload:{topic?, prompt?, course?, courseId?, difficulty?, tags?, source?}}` → a problem on the bench |
-| `weights.import` | gradestack | `{payload:{courseId}}` → pull categories/weights from syllabus |
+| `weights.import` | gradestack | `{entity|payload:{courseId|course?}}` → pull categories/weights from syllabus; resolves a canonical key, a bare course code/local id, or the sent course entity |
 | `test.create` | gradestack | `{entity|payload:{name|title, courseName?|course?, numQuestions?, format?, instructorName?}}` → files a new assessment; `{url:'…?assessment=<id>',toast}` |
 | `grade.enter` | gradestack | `{entity|payload:{testId|testName|testTitle?, studentName?, studentId?, rawScore|score, maxScore?|outOf?}}` → records a score (computes % + letter against the store's grading scale, files an unflagged scan); confirm-gated |
 | `study-plan.request` | syllabus | `{payload:{courseId, examId?}}` → open generated plan |

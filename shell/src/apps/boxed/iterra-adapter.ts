@@ -302,9 +302,12 @@ export function registerAdapter() {
          the same composite. Destructive — the agent's confirm gate holds
          it for approval. */
       'task.remove': async (rec: any) => {
+        const p = (rec?.payload ?? {}) as Record<string, any>;
         const ref = taskRef(rec);
         const date = ref.date ?? todayKey();
-        const hit = findTask(date, ref.taskId);
+        const title = typeof p.title === 'string' ? p.title
+          : typeof rec?.entity?.title === 'string' ? rec.entity.title : undefined;
+        const hit = findTask(date, ref.taskId, title);
         if (!hit) return { url: null, toast: 'that task isn’t on the board' };
         board.removeTask(hit.id, date);
         return { url: placeUrl(date), navigate: false, toast: `“${hit.task.title}” — deleted` };

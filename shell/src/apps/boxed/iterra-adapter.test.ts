@@ -95,6 +95,16 @@ describe('boxed task.* intakes', () => {
     expect(res2.navigate).toBe(false);
   });
 
+  it('task.remove deletes a task addressed only by title', async () => {
+    const { board, todayKey } = store;
+    const { ids } = board.addTasks([{ title: 'Essay draft' }], todayKey());
+    const res = await adapterOpts.intakes['task.remove']({
+      id: 'tr-title', action: 'task.remove', payload: { title: 'essay draft' },
+    });
+    expect(board.getState().days[todayKey()].tasks[ids[0]]).toBeUndefined();
+    expect(res.toast).toContain('Essay draft');
+  });
+
   it('task.remove explains a miss honestly', async () => {
     const res = await adapterOpts.intakes['task.remove']({
       id: 'tr3', action: 'task.remove', payload: { taskId: 'ghost' },

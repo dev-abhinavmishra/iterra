@@ -19,6 +19,7 @@ import {
 import { PLACES, PLACE_MAP, formatEntityType } from '../places';
 import type { Presence, SharedField, FeedItem, Entity, StoreEntity, IntakeWait } from '../hub';
 import { sendTo } from '../hub';
+import { openAsk } from '../ask-bridge';
 import { isDemoLoaded, seedDemoSemester } from '../integration/demo';
 import { readFollowUpTasks, saveFollowUpTask } from '../integration/identity';
 import { PlanFromToday } from '../integration/StudySessionPlan';
@@ -91,11 +92,12 @@ export interface TodayWorkspaceProps {
   onGo: (url: string) => void;
 }
 
-/* ── iterra morning card ────────────────────────────────────────────────
+/* ── iterra day brief ───────────────────────────────────────────────────
    Once a day, Today offers the assistant's headline trick: a one-tap day
    brief that reads the terrain and books the study blocks. It counts real
    open commitments due inside the week so the pitch is never generic;
-   dismissal is per-day so it greets, not nags. */
+   dismissal is per-day so it greets, not nags. Copy stays time-neutral —
+   the card greets in the evening too. */
 
 const BRIEF_DAY_KEY = 'iterra.v1.brief.day';
 const BRIEF_PROMPT =
@@ -132,24 +134,20 @@ function IterraBrief({ entities }: { entities: StoreEntity[] }) {
   const brief = () => {
     dismiss();
     /* hand the prompt to the shell-level chat — it opens and sends once
-       the panel is actually mounted (iterra:ask-prompt in Ask.tsx) */
-    try {
-      sessionStorage.setItem('iterra:ask-prompt', BRIEF_PROMPT);
-      sessionStorage.setItem('iterra:ask-open', '1');
-    } catch { /* ignore */ }
-    window.dispatchEvent(new CustomEvent('iterra:ask-open'));
+       the Ask card is open */
+    openAsk(BRIEF_PROMPT);
   };
   return (
     <section
-      aria-label="iterra morning brief"
+      aria-label="iterra day brief"
       className="anim-rise flex flex-wrap items-center gap-3 rounded-[6px] border border-[var(--color-accent)]/40 bg-[var(--color-accent-soft)]/50 px-4 py-3"
     >
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-[var(--color-line)] bg-[var(--color-sheet)] text-[var(--color-accent)]">
         <Sparkles className="h-4 w-4" aria-hidden="true" />
       </span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[11rem] flex-1">
         <div className="text-[13px] font-semibold text-[var(--color-ink)]">
-          {n > 0 ? `iterra · ${n} deadline${n === 1 ? '' : 's'} in the next 7 days` : 'iterra · Morning check-in'}
+          {n > 0 ? `iterra · ${n} deadline${n === 1 ? '' : 's'} in the next 7 days` : 'iterra · Day brief'}
         </div>
         <div className="text-[11.5px] text-[var(--color-mute)]">
           {n > 0
@@ -157,12 +155,15 @@ function IterraBrief({ entities }: { entities: StoreEntity[] }) {
             : 'Ask me to brief your day — I’ll read what’s due and set things up.'}
         </div>
       </div>
-      <Button variant="primary" size="xs" onClick={brief}>
-        Brief my day
-      </Button>
-      <Button variant="ghost" size="xs" onClick={dismiss}>
-        Not now
-      </Button>
+      {/* actions drop under the copy on phones, sit inline from sm up */}
+      <div className="flex w-full items-center gap-2 sm:w-auto">
+        <Button variant="primary" size="xs" onClick={brief}>
+          Brief my day
+        </Button>
+        <Button variant="ghost" size="xs" onClick={dismiss}>
+          Not now
+        </Button>
+      </div>
     </section>
   );
 }

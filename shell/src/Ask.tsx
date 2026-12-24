@@ -15,6 +15,7 @@ import {
 import type { Entity, StoreEntity, SharedField } from './hub';
 import { PLACE_MAP } from './places';
 import { Markdown } from './ui/Markdown';
+import { ASK_OPEN_KEY, ASK_PROMPT_KEY } from './ask-bridge';
 
 /* ── Ask iterra ──────────────────────────────────────────────────────────
    The terrain's own assistant: one chat grounded in everything the mesh
@@ -33,6 +34,24 @@ interface ActionRun {
   url?: string;
 }
 
+/** What the student is looking at right now — the shell passes the active
+    place, course context and resolved open object so "this" in a question
+    has a real referent. */
+export interface AskView {
+  place?: { id: string; label: string };
+  course?: string;
+  object?: {
+    app: string;
+    type: string;
+    id: string;
+    title: string;
+    course?: string;
+    courseId?: string;
+    url?: string;
+    key?: string;
+  };
+}
+
 interface AskMessage extends AiChatTurn {
   /* hydrated rows keep their stored numeric id; fresh ones get 'm<n>'
      strings so a restarted counter can never collide with a stored id */
@@ -42,6 +61,9 @@ interface AskMessage extends AiChatTurn {
   actions?: ActionRun[];
   /** tappable next-step prompts — only the newest reply's are shown */
   suggestions?: string[];
+  /** the question that failed — renders a Try again button and keeps the
+      failure notice out of model history */
+  retry?: string;
 }
 
 const SUGGESTIONS = [
@@ -71,12 +93,26 @@ export function terrainDigest(
   entities: StoreEntity[],
   indexes: Record<string, Entity[]>,
   shared: Record<string, SharedField>,
+  view?: AskView,
 ): string {
   const lines: string[] = [];
   const push = (s: string) => { if (lines.join('\n').length < 30000) lines.push(s); };
 
   const now = new Date();
   push(`## Today\n${now.toLocaleDateString('en-US', { weekday: 'long' })} ${localISO(now)} — resolve relative dates ('tomorrow', 'Friday') against this.`);
+
+  /* where the student is right now — "this", "here", "the open deck"
+     resolve against this section instead of guessing from the dump */
+  if (view && (view.place || view.course || view.object)) {
+    push('## Current view — where the student is right now');
+    if (view.place) push(`- place: ${view.place.label}${view.place.id ? ` (${view.place.id})` : ''}`);
+    if (view.course) push(`- course context: ${view.course}`);
+    if (view.object) {
+      const o = view.object;
+      const place = PLACE_MAP[o.app]?.label || o.app;
+      push(`- open ${o.type}: ${o.title} · [${place}]${o.id ? ` · id=${o.id}` : ''}${o.course ? ` · course ${o.course}` : ''}${o.key ? ` · key=${o.key}` : ''}${o.url ? ` · ${o.url}` : ''}`);
+    }
+  }
 
   const commons = Object.entries(shared || {})
     .filter(([, f]) => f && f.v != null && f.v !== '')
@@ -284,6 +320,19 @@ export function terrainDigest(
 const ASK_HISTORY_KEY = 'iterra.v1.ask.messages';
 const ASK_HISTORY_MAX = 40;
 
+/* A failed reply carries the student's question in `retry`; the question
+   itself is the user bubble right before it. Retrying must drop BOTH so the
+   question appears once in the chat and once in model history — never twice. */
+export function withoutFailedTurn<T extends { id: number | string; role: string }>(
+  messages: T[],
+  retryId: string | number,
+): T[] {
+  const idx = messages.findIndex(m => m.id === retryId);
+  if (idx < 0 || messages[idx].role !== 'assistant') return messages;
+  const start = idx > 0 && messages[idx - 1].role === 'user' ? idx - 1 : idx;
+  return [...messages.slice(0, start), ...messages.slice(idx + 1)];
+}
+
 /* receipts are JSON-safe, so they ride the sessionStorage history too —
    a reload keeps "what iterra did" visible. 'running' can't survive a
    reload honestly (the send may or may not have landed), so it comes back
@@ -313,6 +362,7 @@ function hydrateMessage(m: any, idx: number): AskMessage | null {
     suggestions: Array.isArray(m.suggestions)
       ? m.suggestions.filter((s: unknown) => typeof s === 'string' && s.trim()).slice(0, 4)
       : undefined,
+    retry: typeof m.retry === 'string' && m.retry.trim() ? m.retry : undefined,
   };
 }
 
@@ -342,7 +392,7 @@ function ActionCard({
           <div className="min-w-0">
             <div className="text-[12px] font-medium text-[var(--color-ink)]">{title}</div>
             <div className="text-[10.5px] text-[var(--color-mute)]">
-              {action.kind === 'send' ? `→ ${placeLabel(action.to)}` : action.url}
+              {action.kind === 'send' ? `→ ${placeLabel(action.to)}` : action.kind === 'open' ? action.url : `search: ${action.query}`}
               {preview ? ` · ${preview}` : ''}
             </div>
           </div>
@@ -401,11 +451,13 @@ export function AskIterra({
   entities,
   indexes,
   shared,
+  view,
   onGo,
 }: {
   entities: StoreEntity[];
   indexes: Record<string, Entity[]>;
   shared: Record<string, SharedField>;
+  view?: AskView;
   onGo?: (url: string) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -443,6 +495,9 @@ export function AskIterra({
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const idRef = useRef(0);
   const runRef = useRef(0);
+  /* hard guard against a double-click landing two sends before `busy`
+     re-renders (matters most for Try again, which would duplicate the turn) */
+  const sendingRef = useRef(false);
   /* fresh message ids carry a per-mount nonce — a stored 'm3' from an
      earlier visit can never collide with this session's 'm3' */
   const sessionRef = useRef(`s${Date.now().toString(36)}`);
@@ -458,6 +513,7 @@ export function AskIterra({
             id: r.id, action: r.action, status: r.status, detail: r.detail, url: r.url,
           })),
           suggestions: m.suggestions?.slice(0, 4),
+          retry: m.retry,
         }));
       if (clean.length) sessionStorage.setItem(ASK_HISTORY_KEY, JSON.stringify(clean));
       else sessionStorage.removeItem(ASK_HISTORY_KEY);
@@ -465,8 +521,8 @@ export function AskIterra({
   }, [messages]);
 
   const context = useMemo(
-    () => terrainDigest(entities, indexes, shared),
-    [entities, indexes, shared],
+    () => terrainDigest(entities, indexes, shared, view),
+    [entities, indexes, shared, view],
   );
 
   /* the palette's "Ask the terrain" command pings this card open wherever
@@ -476,15 +532,15 @@ export function AskIterra({
   useEffect(() => {
     const consumeFlag = () => {
       try {
-        if (sessionStorage.getItem('iterra:ask-open') === '1') {
-          sessionStorage.removeItem('iterra:ask-open');
+        if (sessionStorage.getItem(ASK_OPEN_KEY) === '1') {
+          sessionStorage.removeItem(ASK_OPEN_KEY);
           setOpen(true);
         }
       } catch { /* storage unavailable */ }
     };
     consumeFlag();
     const on = () => {
-      try { sessionStorage.removeItem('iterra:ask-open'); } catch { /* ignore */ }
+      try { sessionStorage.removeItem(ASK_OPEN_KEY); } catch { /* ignore */ }
       setOpen(true);
     };
     window.addEventListener('iterra:ask-open', on);
@@ -564,9 +620,9 @@ export function AskIterra({
   useEffect(() => {
     if (!open || promptSentRef.current || busy) return;
     try {
-      const p = sessionStorage.getItem('iterra:ask-prompt');
+      const p = sessionStorage.getItem(ASK_PROMPT_KEY);
       if (p) {
-        sessionStorage.removeItem('iterra:ask-prompt');
+        sessionStorage.removeItem(ASK_PROMPT_KEY);
         promptSentRef.current = true;
         void send(p);
       }
@@ -586,7 +642,7 @@ export function AskIterra({
 
   const runAction = async (run: ActionRun) => {
     patchRun(run.id, { status: 'running', detail: undefined });
-    const out = await executeAgentAction(run.action, { onGo });
+    const out = await executeAgentAction(run.action, { onGo, entities });
     patchRun(run.id, { status: out.status, detail: out.detail, url: out.url });
     /* a queued send needs the navigation — a cold app only drains its
        intake when opened at the ?intake= url. Delay a beat so the final
@@ -604,42 +660,63 @@ export function AskIterra({
     if (run.status === 'awaiting') patchRun(run.id, { status: 'skipped', detail: 'Skipped.' });
   };
 
-  const send = async (text: string) => {
+  const send = async (text: string, retryId?: string | number) => {
     const q = text.trim();
-    if (!q || busy) return;
+    if (!q || busy || sendingRef.current) return;
+    sendingRef.current = true;
+    /* a retry reuses the failed turn's place in line: the old user bubble
+       and its error reply are removed first, so the question exists once in
+       the chat and once in model history */
+    const base = retryId !== undefined ? withoutFailedTurn(messages, retryId) : messages;
     /* history carries what iterra DID, not just what it said — receipts
        become a bracketed line so the model remembers its own actions
        across turns instead of offering to file the same thing twice */
-    const history: AiChatTurn[] = messages
-      .filter(m => !m.pending && m.text.trim())
+    const history: AiChatTurn[] = base
+      .filter(m => !m.pending && !m.retry && m.text.trim())
       .map(m => {
         const acts = m.actions?.length
           ? `\n[iterra actions: ${m.actions.map(r => `${describeAction(r.action)} → ${r.status}`).join('; ')}]`
           : '';
         return { role: m.role, text: m.text + acts };
       });
+    const userId = `m${sessionRef.current}-${++idRef.current}`;
     const assistantId = `m${sessionRef.current}-${++idRef.current}`;
-    setMessages(prev => [...prev, { id: `m${sessionRef.current}-${++idRef.current}`, role: 'user', text: q }, { id: assistantId, role: 'assistant', text: '', pending: true }]);
+    setMessages(prev => [
+      ...(retryId !== undefined ? withoutFailedTurn(prev, retryId) : prev),
+      { id: userId, role: 'user', text: q },
+      { id: assistantId, role: 'assistant', text: '', pending: true },
+    ]);
     setInput('');
     setBusy(true);
     const res = await agentChat(q, { context, history });
     if (res.error) {
+      sendingRef.current = false;
       setBusy(false);
       setMessages(prev => {
         const next = [...prev];
-        next[next.length - 1] = { id: assistantId, role: 'assistant', text: res.error! };
+        next[next.length - 1] = { id: assistantId, role: 'assistant', text: res.error!, retry: q };
         return next;
       });
       return;
     }
 
-    /* proposed actions become receipts: additive ones run immediately,
-       confirm-gated ones wait for the student's approve/skip */
-    const runs: ActionRun[] = res.actions.map(a => ({
-      id: `r${sessionRef.current}-${++runRef.current}`,
-      action: a,
-      status: needsConfirm(a) ? 'awaiting' : 'running',
-    }));
+    /* proposed actions become receipts: additive ones (and lookups) run
+       immediately, confirm-gated ones wait for the student's approve/skip;
+       a follow-up reply may not chain a second lookup */
+    const makeRun = (a: AgentAction, lookupAllowed: boolean): ActionRun => {
+      const status: ActionStatus = a.kind === 'lookup'
+        ? (lookupAllowed ? 'running' : 'skipped')
+        : needsConfirm(a) ? 'awaiting' : 'running';
+      return {
+        id: `r${sessionRef.current}-${++runRef.current}`,
+        action: a,
+        status,
+        detail: a.kind === 'lookup' && !lookupAllowed
+          ? 'One lookup per question — answer from the results already returned.'
+          : undefined,
+      };
+    };
+    const runs: ActionRun[] = res.actions.map(a => makeRun(a, true));
     /* the moment iterra starts acting, the chat becomes a sidebar so the
        work plays out in front of the student */
     if (runs.length) { setDocked(true); setShowRuns(true); }
@@ -662,7 +739,7 @@ export function AskIterra({
     const outcomes = new Map<string, ActionOutcome>();
     for (const run of runs) {
       if (run.status !== 'running') continue;
-      const out = await executeAgentAction(run.action, { onGo });
+      const out = await executeAgentAction(run.action, { onGo, entities });
       if (out.url) lastUrl = out.url;
       outcomes.set(run.id, out);
       patchRun(run.id, { status: out.status, detail: out.detail, url: out.url });
@@ -670,10 +747,12 @@ export function AskIterra({
 
     /* report-back — the receipts go back to the model so it can say what
        actually landed (and why something failed) instead of only having
-       promised it. One level deep: a corrective send it proposes runs,
-       but no third model call chains off that. Only fires when at least
-       one action actually executed — an all-awaiting batch already said
-       everything there is to say. */
+       promised it. Lookup rows ride the same call, so a lookup turn ends
+       with an answer built from what it found. One level deep: a
+       corrective send it proposes runs, but no third model call chains off
+       that, and a follow-up may not request another lookup. Only fires
+       when at least one action actually executed — an all-awaiting batch
+       already said everything there is to say. */
     if (runs.length && outcomes.size) {
       const acted = runs.map(r => {
         const o = outcomes.get(r.id);
@@ -681,10 +760,20 @@ export function AskIterra({
         const detail = o?.detail ? ` — ${o.detail}` : '';
         return `- ${describeAction(r.action)} → ${st}${detail}`;
       }).join('\n');
-      const reportText =
-        `[report-back] The actions you just proposed have run on the student's terrain. Receipts:\n${acted}\n` +
-        `Reply with a short outcome report — what landed, what failed and why, what still awaits the student's approval (1-3 sentences, no preamble). ` +
-        `Propose further actions ONLY to correct a failure; nothing else.`;
+      const lookupBody = runs
+        .filter(r => r.action.kind === 'lookup')
+        .map(r => outcomes.get(r.id)?.data)
+        .filter((d): d is string => !!d)
+        .join('\n');
+      const hasOther = runs.some(r => r.action.kind !== 'lookup');
+      const reportText = lookupBody
+        ? `[report-back] The actions you just proposed have run on the student's terrain. Receipts:\n${acted}\n\n` +
+          `Results of the lookup you requested (already shown to the student as a receipt):\n${lookupBody}\n\n` +
+          `Answer the student's question from these results${hasOther ? ', and report what landed, failed, or still awaits approval' : ''}. ` +
+          `Propose send/open actions only when the results clearly call for them; do NOT request another lookup.`
+        : `[report-back] The actions you just proposed have run on the student's terrain. Receipts:\n${acted}\n` +
+          `Reply with a short outcome report — what landed, what failed and why, what still awaits the student's approval (1-3 sentences, no preamble). ` +
+          `Propose further actions ONLY to correct a failure; nothing else.`;
       const reportHistory: AiChatTurn[] = [
         ...history,
         { role: 'user', text: q },
@@ -697,13 +786,21 @@ export function AskIterra({
       setMessages(prev => [...prev, { id: reportId, role: 'assistant', text: '', pending: true }]);
       const rep = await agentChat(reportText, { context, history: reportHistory });
       if (rep.error || !rep.message?.trim()) {
-        setMessages(prev => prev.filter(m => m.id !== reportId));
+        if (lookupBody) {
+          /* the search itself worked — show its rows rather than drop the
+             whole turn on a follow-up outage */
+          setMessages(prev => prev.map(m => m.id === reportId
+            ? {
+                ...m,
+                pending: false,
+                text: `I couldn’t reach the AI to summarize, but here is what the lookup found:\n\n${lookupBody}`,
+              }
+            : m));
+        } else {
+          setMessages(prev => prev.filter(m => m.id !== reportId));
+        }
       } else {
-        const repRuns: ActionRun[] = (rep.actions || []).map(a => ({
-          id: `r${sessionRef.current}-${++runRef.current}`,
-          action: a,
-          status: needsConfirm(a) ? 'awaiting' : 'running',
-        }));
+        const repRuns: ActionRun[] = (rep.actions || []).map(a => makeRun(a, false));
         if (repRuns.length) { setDocked(true); setShowRuns(true); }
         setMessages(prev => {
           const next = [...prev];
@@ -719,12 +816,13 @@ export function AskIterra({
         });
         for (const run of repRuns) {
           if (run.status !== 'running') continue;
-          const out = await executeAgentAction(run.action, { onGo });
+          const out = await executeAgentAction(run.action, { onGo, entities });
           if (out.url) lastUrl = out.url;
           patchRun(run.id, { status: out.status, detail: out.detail, url: out.url });
         }
       }
     }
+    sendingRef.current = false;
     setBusy(false);
     /* same beat as runAction — let the last receipt land before the
        navigation unmounts the card (send.delivered may already have
@@ -857,6 +955,15 @@ export function AskIterra({
           )}
           {messages.length === 0 && (
             <div className="mb-3 flex flex-wrap gap-1.5">
+              {view?.object && (
+                <button
+                  type="button"
+                  onClick={() => void send(`Tell me about “${view.object!.title}” and what I should do with it next.`)}
+                  className="rounded-[5px] border border-[var(--color-accent)]/50 bg-[var(--color-accent-soft)]/60 px-2.5 py-1 text-[11.5px] font-medium text-[var(--color-accent)] hover:border-[var(--color-accent)] cursor-pointer"
+                >
+                  About “{view.object.title.length > 28 ? `${view.object.title.slice(0, 28)}…` : view.object.title}”
+                </button>
+              )}
               {SUGGESTIONS.map(s => (
                 <button
                   key={s}
@@ -871,13 +978,15 @@ export function AskIterra({
           )}
 
           {messages.length > 0 && (
-            <div ref={scrollRef} className="mb-3 min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1">
+            <div ref={scrollRef} role="log" aria-live="polite" aria-label="Ask iterra messages" className="mb-3 min-h-0 flex-1 space-y-2.5 overflow-y-auto pr-1">
               {messages.map((m, i) => (
                 <div
                   key={m.id}
                   className={m.role === 'user'
                     ? 'anim-rise ml-8 rounded-[6px] bg-[var(--color-accent-soft)] px-3 py-2 text-[12.5px] text-[var(--color-ink)]'
-                    : 'anim-pop mr-4 rounded-[6px] border border-[var(--color-line)] bg-[var(--color-paper)]/60 px-3 py-2 text-[12.5px] text-[var(--color-ink)] whitespace-pre-wrap'}
+                    : m.retry
+                      ? 'anim-pop mr-4 rounded-[6px] border border-[var(--color-bad)]/40 bg-[var(--color-bad-soft)]/60 px-3 py-2 text-[12.5px] text-[var(--color-bad)] whitespace-pre-wrap'
+                      : 'anim-pop mr-4 rounded-[6px] border border-[var(--color-line)] bg-[var(--color-paper)]/60 px-3 py-2 text-[12.5px] text-[var(--color-ink)] whitespace-pre-wrap'}
                 >
                   {m.pending ? (
                     <span className="inline-flex items-center gap-1.5 text-[12.5px]" aria-label="Thinking">
@@ -902,6 +1011,17 @@ export function AskIterra({
                           </div>
                         )}
                         {m.provider && <div className="mt-2 border-t border-[var(--color-line)] pt-1.5 text-[10px] text-[var(--color-faint)]">Answered with {m.provider}</div>}
+                        {m.retry && i === messages.length - 1 && !busy && (
+                          <div className="mt-2">
+                            <button
+                              type="button"
+                              onClick={() => void send(m.retry!, m.id)}
+                              className="rounded-[5px] border border-[var(--color-line)] bg-[var(--color-sheet)] px-2.5 py-1 text-[11px] font-medium text-[var(--color-ink)] hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] cursor-pointer"
+                            >
+                              Try again
+                            </button>
+                          </div>
+                        )}
                         {/* next-step chips — only the newest reply offers
                             them; tapping one sends it verbatim */}
                         {i === messages.length - 1 && m.suggestions && m.suggestions.length > 0 && (
@@ -957,7 +1077,11 @@ export function AskIterra({
               ref={inputRef}
               value={input}
               onChange={e => setInput(e.target.value)}
-              placeholder="Ask — or ask it to do something: “file my essay”, “plan tomorrow”, “start a focus timer”…"
+              placeholder={view?.object
+                ? `Ask about “${view.object.title.length > 32 ? `${view.object.title.slice(0, 32)}…` : view.object.title}” — or tell iterra what to do…`
+                : view?.place
+                  ? `Ask about ${view.place.label} — or tell iterra what to do…`
+                  : 'Ask — or ask it to do something: “file my essay”, “plan tomorrow”, “start a focus timer”…'}
               aria-label="Ask iterra a question"
               className="min-w-0 flex-1 rounded-[5px] border border-[var(--color-line)] bg-[var(--color-paper)]/70 px-3 py-1.5 text-[12.5px] text-[var(--color-ink)] placeholder:text-[var(--color-faint)] focus:border-[var(--color-accent)] focus:outline-none"
             />

@@ -119,6 +119,42 @@ describe('timer.start url builder', () => {
   });
 });
 
+describe('timer.log + timer.control intakes', () => {
+  it('logs a retroactive session and backdates an ISO endedAt', async () => {
+    await import('./iterra-adapter');
+    const res = await adapterOpts.intakes['timer.log']({
+      id: 'tl1', action: 'timer.log',
+      payload: { minutes: 45, label: 'Read ch 4', course: 'BIO', endedAt: '2026-12-20T09:30:00' },
+    });
+    expect(res).toEqual({ url: '/apps/timer/?p=stats', toast: '45m — Read ch 4 logged to the ledger' });
+    const raw = localStorage.getItem('timer.sessions.v1');
+    const rows = JSON.parse(raw!);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ type: 'focus', duration: 45 * 60, label: 'Read ch 4', course: 'BIO' });
+    expect(rows[0].timestamp).toBe(Date.parse('2026-12-20T09:30:00'));
+  });
+
+  it('clamps a future endedAt to now and accepts epoch ms', async () => {
+    await import('./iterra-adapter');
+    const past = Date.parse('2026-12-01T08:00:00');
+    await adapterOpts.intakes['timer.log']({ id: 'tl2', action: 'timer.log', payload: { minutes: 25, endedAt: past } });
+    await adapterOpts.intakes['timer.log']({ id: 'tl3', action: 'timer.log', payload: { minutes: 25, endedAt: Date.now() + 86_400_000 } });
+    const rows = JSON.parse(localStorage.getItem('timer.sessions.v1')!);
+    expect(rows[0].timestamp).toBe(past);
+    expect(rows[1].timestamp).toBeLessThanOrEqual(Date.now());
+  });
+
+  it('refuses bad minutes and explains an unknown control op', async () => {
+    await import('./iterra-adapter');
+    const bad = await adapterOpts.intakes['timer.log']({ id: 'tl4', action: 'timer.log', payload: { minutes: 0 } });
+    expect(bad.url).toBeNull();
+    expect(bad.toast).toContain('minutes');
+    const op = await adapterOpts.intakes['timer.control']({ id: 'tc1', action: 'timer.control', payload: { op: 'bogus' } });
+    expect(op).toMatchObject({ url: null });
+    expect(op.toast).toContain('nothing changed');
+  });
+});
+
 describe('adapter wiring', () => {
   it('publishes a focus session and emits session.completed on save', async () => {
     await import('./iterra-adapter');

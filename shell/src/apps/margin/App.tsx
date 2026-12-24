@@ -229,6 +229,22 @@ const App: React.FC<{ query?: string }> = ({ query = '' }) => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+    // canonical store intake: 'note.append' persists through the adapter and
+    // announces the updated note here so the open editor (and the shelf)
+    // folds in the appended text instead of holding a stale copy
+    useEffect(() => {
+        const onNoteUpdated = (ev: Event) => {
+            const note = (ev as CustomEvent<Note>).detail;
+            if (!note?.id) return;
+            setNotesState(prev => prev.some(n => n.id === note.id)
+                ? prev.map(n => (n.id === note.id ? note : n))
+                : [note, ...prev]);
+            setActiveNote(prev => (prev?.id === note.id ? note : prev));
+        };
+        window.addEventListener('margin:note-updated', onNoteUpdated);
+        return () => window.removeEventListener('margin:note-updated', onNoteUpdated);
+    }, []);
+
     const setSettings = (newSettings: AppSettings | ((prev: AppSettings) => AppSettings)) => {
         setSettingsState(prev => {
             const updated = typeof newSettings === 'function' ? newSettings(prev) : newSettings;

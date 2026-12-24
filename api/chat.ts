@@ -42,7 +42,7 @@ When you refer to a record, name its app and exact title when available. Keep an
 
 Workspace information:
 ---
-${typeof context === 'string' ? context.slice(0, 50000) : ''} ... (truncated if too long)
+${typeof context === 'string' ? context.slice(0, 50000) : ''}
 ---
 Answer the user's question using only this workspace information and conversation. Never claim to have changed anything in Iterra; you can explain steps, but the student must make changes in the app.`;
 

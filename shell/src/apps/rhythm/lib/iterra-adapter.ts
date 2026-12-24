@@ -681,7 +681,7 @@ export function registerAdapter() {
           entityTitle: rec?.entity?.title,
           sourceTaskKey: rec?.entity?.app === 'boxed' && rec?.entity?.type === 'task' && typeof rec?.entity?.key === 'string' ? rec.entity.key : undefined,
         });
-        if (!routine) return { ok: false };
+        if (!routine) return { url: null, toast: 'routine.plan needs a name — nothing planned' };
         /* provenance: the routine was derived FROM the sent commitment —
            dossiers read links, not just the shared courseId */
         const srcKey = typeof rec?.entity?.key === 'string' ? rec.entity.key : null;

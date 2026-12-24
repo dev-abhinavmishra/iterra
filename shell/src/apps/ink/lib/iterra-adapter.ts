@@ -307,6 +307,19 @@ export function registerAdapter() {
            one record to several racing drains; a re-run resolves to the
            page it already made instead of cloning it (margin/proof do the
            same with their intake-derived ids) */
+        const ent = rec?.entity;
+        let cid = ent?.type === 'course'
+          ? ent.courseId ?? ent.key ?? ent.id
+          : ent?.courseId;
+        const codeLabel = ent?.course ?? (ent?.type === 'course' ? ent?.title : undefined);
+        /* a code-only entity (the agent sends `course` but no `courseId`)
+           resolves through the course registry so the binding is not lost */
+        if (typeof cid !== 'string' && typeof codeLabel === 'string' && codeLabel.trim() && (window as any).iterra?.courses?.byCode) {
+          try {
+            const resolved = await Promise.resolve((window as any).iterra.courses.byCode(codeLabel.trim()));
+            if (resolved?.key) cid = String(resolved.key);
+          } catch { /* unresolved code keeps the label only */ }
+        }
         const id = useStore.getState().addNote({
           id: typeof rec?.id === 'string' && rec.id ? `intake-${rec.id}` : undefined,
           title,
@@ -315,15 +328,9 @@ export function registerAdapter() {
           /* the sent entity's course binding follows the note into the
              dossier — a card made from a MTH deck lands filed under MTH;
              a bare course entity IS the course (its key is canonical) */
-          ...(() => {
-            const ent = rec?.entity;
-            const cid = ent?.type === 'course'
-              ? ent.courseId ?? ent.key ?? ent.id
-              : ent?.courseId;
-            return typeof cid === 'string'
-              ? { courseId: cid, course: ent?.course ?? (ent?.type === 'course' ? ent?.title : undefined) }
-              : {};
-          })(),
+          ...(typeof cid === 'string'
+            ? { courseId: cid, ...(typeof codeLabel === 'string' ? { course: codeLabel } : {}) }
+            : typeof codeLabel === 'string' && codeLabel.trim() ? { course: codeLabel.trim() } : {}),
         });
         await flushNativeStore('ink-notes-storage');
         /* provenance: the new page was derived FROM the sent entity — the

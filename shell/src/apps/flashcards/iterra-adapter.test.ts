@@ -54,11 +54,12 @@ const installStubs = () => {
         },
       },
       createDeck: vi.fn(),
-      newCard: vi.fn(),
+      newCard: vi.fn((q: string, a: string) => ({ id: 'new-card', q, a, status: 'new' })),
       diacritics: (x: any) => x,
       saveStore: vi.fn(),
       selectDeck: vi.fn(),
       renderAll: vi.fn(),
+      renderLibrary: vi.fn(),
     },
   };
 };
@@ -100,5 +101,40 @@ describe('flashcards adapter mirror', () => {
     expect(removes).toContain('flashcards:deck:gone');
     expect(removes).toContain('flashcards:card:gone-c');
     expect(removes).not.toContain('flashcards:followup:fu1');
+  });
+});
+
+describe('flashcards intakes', () => {
+  it('cards.create honours deckId exactly instead of matching by title', async () => {
+    const { wireFlashcardsAdapter } = await import('./iterra-adapter');
+    wireFlashcardsAdapter();
+    const app = (globalThis as any).window.__fcApp;
+    app.state.decks.d2 = { id: 'd2', title: 'Other deck', createdAt: 't1', cards: [] };
+    const res = await adapterOpts.intakes['cards.create']({
+      id: 'i1', action: 'cards.create',
+      payload: { deckId: 'd2', deckTitle: 'Bio deck', cards: [{ q: 'Q2', a: 'A2' }] },
+    });
+    expect(res.url).toBe('/apps/flashcards/?deck=d2');
+    expect(app.createDeck).not.toHaveBeenCalled();
+    expect(app.state.decks.d2.cards).toHaveLength(1);
+    /* the title-matching deck d1 stays untouched */
+    expect(app.state.decks.d1.cards).toHaveLength(1);
+  });
+
+  it('deck.delete removes the deck by id or title and explains a miss', async () => {
+    const { wireFlashcardsAdapter } = await import('./iterra-adapter');
+    wireFlashcardsAdapter();
+    const app = (globalThis as any).window.__fcApp;
+    const res = await adapterOpts.intakes['deck.delete']({
+      id: 'i2', action: 'deck.delete', payload: { deckTitle: 'bio deck' },
+    });
+    expect(res).toMatchObject({ url: '/apps/flashcards/', navigate: false });
+    expect(res.toast).toContain('deck deleted');
+    expect(app.state.decks.d1).toBeUndefined();
+    expect(app.saveStore).toHaveBeenCalled();
+    const miss = await adapterOpts.intakes['deck.delete']({
+      id: 'i3', action: 'deck.delete', payload: { deckId: 'ghost' },
+    });
+    expect(miss).toEqual({ url: null, toast: 'that deck no longer exists' });
   });
 });

@@ -108,6 +108,19 @@
     say({ type: 'iterra:open', from: me || undefined, url: abs.pathname + abs.search + abs.hash });
   }
 
+  /* Open the shell's Ask iterra card, optionally handing it a prompt. The
+     shell consumes these sessionStorage keys + the iterra:ask-open event
+     (mirrors shell/src/ask-bridge.ts). No-op when no shell is listening. */
+  function ask(prompt) {
+    try {
+      var p = typeof prompt === 'string' ? prompt.trim() : '';
+      if (p) sessionStorage.setItem('iterra:ask-prompt', p);
+      sessionStorage.setItem('iterra:ask-open', '1');
+    } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('iterra:ask-open')); } catch (e) {}
+    return true;
+  }
+
   function selfBase() {
     // any page served under /apps/<name>/ on this host belongs to the
     // deployment — return links land there framed or solo, so a standalone
@@ -2527,6 +2540,7 @@
     ownKeys: ownKeys,
     active: active,
     open: open,
+    ask: ask,
     openApp: function (name, url) { open(url || ('/apps/' + name + '/')); },
     selfBase: selfBase,
     interceptNav: interceptNav,

@@ -70,7 +70,7 @@ import { StudyEntities } from './integration/StudySessionPlan';
 import { Dialog, DropdownMenu, IconButton } from './ui/primitives';
 import { WorkspaceDataGate } from './WorkspaceDataGate';
 import { TimerPopup } from './timer/TimerPopup';
-import { AskIterra } from './Ask';
+import { AskIterra, type AskView } from './Ask';
 import { WorkspaceHomeButton } from './ui/WorkspaceHomeButton';
 import { type WorkspaceObject } from './ui/ObjectRow';
 import { useIterraGlass } from './ui/glass';
@@ -658,6 +658,34 @@ export default function App() {
     courseFilter ||
     manualObject?.course ||
     '';
+
+  /* What the student is looking at — handed to Ask iterra so "this" and
+     "here" resolve to the right place, course and open object */
+  const askView = useMemo<AskView>(() => {
+    const view: AskView = {};
+    const sectionLabels: Record<string, string> = {
+      today: 'Today',
+      courses: course ? `Course ${course}` : 'Courses',
+      library: 'Library',
+      settings: 'Settings',
+    };
+    if (activePlace) view.place = { id: activePlace.id, label: `${activePlace.label} · ${activePlace.app}` };
+    else if (sectionLabels[section]) view.place = { id: section, label: sectionLabels[section] };
+    if (effectiveCourseContext) view.course = effectiveCourseContext;
+    if (resolvedObject) {
+      view.object = {
+        app: resolvedObject.app,
+        type: resolvedObject.type,
+        id: resolvedObject.id,
+        title: resolvedObject.title,
+        course: resolvedObject.course,
+        courseId: resolvedObject.courseId,
+        url: resolvedObject.url,
+        key: resolvedObject.key,
+      };
+    }
+    return view;
+  }, [activePlace, section, course, effectiveCourseContext, resolvedObject]);
 
   /* Course-context menu body — shared between the header selector (md+) and
      the bottom tab bar's Course item (< lg), which opens it upward. */
@@ -1487,7 +1515,7 @@ export default function App() {
       {/* Ask iterra — mounted at shell level so the chat (and its
           action sidebar) survives navigation while the agent works */}
       {section !== 'welcome' && (
-        <AskIterra entities={entities} indexes={indexes} shared={shared} onGo={goUrl} />
+        <AskIterra entities={entities} indexes={indexes} shared={shared} view={askView} onGo={goUrl} />
       )}
 
       {/* Keyboard Shortcuts Dialog */}

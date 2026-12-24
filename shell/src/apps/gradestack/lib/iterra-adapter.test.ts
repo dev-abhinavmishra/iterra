@@ -215,4 +215,73 @@ describe('weights.import intake', () => {
     const res = await adapterOpts.intakes['weights.import']({ id: 'w3', action: 'weights.import', payload: { courseId: 'syllabus:course:c1' } });
     expect(res).toEqual({ url: null, toast: 'No GradeStack assessment is bound to that course yet' });
   });
+
+  it('resolves a bare course code and an entity-only send', async () => {
+    byCode = (code: string) => Promise.resolve(
+      code === 'MTH'
+        ? { key: 'syllabus:course:c1', type: 'course', course: 'MTH', data: { code: 'MTH', categories: { exam: 60 } } }
+        : null,
+    );
+    const { useStore } = await seedAndWire({ tests: [mkTest('t1', 'Quiz 1', 'MTH')] });
+    const byCodeRes = await adapterOpts.intakes['weights.import']({
+      id: 'w4', action: 'weights.import', payload: { courseId: 'MTH' },
+    });
+    expect(byCodeRes).toEqual({ url: '/apps/gradestack/?assessment=t1' });
+    expect(useStore.getState().tests.find((t) => t.id === 't1')?.weights).toEqual({ exam: 60 });
+
+    const entityRes = await adapterOpts.intakes['weights.import']({
+      id: 'w5', action: 'weights.import',
+      entity: { app: 'syllabus', type: 'course', id: 'c1', title: 'MTH', course: 'MTH' },
+      payload: {},
+    });
+    expect(entityRes).toEqual({ url: '/apps/gradestack/?assessment=t1' });
+  });
+});
+
+describe('test.create + grade.enter intakes', () => {
+  it('files a new assessment and returns its assessment link', async () => {
+    const { useStore } = await seedAndWire({ tests: [], scans: [] });
+    const res = await adapterOpts.intakes['test.create']({
+      id: 'tc1', action: 'test.create',
+      payload: { name: 'Midterm', course: 'MTH', numQuestions: 20, format: 'A-D' },
+    });
+    expect(res.toast).toContain('Midterm');
+    expect(res.url).toMatch(/^\/apps\/gradestack\/\?assessment=/);
+    const tests = useStore.getState().tests;
+    expect(tests).toHaveLength(1);
+    expect(tests[0]).toMatchObject({ name: 'Midterm', courseName: 'MTH', numQuestions: 20, format: 'A-D' });
+  });
+
+  it('explains a missing name instead of filing a blank assessment', async () => {
+    await seedAndWire({ tests: [], scans: [] });
+    const res = await adapterOpts.intakes['test.create']({ id: 'tc2', action: 'test.create', payload: {} });
+    expect(res).toEqual({ url: null, toast: 'test.create needs a name — nothing filed' });
+  });
+
+  it('records a score against a named assessment and computes pct + letter', async () => {
+    const { useStore } = await seedAndWire({ tests: [mkTest('t1', 'Bio quiz', 'BIO')], scans: [] });
+    const res = await adapterOpts.intakes['grade.enter']({
+      id: 'ge1', action: 'grade.enter',
+      payload: { testName: 'bio quiz', studentName: 'Ada', rawScore: 4, maxScore: 5 },
+    });
+    expect(res.url).toBe('/apps/gradestack/?assessment=t1');
+    expect(res.toast).toContain('4/5 (80%, B)');
+    const scans = useStore.getState().scans;
+    expect(scans).toHaveLength(1);
+    expect(scans[0]).toMatchObject({ testId: 't1', studentName: 'Ada', percentage: 80, grade: 'B', needsReview: false });
+  });
+
+  it('refuses a missing assessment or score honestly', async () => {
+    await seedAndWire({ tests: [mkTest('t1', 'Bio quiz', 'BIO')], scans: [] });
+    const noTest = await adapterOpts.intakes['grade.enter']({
+      id: 'ge2', action: 'grade.enter', payload: { testName: 'ghost', rawScore: 3 },
+    });
+    expect(noTest.url).toBeNull();
+    expect(noTest.toast).toContain('needs a testId');
+    const noScore = await adapterOpts.intakes['grade.enter']({
+      id: 'ge3', action: 'grade.enter', payload: { testId: 't1' },
+    });
+    expect(noScore.url).toBeNull();
+    expect(noScore.toast).toContain('numeric score');
+  });
 });

@@ -18,6 +18,7 @@ import type { Entity, SharedField, StoreEntity } from '../hub';
 import { sendTo } from '../hub';
 import { execCommand } from '../integration/commands';
 import { canDraftNoteDeck, openNoteDeckDraft } from '../integration/ModalsHost';
+import { openAsk } from '../ask-bridge';
 import { isPinned, subscribeShelf, togglePin, type ShelfPin } from '../shelf';
 import { Badge, Button, Disclosure, IconButton } from '../ui/primitives';
 import {
@@ -791,6 +792,22 @@ export function ContextPanel({
             )}
 
             <div className="grid grid-cols-1 gap-1.5">
+              {/* Ask iterra about this object — every place shares this
+                  panel, so every record gets an agent entry point without
+                  changing any app's own design */}
+              <button
+                type="button"
+                onClick={() =>
+                  openAsk(
+                    `Tell me about “${object.title}” (${object.app} ${object.type}${object.course ? `, course ${object.course}` : ''}) and what I should do with it next.`,
+                  )
+                }
+                className="flex w-full items-center gap-2.5 rounded-[5px] border border-[var(--color-accent)]/40 bg-[var(--color-accent-soft)]/40 px-2.5 py-2 text-left text-[12.5px] font-medium text-[var(--color-ink)] hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]/70 transition-colors cursor-pointer"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-[var(--color-accent)] shrink-0" />
+                <span className="flex-1">Ask iterra about this</span>
+              </button>
+
               {/* Start Focus Session */}
               <button
                 type="button"

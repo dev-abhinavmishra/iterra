@@ -62,3 +62,32 @@ describe('terrainDigest computed sections', () => {
     expect(out).toContain('Filed work');
   });
 });
+
+describe('terrainDigest current view', () => {
+  it('names the active place, course context, and open object', () => {
+    const out = terrainDigest(
+      [ent({ app: 'flashcards', type: 'deck', id: 'd1', title: 'Biology Deck', course: 'BIO' })],
+      {},
+      {},
+      {
+        place: { id: 'flashcards', label: 'Flashcards · Flashcards' },
+        course: 'BIO',
+        object: {
+          app: 'flashcards', type: 'deck', id: 'd1', title: 'Biology Deck', course: 'BIO',
+          url: '/apps/flashcards/?deck=d1', key: 'flashcards:deck:d1',
+        },
+      },
+    );
+    expect(out).toContain('## Current view');
+    expect(out).toContain('place: Flashcards · Flashcards (flashcards)');
+    expect(out).toContain('course context: BIO');
+    expect(out).toContain('open deck: Biology Deck · [Flashcards] · id=d1 · course BIO · key=flashcards:deck:d1 · /apps/flashcards/?deck=d1');
+  });
+
+  it('omits the section when no view is passed or the view is empty', () => {
+    const plain = terrainDigest([ent({ title: 'Loose note' })], {}, {});
+    expect(plain).not.toContain('## Current view');
+    const empty = terrainDigest([ent({ title: 'Loose note' })], {}, {}, {});
+    expect(empty).not.toContain('## Current view');
+  });
+});
