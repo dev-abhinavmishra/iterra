@@ -3,7 +3,8 @@
    serverless handlers from apps/margin/api/ — a hand-maintained copy of the
    root api/ tree that Vercel actually deploys. Any drift means dev and
    production run different quota/auth/validation logic. Fail the build when
-   the copies diverge. Test files (*.test.ts) live only at the root. */
+   the copies diverge. Test files (*.test.ts) live only at the root and must
+   start with "_" so Vercel does not deploy them as Serverless Functions. */
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,8 +34,20 @@ for (const f of readdirSync(COPY).filter((f) => f.endsWith('.ts') && !f.endsWith
         fail++;
     }
 }
-if (fail) {
-    console.error(`[check-api-parity] ${fail} problem(s) — copy api/*.ts into apps/margin/api/ (dev server serves the copy)`);
+/* Vercel's Hobby plan allows 12 Serverless Functions per deployment, and
+   every non-underscore source file in api/ becomes one — including
+   *.test.ts. Helpers and tests must be prefixed with "_" to stay out of the
+   count. (api/ is flat today; nested source files would count too.) */
+const SRC_EXT = /\.(?:[cm]?[jt]sx?)$/i;
+const fnFiles = readdirSync(API).filter((f) => SRC_EXT.test(f) && !f.endsWith('.d.ts') && !f.startsWith('_') && !f.startsWith('.'));
+const FN_LIMIT = 12;
+let fnOver = 0;
+if (fnFiles.length > FN_LIMIT) {
+    console.error(`[check-api-parity] ${fnFiles.length} Serverless Functions in api/ exceeds the Hobby limit of ${FN_LIMIT}: ${fnFiles.join(', ')} — prefix helpers/tests with "_"`);
+    fnOver = 1;
+}
+if (fail || fnOver) {
+    if (fail) console.error(`[check-api-parity] ${fail} parity problem(s) — copy api/*.ts into apps/margin/api/ (dev server serves the copy)`);
     process.exit(1);
 }
-console.log(`[check-api-parity] ${files.length} api files identical in both trees`);
+console.log(`[check-api-parity] ${files.length} api files identical in both trees; ${fnFiles.length}/${FN_LIMIT} Serverless Functions`);
